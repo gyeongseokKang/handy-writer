@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAiStore } from "@/features/ai/model/use-ai-store";
 import { cn } from "@/shared/lib/utils";
 import { shortcutLabel } from "@/shared/lib/shortcut";
+import { useT } from "@/shared/i18n/locale-store";
 
 import { BLOCK_TYPES, blockShortcut, currentBlockType } from "../lib/block-types";
 import { isImageRow } from "../lib/image-row";
@@ -43,6 +44,7 @@ function opensBlockMenu(editor: Editor, event: KeyboardEvent) {
 }
 
 function BlockTypeMenu({ editor }: { editor: Editor }) {
+  const t = useT();
   const label = useEditorState({ editor, selector: ({ editor: e }) => currentBlockType(e).label });
   const [open, setOpen] = useState(false);
   /** Tab으로 열었으면 메뉴 항목으로 포커스를 옮긴다 */
@@ -124,7 +126,7 @@ function BlockTypeMenu({ editor }: { editor: Editor }) {
     <div ref={ref} className="group/hint relative">
       <button
         type="button"
-        aria-label="블록 종류"
+        aria-label={t("블록 종류")}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-keyshortcuts="Tab"
@@ -133,12 +135,12 @@ function BlockTypeMenu({ editor }: { editor: Editor }) {
         onClick={() => (open ? close(false) : setOpen(true))}
         className={cn("flex h-8 items-center gap-1 rounded-md px-2 text-xs whitespace-nowrap hover:bg-accent", open && "bg-accent")}
       >
-        {label}
+        {t(label)}
         <ChevronDown className="size-3.5 text-muted-foreground" />
       </button>
-      {!open && <Hint label="블록 종류 바꾸기" keys="Tab" />}
+      {!open && <Hint label={t("블록 종류 바꾸기")} keys="Tab" />}
       {open && (
-        <div ref={menuRef} role="menu" aria-label="블록 종류" onKeyDown={onMenuKeyDown} className="absolute top-full left-0 z-50 mt-1 w-56 rounded-lg border bg-card p-1 text-sm shadow-lg">
+        <div ref={menuRef} role="menu" aria-label={t("블록 종류")} onKeyDown={onMenuKeyDown} className="absolute top-full left-0 z-50 mt-1 w-56 rounded-lg border bg-card p-1 text-sm shadow-lg">
           {BLOCK_TYPES.map((type) => {
             const current = type.label === label;
             return (
@@ -156,7 +158,7 @@ function BlockTypeMenu({ editor }: { editor: Editor }) {
                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left outline-none hover:bg-accent focus-visible:bg-accent"
               >
                 <span className="flex size-4 items-center justify-center">{current && <Check className="size-3.5" />}</span>
-                <span className="flex-1">{type.label}</span>
+                <span className="flex-1">{t(type.label)}</span>
                 <kbd className="font-sans text-[10px] text-muted-foreground">{shortcutLabel(blockShortcut(type))}</kbd>
               </button>
             );
@@ -168,8 +170,8 @@ function BlockTypeMenu({ editor }: { editor: Editor }) {
 }
 
 const AI_MODES = {
-  polish: { label: "수정하기", icon: WandSparkles, hint: "글쓰기 룰대로 선택한 부분을 고쳐요" },
-  revise: { label: "퇴고하기", icon: ScanText, hint: "글쓰기 룰과 퇴고 룰대로 선택한 부분을 퇴고해요" },
+  polish: { label: "수정하기", short: "수정", icon: WandSparkles, hint: "글쓰기 룰대로 선택한 부분을 고쳐요" },
+  revise: { label: "퇴고하기", short: "퇴고", icon: ScanText, hint: "글쓰기 룰과 퇴고 룰대로 선택한 부분을 퇴고해요" },
 } as const;
 type AiMode = keyof typeof AI_MODES;
 
@@ -178,6 +180,7 @@ type AiMode = keyof typeof AI_MODES;
  * 이번에만 덧붙일 요청을 한 줄 적은 뒤 Enter로 시작한다. 결과는 본문 자리의 큰 화면에서 바뀐 점을 보고 고른다.
  */
 function AiActions({ editor }: { editor: Editor }) {
+  const t = useT();
   // 아직 확인 전(AI 패널을 안 열었으면)이면 쓸 수 있다고 보고, 안 되면 결과 화면에서 이유를 알려 준다.
   const available = useAiStore((s) => s.status?.available !== false);
   const running = useAiStore((s) => s.run.phase === "running");
@@ -209,32 +212,32 @@ function AiActions({ editor }: { editor: Editor }) {
     void useAiStore.getState().start(task, { instruction });
   };
   const disabled = !available || running;
-  const reason = !available ? "AI를 쓸 수 없어요 (AI 패널에서 상태를 확인하세요)" : running ? "AI가 다른 일을 하는 중이에요" : "";
+  const reason = !available ? t("AI를 쓸 수 없어요 (AI 패널에서 상태를 확인하세요)") : running ? t("AI가 다른 일을 하는 중이에요") : "";
 
   return (
     <div ref={ref} className="relative flex items-center gap-0.5">
       {(Object.keys(AI_MODES) as AiMode[]).map((key) => {
-        const { label, icon: Icon, hint } = AI_MODES[key];
+        const { label, short, icon: Icon, hint } = AI_MODES[key];
         return (
           <span key={key} className="group/hint relative">
             <button
               type="button"
-              aria-label={label}
+              aria-label={t(label)}
               aria-expanded={mode === key}
               disabled={disabled}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => setMode(mode === key ? null : key)}
               className={cn("flex h-8 items-center gap-1 rounded-md px-2 text-xs whitespace-nowrap hover:bg-accent disabled:opacity-40", mode === key && "bg-accent")}
             >
-              <Icon className="size-3.5" /> {label.replace("하기", "")}
+              <Icon className="size-3.5" /> {t(short)}
             </button>
-            {!mode && <Hint label={reason || hint} keys="" />}
+            {!mode && <Hint label={reason || t(hint)} keys="" />}
           </span>
         );
       })}
       {mode && (
-        <div role="dialog" aria-label="선택한 부분 AI로 고치기" className="absolute top-full right-0 z-50 mt-1.5 w-80 space-y-2 rounded-lg border bg-card p-2.5 text-card-foreground shadow-lg">
-          <div role="radiogroup" aria-label="고치는 방식" className="grid grid-cols-2 gap-1 rounded-md bg-muted p-0.5">
+        <div role="dialog" aria-label={t("선택한 부분 AI로 고치기")} className="absolute top-full right-0 z-50 mt-1.5 w-80 space-y-2 rounded-lg border bg-card p-2.5 text-card-foreground shadow-lg">
+          <div role="radiogroup" aria-label={t("고치는 방식")} className="grid grid-cols-2 gap-1 rounded-md bg-muted p-0.5">
             {(Object.keys(AI_MODES) as AiMode[]).map((key) => (
               <button
                 key={key}
@@ -244,18 +247,18 @@ function AiActions({ editor }: { editor: Editor }) {
                 onClick={() => { setMode(key); inputRef.current?.focus(); }}
                 className={cn("rounded px-2 py-1 text-xs", mode === key ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")}
               >
-                {AI_MODES[key].label}
+                {t(AI_MODES[key].label)}
               </button>
             ))}
           </div>
-          <p className="text-[11px] text-muted-foreground">{AI_MODES[mode].hint}. 더 바라는 게 있으면 한 줄로 적어 주세요.</p>
+          <p className="text-[11px] text-muted-foreground">{t("{hint}. 더 바라는 게 있으면 한 줄로 적어 주세요.", { hint: t(AI_MODES[mode].hint) })}</p>
           <div className="flex items-center gap-1">
             <input
               ref={inputRef}
               value={extra}
               onChange={(e) => setExtra(e.target.value)}
-              aria-label="추가 요청"
-              placeholder="추가 요청 (선택) 예) 더 짧게, 존댓말로"
+              aria-label={t("추가 요청")}
+              placeholder={t("추가 요청 (선택) 예) 더 짧게, 존댓말로")}
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return;
                 if (e.key === "Enter") { e.preventDefault(); run(); }
@@ -263,7 +266,7 @@ function AiActions({ editor }: { editor: Editor }) {
               }}
               className="h-8 min-w-0 flex-1 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             />
-            <button type="button" onClick={run} aria-label={`${AI_MODES[mode].label} 시작`} title="시작 (Enter)" className="flex h-8 items-center gap-1 rounded-md bg-primary px-2 text-xs text-primary-foreground hover:bg-primary/90">
+            <button type="button" onClick={run} aria-label={t("{mode} 시작", { mode: t(AI_MODES[mode].label) })} title={t("시작 (Enter)")} className="flex h-8 items-center gap-1 rounded-md bg-primary px-2 text-xs text-primary-foreground hover:bg-primary/90">
               <CornerDownLeft className="size-3.5" />
             </button>
           </div>
@@ -286,6 +289,7 @@ function shouldShowBubble({ editor, element, view, state, from, to }: { editor: 
 }
 
 export function BubbleToolbar({ editor, ai = false }: { editor: Editor; ai?: boolean }) {
+  const t = useT();
   const active = useEditorState({
     editor,
     selector: ({ editor: e }) => Object.fromEntries(MARKS.map((mark) => [mark.name, e.isActive(mark.name)])),
@@ -308,7 +312,7 @@ export function BubbleToolbar({ editor, ai = false }: { editor: Editor; ai?: boo
           <span key={name} className="group/hint relative">
           <button
             type="button"
-            aria-label={label}
+            aria-label={t(label)}
             aria-keyshortcuts={shortcut.replace("Mod", "Control")}
             aria-pressed={active[name]}
             onMouseDown={(event) => event.preventDefault()}
@@ -320,7 +324,7 @@ export function BubbleToolbar({ editor, ai = false }: { editor: Editor; ai?: boo
           >
             <Icon className="size-4" />
           </button>
-          <Hint label={label} keys={shortcutLabel(shortcut)} />
+          <Hint label={t(label)} keys={shortcutLabel(shortcut)} />
           </span>
         ))}
         {ai && hasText && (

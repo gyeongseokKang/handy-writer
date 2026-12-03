@@ -8,6 +8,7 @@ import { useEditorBridge } from "@/entities/note/model/use-editor-bridge";
 import { useUiStore } from "@/entities/note/model/use-ui-store";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { api } from "@/shared/api/handy-api";
+import { useT } from "@/shared/i18n/locale-store";
 import { matchesCommand, shortcutLabel } from "@/shared/lib/shortcut";
 import { cn } from "@/shared/lib/utils";
 
@@ -36,6 +37,7 @@ function Highlighted({ text, ranges }: { text: string; ranges: MatchRange[] }): 
  * `>`로 시작하면 명령을 찾아 실행한다 (Cmd/Ctrl+Shift+P로 바로 열 수 있다).
  */
 export function CommandPalette() {
+  const t = useT();
   const open = useUiStore((s) => s.paletteOpen);
   const setOpen = useUiStore((s) => s.setPaletteOpen);
   const notes = useWorkspaceStore((s) => s.notes);
@@ -75,12 +77,12 @@ export function CommandPalette() {
   const matchedCommands = useMemo(
     () => {
       if (!commandMode) return [];
-      const matched = commands.filter((c) => matchesCommand(commandQuery, c.title, c.group, ...(c.keywords ?? [])));
+      const matched = commands.filter((c) => matchesCommand(commandQuery, c.title, t(c.title), c.group, t(c.group), ...(c.keywords ?? [])));
       // 이름에 들어 있는 명령을 묶음·뜻으로만 맞은 명령보다 앞에 둔다.
-      const inTitle = (c: Command) => (matchesCommand(commandQuery, c.title) ? 0 : 1);
+      const inTitle = (c: Command) => (matchesCommand(commandQuery, c.title, t(c.title)) ? 0 : 1);
       return matched.map((c, i) => ({ c, i })).sort((a, b) => inTitle(a.c) - inTitle(b.c) || a.i - b.i).map(({ c }) => c);
     },
-    [commandMode, commandQuery, commands],
+    [commandMode, commandQuery, commands, t],
   );
 
   useEffect(() => {
@@ -154,7 +156,7 @@ export function CommandPalette() {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={commandMode ? "명령 실행" : "글 검색"}
+        aria-label={commandMode ? t("명령 실행") : t("글 검색")}
         className="flex max-h-[70vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border bg-card shadow-2xl"
         onMouseDown={(event) => event.stopPropagation()}
         onKeyDown={onKeyDown}
@@ -165,15 +167,15 @@ export function CommandPalette() {
             ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="제목, 태그, 본문에서 찾기 · >를 입력하면 명령"
-            aria-label="검색어"
+            placeholder={t("제목, 태그, 본문에서 찾기 · >를 입력하면 명령")}
+            aria-label={t("검색어")}
             className="h-12 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
         </div>
 
         {commandMode ? (
-          <ul role="listbox" aria-label="명령" className="min-h-0 flex-1 overflow-y-auto p-1.5">
-            {matchedCommands.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted-foreground">일치하는 명령이 없어요</li>}
+          <ul role="listbox" aria-label={t("명령")} className="min-h-0 flex-1 overflow-y-auto p-1.5">
+            {matchedCommands.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted-foreground">{t("일치하는 명령이 없어요")}</li>}
             {matchedCommands.map((command, index) => {
               const disabled = command.enabled?.() === false;
               return (
@@ -186,8 +188,8 @@ export function CommandPalette() {
                     className={cn("flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm disabled:opacity-40", index === selected && "bg-accent")}
                   >
                     <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
-                    <span className="truncate">{command.title}</span>
-                    <span className="text-xs text-muted-foreground">{command.group}</span>
+                    <span className="truncate">{t(command.title)}</span>
+                    <span className="text-xs text-muted-foreground">{t(command.group)}</span>
                     {command.shortcut && <kbd className="ml-auto shrink-0 rounded border bg-muted px-1.5 font-sans text-[11px] text-muted-foreground">{shortcutLabel(command.shortcut)}</kbd>}
                   </button>
                 </li>
@@ -195,10 +197,10 @@ export function CommandPalette() {
             })}
           </ul>
         ) : (
-        <ul role="listbox" aria-label="검색 결과" className="min-h-0 flex-1 overflow-y-auto p-1.5">
+        <ul role="listbox" aria-label={t("검색 결과")} className="min-h-0 flex-1 overflow-y-auto p-1.5">
           {results.length === 0 && (
             <li className="px-3 py-8 text-center text-sm text-muted-foreground">
-              {query.trim() ? (resultsQuery === query ? "일치하는 글이 없어요" : "검색 중…") : "아직 글이 없어요"}
+              {query.trim() ? (resultsQuery === query ? t("일치하는 글이 없어요") : t("검색 중…")) : t("아직 글이 없어요")}
             </li>
           )}
           {results.map((result, index) => (
@@ -239,11 +241,11 @@ export function CommandPalette() {
         )}
 
         <div className="flex gap-4 border-t px-4 py-2 text-xs text-muted-foreground">
-          <span>↑↓ 이동</span>
-          <span>Enter {commandMode ? "실행" : "열기"}</span>
-          <span>Esc 닫기</span>
-          {!commandMode && !query && <span>&gt; 명령 · {shortcutLabel("Mod+/")} 단축키</span>}
-          <span className="ml-auto">{commandMode ? `명령 ${matchedCommands.length}개` : !query.trim() ? "최근 글" : resultsQuery === query ? `${results.length}개` : "검색 중…"}</span>
+          <span>{t("↑↓ 이동")}</span>
+          <span>{commandMode ? t("Enter 실행") : t("Enter 열기")}</span>
+          <span>{t("Esc 닫기")}</span>
+          {!commandMode && !query && <span>{t("> 명령 · {shortcut} 단축키", { shortcut: shortcutLabel("Mod+/") })}</span>}
+          <span className="ml-auto">{commandMode ? t("명령 {count}개", { count: matchedCommands.length }) : !query.trim() ? t("최근 글") : resultsQuery === query ? t("{count}개", { count: results.length }) : t("검색 중…")}</span>
         </div>
       </div>
     </div>

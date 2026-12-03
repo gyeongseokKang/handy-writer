@@ -1,3 +1,4 @@
+import { t } from "@/shared/i18n/locale-store";
 import type { NoteIndexEntry } from "@shared/types";
 import { createLinkResolver } from "@shared/note-parser";
 import { toast } from "sonner";
@@ -27,7 +28,7 @@ export const useNoteIndexStore = create<NoteIndexState>((set) => ({
       const entries = await api.index.get();
       set({ entries, resolve: createLinkResolver(entries) });
     } catch (error) {
-      toast.error(`링크 정보를 읽지 못했어요: ${error instanceof Error ? error.message : String(error)}`);
+      toast.error(t("링크 정보를 읽지 못했어요: {error}", { error: error instanceof Error ? error.message : String(error) }));
     }
   },
 }));

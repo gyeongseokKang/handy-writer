@@ -5,6 +5,7 @@ import { useEmbedStore } from "@/entities/note/model/use-embed-store";
 import { useUiStore } from "@/entities/note/model/use-ui-store";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { api } from "@/shared/api/handy-api";
+import { t } from "@/shared/i18n/locale-store";
 import { flushAll } from "@/shared/lib/pending-saves";
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).replace(/^Error invoking remote method '[^']+': (Error: )?/, "");
@@ -23,7 +24,7 @@ export async function saveAndCommit() {
   const name = ws.notes.find((note) => note.path === path)?.name ?? path.replace(/\.md$/, "");
 
   const status = await api.git.status().catch(() => null);
-  if (!status?.isRepo) return void toast.success("저장돼 있어요. 글은 쓰는 대로 저장돼요.", { id: "save-commit" });
+  if (!status?.isRepo) return void toast.success(t("저장돼 있어요. 글은 쓰는 대로 저장돼요."), { id: "save-commit" });
 
   const paths = [path];
   // 가운데 글이면 이 글에 넣은 그림·파일도 함께 (새로 붙여 넣은 첨부가 기록에서 빠지지 않게)
@@ -36,9 +37,9 @@ export async function saveAndCommit() {
   }
   try {
     const result = await api.git.commitPaths(paths, `글: ${name}`);
-    if (result.outcome === "committed") toast.success(`커밋했어요${result.hash ? ` (${result.hash})` : ""} · ${name}`, { id: "save-commit" });
-    else toast.info("바뀐 게 없어서 커밋하지 않았어요. 저장은 돼 있어요.", { id: "save-commit" });
+    if (result.outcome === "committed") toast.success(t("커밋했어요{hash} · {name}", { hash: result.hash ? ` (${result.hash})` : "", name }), { id: "save-commit" });
+    else toast.info(t("바뀐 게 없어서 커밋하지 않았어요. 저장은 돼 있어요."), { id: "save-commit" });
   } catch (error) {
-    toast.error(`커밋하지 못했어요: ${errorText(error)}`, { id: "save-commit" });
+    toast.error(t("커밋하지 못했어요: {error}", { error: errorText(error) }), { id: "save-commit" });
   }
 }

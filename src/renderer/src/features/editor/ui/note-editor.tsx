@@ -32,6 +32,7 @@ import { FOCUS_REFRESH } from "../lib/focus-mode";
 import { titleEchoSize } from "../lib/title-echo";
 import { SPELL_REFRESH, type SpellTarget } from "../lib/spell-check";
 import { ContextMenu } from "@/shared/ui/context-menu";
+import { useT } from "@/shared/i18n/locale-store";
 import { BlockMenu, selectBlock, type BlockTarget } from "./block-menu";
 import { BubbleToolbar } from "./bubble-toolbar";
 import { ImageRowBar } from "./image-row-bar";
@@ -90,6 +91,7 @@ function syncPanels() {
 
 /** 글 하나를 편집한다. 글이 바뀌면 key로 새로 마운트되므로 상태가 섞이지 않는다. */
 export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
+  const t = useT();
   const isMain = pane === "main";
   const [status, setStatus] = useState<SaveStatus>("loading");
   const frontmatterRef = useRef("");
@@ -209,7 +211,7 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
       dirtyRef.current = true;
       setStatus("error");
       // 처음 실패할 때만 알리고, 그 뒤로는 조용히 다시 시도한다.
-      if (retryRef.current.count === 0) toast.error(`저장하지 못했어요. 잠시 뒤 다시 시도할게요: ${error instanceof Error ? error.message : String(error)}`);
+      if (retryRef.current.count === 0) toast.error(t("저장하지 못했어요. 잠시 뒤 다시 시도할게요: {message}", { message: error instanceof Error ? error.message : String(error) }));
       scheduleRetry();
     }
   };
@@ -266,7 +268,7 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
         }
       })
       .catch((error: unknown) => {
-        if (!cancelled) toast.error(`글을 열지 못했어요: ${error instanceof Error ? error.message : String(error)}`);
+        if (!cancelled) toast.error(t("글을 열지 못했어요: {message}", { message: error instanceof Error ? error.message : String(error) }));
       });
     return () => {
       cancelled = true;
@@ -538,7 +540,7 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
         editor.commands.setContent(body, { contentType: "markdown", emitUpdate: false });
         keeperRef.current?.setBase(body);
         if (isMain) syncPanels();
-        toast.info("다른 곳에서 바뀐 내용을 불러왔어요.");
+        toast.info(t("다른 곳에서 바뀐 내용을 불러왔어요."));
       })
       .catch(() => {});
     return () => {
@@ -585,7 +587,7 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
                 handleTarget.current = node ? { node, pos } : null;
               }}
             >
-              <div role="button" tabIndex={-1} aria-label="블록 메뉴" className="block-handle" title="끌어서 옮기기 · 눌러서 블록 종류 바꾸기" onClick={openBlockMenu}>
+              <div role="button" tabIndex={-1} aria-label={t("블록 메뉴")} className="block-handle" title={t("끌어서 옮기기 · 눌러서 블록 종류 바꾸기")} onClick={openBlockMenu}>
                 <GripVertical className="size-4" />
               </div>
             </DragHandle>
@@ -603,8 +605,8 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
         <ContextMenu
           x={imageMenu.x}
           y={imageMenu.y}
-          label="이미지 묶음 메뉴"
-          items={[{ label: "그룹 해제", icon: <Ungroup />, onSelect: () => void editor.chain().focus().splitImageRow(imageMenu.pos).run() }]}
+          label={t("이미지 묶음 메뉴")}
+          items={[{ label: t("그룹 해제"), icon: <Ungroup />, onSelect: () => void editor.chain().focus().splitImageRow(imageMenu.pos).run() }]}
           onClose={() => setImageMenu(null)}
         />
       )}
@@ -637,19 +639,19 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
         {isMain ? <SpellMenu /> : <span className="ml-auto" />}
         <button
           type="button"
-          title="변경 기록 (Ctrl/Cmd+Shift+H)"
+          title={t("변경 기록 (Ctrl/Cmd+Shift+H)")}
           onClick={() => useUiStore.getState().setHistoryTarget({ path, name })}
           className="rounded px-1.5 py-0.5 hover:bg-accent"
         >
-          기록
+          {t("기록")}
         </button>
         <ExportMenu editor={editor} path={path} name={name} getFrontmatter={() => frontmatterRef.current} getMarkdown={toMarkdown} isShortcutTarget={isShortcutTarget} />
         {status === "error" ? (
-          <button type="button" role="status" title="지금 다시 저장하기" onClick={() => { retryRef.current.count = 0; void flushRef.current(); }} className="rounded px-1.5 py-0.5 text-destructive hover:bg-accent">
-            {STATUS_LABEL[status]}
+          <button type="button" role="status" title={t("지금 다시 저장하기")} onClick={() => { retryRef.current.count = 0; void flushRef.current(); }} className="rounded px-1.5 py-0.5 text-destructive hover:bg-accent">
+            {t(STATUS_LABEL[status])}
           </button>
         ) : (
-          <span role="status" className={cn(status === "conflict" && "text-amber-600 dark:text-amber-400")}>{STATUS_LABEL[status]}</span>
+          <span role="status" className={cn(status === "conflict" && "text-amber-600 dark:text-amber-400")}>{t(STATUS_LABEL[status])}</span>
         )}
         {isMain && <LogIndicator />}
       </footer>

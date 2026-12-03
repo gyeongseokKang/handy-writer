@@ -6,6 +6,7 @@ import { cn } from "@/shared/lib/utils";
 import { listProps, removeProp, renameProp, setProp, type FrontmatterProp } from "@shared/frontmatter-props";
 import { REVIEW_KEY, reviewSummary } from "@shared/review-note";
 import { showReviewSettings } from "@/features/review/model/review-actions";
+import { useT } from "@/shared/i18n/locale-store";
 
 const OPEN_KEY = "handy-writer:properties-open";
 
@@ -41,31 +42,33 @@ export function visibleProps(frontmatter: string) {
 
 /** 태그 줄 끝의 `속성` 버튼 */
 export function PropertiesToggle({ frontmatter, open, onToggle }: { frontmatter: string; open: boolean; onToggle: () => void }) {
+  const t = useT();
   const count = useMemo(() => visibleProps(frontmatter)?.length ?? 0, [frontmatter]);
   return (
     <button
       type="button"
       aria-expanded={open}
       onClick={onToggle}
-      title="글 속성 (frontmatter) 보기·고치기"
+      title={t("글 속성 (frontmatter) 보기·고치기")}
       className={cn("flex items-center gap-1 rounded-full px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground", open && "bg-accent text-accent-foreground")}
     >
       <ListTree className="size-3" />
-      속성{count > 0 ? ` ${count}` : ""}
+      {t("속성")}{count > 0 ? ` ${count}` : ""}
     </button>
   );
 }
 
 /** 값 칸: 고친 뒤 Enter나 칸을 벗어나면 저장하고, Esc는 되돌린다. */
 function ValueInput({ prop, onCommit }: { prop: FrontmatterProp; onCommit: (value: string) => void }) {
+  const t = useT();
   const [value, setValue] = useState(prop.value);
   useEffect(() => setValue(prop.value), [prop.value]);
   const commit = () => value !== prop.value && onCommit(value);
   return (
     <input
-      aria-label={`${prop.key} 값`}
+      aria-label={t("{key} 값", { key: prop.key })}
       value={value}
-      placeholder={prop.kind === "list" ? "쉼표로 나눠 적기" : "비어 있음"}
+      placeholder={prop.kind === "list" ? t("쉼표로 나눠 적기") : t("비어 있음")}
       onChange={(event) => setValue(event.target.value)}
       onBlur={commit}
       onKeyDown={(event) => {
@@ -83,6 +86,7 @@ function ValueInput({ prop, onCommit }: { prop: FrontmatterProp; onCommit: (valu
 }
 
 function KeyInput({ name, onRename }: { name: string; onRename: (next: string) => void }) {
+  const t = useT();
   const [value, setValue] = useState(name);
   useEffect(() => setValue(name), [name]);
   const commit = () => {
@@ -91,7 +95,7 @@ function KeyInput({ name, onRename }: { name: string; onRename: (next: string) =
   };
   return (
     <input
-      aria-label={`${name} 속성 이름`}
+      aria-label={t("{name} 속성 이름", { name })}
       value={value}
       onChange={(event) => setValue(event.target.value)}
       onBlur={commit}
@@ -111,6 +115,7 @@ function KeyInput({ name, onRename }: { name: string; onRename: (next: string) =
 
 /** 제목 아래의 속성 표. frontmatter의 항목을 보고, 고치고, 더하고, 지운다. */
 export function NoteProperties({ frontmatter, onChange }: { frontmatter: string; onChange: (next: string) => void }) {
+  const t = useT();
   const props = useMemo(() => visibleProps(frontmatter), [frontmatter]);
   const [adding, setAdding] = useState(false);
   const [newKey, setNewKey] = useState("");
@@ -133,7 +138,7 @@ export function NoteProperties({ frontmatter, onChange }: { frontmatter: string;
   const add = () => {
     const key = newKey.trim();
     if (!key) return setAdding(false);
-    if (props?.some((prop) => prop.key === key)) return toast.error(`‘${key}’ 속성이 이미 있어요.`);
+    if (props?.some((prop) => prop.key === key)) return toast.error(t("‘{key}’ 속성이 이미 있어요.", { key }));
     apply(() => setProp(frontmatter, key, newValue));
     setNewKey("");
     setNewValue("");
@@ -143,14 +148,14 @@ export function NoteProperties({ frontmatter, onChange }: { frontmatter: string;
   if (props === null) {
     return (
       <p role="note" className="mt-2 text-xs text-muted-foreground">
-        frontmatter를 읽을 수 없어서 속성을 보여 주지 못해요. 파일을 다른 편집기로 열어 YAML을 고쳐 주세요.
+        {t("frontmatter를 읽을 수 없어서 속성을 보여 주지 못해요. 파일을 다른 편집기로 열어 YAML을 고쳐 주세요.")}
       </p>
     );
   }
 
   return (
-    <div role="group" aria-label="글 속성" className="mt-2 rounded-lg border bg-card/50 p-1.5 text-sm">
-      {props.length === 0 && !adding && <p className="px-1.5 py-1 text-xs text-muted-foreground">속성이 없어요. 날짜, 상태, 출처 같은 정보를 더해 보세요.</p>}
+    <div role="group" aria-label={t("글 속성")} className="mt-2 rounded-lg border bg-card/50 p-1.5 text-sm">
+      {props.length === 0 && !adding && <p className="px-1.5 py-1 text-xs text-muted-foreground">{t("속성이 없어요. 날짜, 상태, 출처 같은 정보를 더해 보세요.")}</p>}
       {props.map((prop) => (
         <div key={prop.key} className="group grid grid-cols-[minmax(5rem,9rem)_1fr_auto] items-center gap-1">
           <KeyInput name={prop.key} onRename={(next) => apply(() => renameProp(frontmatter, prop.key, next))} />
@@ -158,24 +163,24 @@ export function NoteProperties({ frontmatter, onChange }: { frontmatter: string;
             <label className="flex items-center gap-2 px-1.5 py-0.5">
               <input
                 type="checkbox"
-                aria-label={`${prop.key} 값`}
+                aria-label={t("{key} 값", { key: prop.key })}
                 checked={prop.value === "true"}
                 onChange={(event) => apply(() => setProp(frontmatter, prop.key, String(event.target.checked), "bool"))}
               />
-              <span className="text-xs text-muted-foreground">{prop.value === "true" ? "예" : "아니오"}</span>
+              <span className="text-xs text-muted-foreground">{prop.value === "true" ? t("예") : t("아니오")}</span>
             </label>
           ) : prop.key === REVIEW_KEY ? (
             <button
               type="button"
-              title="오른쪽 연결 탭의 핸디 리뷰 칸에서 별점·결론·링크를 고치고 게시해요"
+              title={t("오른쪽 연결 탭의 핸디 리뷰 칸에서 별점·결론·링크를 고치고 게시해요")}
               onClick={() => showReviewSettings()}
               className="flex min-w-0 items-center gap-1 rounded px-1.5 py-0.5 text-left text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
             >
               <span className="truncate">{reviewSummary(frontmatter)}</span>
-              <span className="shrink-0 underline underline-offset-2">리뷰 설정 열기 →</span>
+              <span className="shrink-0 underline underline-offset-2">{t("리뷰 설정 열기 →")}</span>
             </button>
           ) : prop.kind === "other" ? (
-            <code title="이 값은 파일에서 직접 고쳐 주세요" className="truncate px-1.5 py-0.5 text-xs text-muted-foreground">
+            <code title={t("이 값은 파일에서 직접 고쳐 주세요")} className="truncate px-1.5 py-0.5 text-xs text-muted-foreground">
               {prop.value.replace(/\n\s*/g, " · ")}
             </code>
           ) : (
@@ -183,7 +188,7 @@ export function NoteProperties({ frontmatter, onChange }: { frontmatter: string;
           )}
           <button
             type="button"
-            aria-label={`${prop.key} 속성 지우기`}
+            aria-label={t("{key} 속성 지우기", { key: prop.key })}
             onClick={() => apply(() => removeProp(frontmatter, prop.key))}
             className="rounded p-0.5 text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-accent focus-visible:opacity-100"
           >
@@ -201,28 +206,28 @@ export function NoteProperties({ frontmatter, onChange }: { frontmatter: string;
         >
           <input
             ref={keyRef}
-            aria-label="새 속성 이름"
-            placeholder="이름"
+            aria-label={t("새 속성 이름")}
+            placeholder={t("이름")}
             value={newKey}
             onChange={(event) => setNewKey(event.target.value)}
             onKeyDown={(event) => event.key === "Escape" && (event.stopPropagation(), setAdding(false))}
             className="min-w-0 rounded bg-accent px-1.5 py-0.5 outline-none"
           />
           <input
-            aria-label="새 속성 값"
-            placeholder="값"
+            aria-label={t("새 속성 값")}
+            placeholder={t("값")}
             value={newValue}
             onChange={(event) => setNewValue(event.target.value)}
             onKeyDown={(event) => event.key === "Escape" && (event.stopPropagation(), setAdding(false))}
             className="min-w-0 rounded bg-accent px-1.5 py-0.5 outline-none"
           />
           <button type="submit" className="rounded px-1.5 py-0.5 text-xs hover:bg-accent">
-            더하기
+            {t("더하기")}
           </button>
         </form>
       ) : (
         <button type="button" onClick={() => setAdding(true)} className="mt-0.5 flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground">
-          <Plus className="size-3" /> 속성 추가
+          <Plus className="size-3" /> {t("속성 추가")}
         </button>
       )}
     </div>

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { cn } from "@/shared/lib/utils";
+import { useT } from "@/shared/i18n/locale-store";
 
 import { toExportHtml } from "../lib/export-html";
 import { exportContext } from "../lib/export-note";
@@ -77,13 +78,14 @@ export function usePageBreaksShown() {
 
 /** 글 왼쪽 여백에 쪽이 넘어가는 자리를 짧은 선과 쪽 번호로 보여 준다. */
 export function PageBreakMarkers({ estimate }: { estimate: PageEstimate }) {
+  const t = useT();
   return (
     <>
       {estimate.breaks.map(({ page, y }) => (
         <div
           key={page}
           role="separator"
-          aria-label={`A4 ${page}p 시작`}
+          aria-label={t("A4 {page}p 시작", { page })}
           data-page-break={page}
           className="pointer-events-none absolute -left-11 flex w-9 flex-col items-end"
           style={{ top: y }}
@@ -98,16 +100,17 @@ export function PageBreakMarkers({ estimate }: { estimate: PageEstimate }) {
 
 /** 아래 막대의 `A4 약 3p`. 누르면 페이지 구분선 표시를 켜고 끈다. */
 export function PageCount({ estimate, shown, onToggle }: { estimate: PageEstimate; shown: boolean; onToggle: () => void }) {
+  const t = useT();
   return (
     <button
       type="button"
-      aria-label="A4 페이지 수"
+      aria-label={t("A4 페이지 수")}
       aria-pressed={shown}
-      title={`A4로 뽑으면 약 ${estimate.pages}p 분량이에요 (PDF 내보내기 기준: 10pt, 줄 간격 160%, 여백 20mm). 누르면 페이지 구분선을 ${shown ? "꺼요" : "켜요"}.`}
+      title={shown ? t("A4로 뽑으면 약 {pages}p 분량이에요 (PDF 내보내기 기준: 10pt, 줄 간격 160%, 여백 20mm). 누르면 페이지 구분선을 꺼요.", { pages: estimate.pages }) : t("A4로 뽑으면 약 {pages}p 분량이에요 (PDF 내보내기 기준: 10pt, 줄 간격 160%, 여백 20mm). 누르면 페이지 구분선을 켜요.", { pages: estimate.pages })}
       onClick={onToggle}
       className={cn("rounded px-1.5 py-0.5 tabular-nums hover:bg-accent @max-[33rem]:hidden", shown && "text-foreground")}
     >
-      A4 약 {estimate.pages}p
+      {t("A4 약 {pages}p", { pages: estimate.pages })}
     </button>
   );
 }

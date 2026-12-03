@@ -3,6 +3,7 @@ import { Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/shared/ui/button";
+import { useT } from "@/shared/i18n/locale-store";
 
 import { polishSentence, type PolishRun, type SentenceRange } from "../lib/ai-polish";
 import type { SpellTarget } from "../lib/spell-check";
@@ -25,6 +26,7 @@ const MARGIN = 8;
 
 /** 밑줄 친 낱말에 마우스를 올리거나 눌렀을 때 뜨는 작은 창. 고친 낱말로 바꾸거나 무시할 수 있다. */
 export function SpellPopover({ target, onApply, getSentence, onApplyPolished, noteName = "", onIgnore, onClose, onMouseEnter, onMouseLeave }: SpellPopoverProps) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const { issue, rect } = target;
   const [ai, setAi] = useState<{ phase: "idle" | "running" | "done" | "error"; sentence?: SentenceRange; result?: string; error?: string }>({ phase: "idle" });
@@ -35,7 +37,7 @@ export function SpellPopover({ target, onApply, getSentence, onApplyPolished, no
 
   const startPolish = () => {
     const sentence = getSentence?.();
-    if (!sentence) return setAi({ phase: "error", error: "문장을 찾지 못했어요." });
+    if (!sentence) return setAi({ phase: "error", error: t("문장을 찾지 못했어요.") });
     // 마우스를 올려서 뜬 창이어도 AI가 끝날 때까지는 닫히지 않게 붙들어 둔다.
     onMouseEnter?.();
     setAi({ phase: "running", sentence });
@@ -70,7 +72,7 @@ export function SpellPopover({ target, onApply, getSentence, onApplyPolished, no
     <div
       ref={ref}
       role="dialog"
-      aria-label={issue.source === "style" ? "문장 다듬기 제안" : "맞춤법 제안"}
+      aria-label={issue.source === "style" ? t("문장 다듬기 제안") : t("맞춤법 제안")}
       data-spell-key={issueKey(issue)}
       onMouseEnter={onMouseEnter}
       // AI가 도는 중이거나 결과를 보여 주는 중에는 마우스가 벗어나도 닫지 않는다.
@@ -78,7 +80,7 @@ export function SpellPopover({ target, onApply, getSentence, onApplyPolished, no
       style={{ position: "fixed", left, top: rect.bottom + 6, zIndex: 50 }}
       className="w-70 space-y-2 rounded-lg border bg-card p-3 shadow-lg"
     >
-      {issue.source === "style" && <p className="text-xs font-medium text-sky-700 dark:text-sky-300">문장 다듬기</p>}
+      {issue.source === "style" && <p className="text-xs font-medium text-sky-700 dark:text-sky-300">{t("문장 다듬기")}</p>}
       {!issue.noFix && (
         <p className="text-sm">
           <span className="text-muted-foreground line-through">{issue.text.trim() || "␣␣"}</span>
@@ -88,10 +90,10 @@ export function SpellPopover({ target, onApply, getSentence, onApplyPolished, no
       )}
       <p className="text-xs text-muted-foreground">{issue.hint}</p>
       {issue.source === "online" && (
-        <p className="text-xs text-muted-foreground">온라인 맞춤법 검사기(다음·네이버)의 제안이에요.</p>
+        <p className="text-xs text-muted-foreground">{t("온라인 맞춤법 검사기(다음·네이버)의 제안이에요.")}</p>
       )}
       {(issue.suggestions?.length ?? 0) > 1 && (
-        <div className="flex flex-wrap gap-1.5" aria-label="다른 제안">
+        <div className="flex flex-wrap gap-1.5" aria-label={t("다른 제안")}>
           {issue.suggestions!.slice(1, 4).map((suggestion) => (
             <Button
               key={suggestion}
@@ -108,7 +110,7 @@ export function SpellPopover({ target, onApply, getSentence, onApplyPolished, no
       )}
       {ai.phase === "running" && (
         <p role="status" className="text-xs text-muted-foreground">
-          AI가 문장을 다듬는 중이에요…
+          {t("AI가 문장을 다듬는 중이에요…")}
         </p>
       )}
       {ai.phase === "error" && (
@@ -118,7 +120,7 @@ export function SpellPopover({ target, onApply, getSentence, onApplyPolished, no
       )}
       {ai.phase === "done" && ai.sentence && ai.result !== undefined && (
         <div data-testid="ai-polished" className="space-y-1 rounded-md bg-muted/60 p-2 text-sm">
-          <p className="text-xs text-muted-foreground">AI가 다듬은 문장</p>
+          <p className="text-xs text-muted-foreground">{t("AI가 다듬은 문장")}</p>
           <p className="leading-6 font-medium">{ai.result}</p>
         </div>
       )}
@@ -128,34 +130,34 @@ export function SpellPopover({ target, onApply, getSentence, onApplyPolished, no
             <Button
               size="sm"
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => (onApplyPolished?.(ai.sentence!, ai.result!) ? onClose() : setAi({ phase: "error", sentence: ai.sentence, error: "그 사이 글이 바뀌어서 적용하지 않았어요." }))}
+              onClick={() => (onApplyPolished?.(ai.sentence!, ai.result!) ? onClose() : setAi({ phase: "error", sentence: ai.sentence, error: t("그 사이 글이 바뀌어서 적용하지 않았어요.") }))}
             >
-              적용
+              {t("적용")}
             </Button>
             <Button size="sm" variant="outline" onMouseDown={(event) => event.preventDefault()} onClick={startPolish}>
-              다시
+              {t("다시")}
             </Button>
           </>
         ) : ai.phase === "running" ? (
           <Button size="sm" variant="outline" onMouseDown={(event) => event.preventDefault()} onClick={cancelPolish}>
-            취소
+            {t("취소")}
           </Button>
         ) : (
           <>
             {issue.source === "style" && getSentence && onApplyPolished && (
-              <Button size="sm" variant="outline" aria-label="AI로 다듬기" onMouseDown={(event) => event.preventDefault()} onClick={startPolish}>
-                <Sparkles className="size-3.5" /> AI로 다듬기
+              <Button size="sm" variant="outline" aria-label={t("AI로 다듬기")} onMouseDown={(event) => event.preventDefault()} onClick={startPolish}>
+                <Sparkles className="size-3.5" /> {t("AI로 다듬기")}
               </Button>
             )}
           </>
         )}
         {ai.phase !== "done" && ai.phase !== "running" && !issue.noFix && (
           <Button size="sm" onMouseDown={(event) => event.preventDefault()} onClick={() => onApply()}>
-            바꾸기
+            {t("바꾸기")}
           </Button>
         )}
         <Button size="sm" variant="ghost" onMouseDown={(event) => event.preventDefault()} onClick={onIgnore}>
-          무시
+          {t("무시")}
         </Button>
       </div>
     </div>

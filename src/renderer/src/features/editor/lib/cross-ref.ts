@@ -2,6 +2,7 @@ import { Extension, type Editor } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import { t } from "@/shared/i18n/locale-store";
 
 /**
  * 그림·표 번호와 상호 참조. Obsidian의 블록 ID 문법을 그대로 쓴다.
@@ -143,7 +144,7 @@ export const CrossRef = Extension.create({
           Decoration.node(pos, pos + node.nodeSize, {
             class: info ? "xref" : "xref xref-missing",
             style: `--xref: "${text.replace(/"/g, "")}"`,
-            title: info ? info.caption || labelName(info) : `^${id}가 붙은 그림·표가 없어요`,
+            title: info ? info.caption || labelName(info) : t("^{id}가 붙은 그림·표가 없어요", { id }),
           }),
         );
         return false;

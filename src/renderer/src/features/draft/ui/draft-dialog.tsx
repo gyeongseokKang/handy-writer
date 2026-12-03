@@ -9,6 +9,7 @@ import { useEditorBridge } from "@/entities/note/model/use-editor-bridge";
 import { useReferenceStore } from "@/entities/note/model/use-reference-store";
 import { useUiStore } from "@/entities/note/model/use-ui-store";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
+import { intlLocale, useT } from "@/shared/i18n/locale-store";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
@@ -24,9 +25,10 @@ const STEPS: { id: DraftStep; label: string }[] = [
 ];
 
 function Choice({ label, options, value, onChange }: { label: string; options: readonly { id: string; label: string }[]; value: string; onChange: (id: string) => void }) {
+  const t = useT();
   return (
     <div className="space-y-1">
-      <span id={`draft-${label}`} className="text-sm font-medium">{label}</span>
+      <span id={`draft-${label}`} className="text-sm font-medium">{t(label)}</span>
       <div role="radiogroup" aria-labelledby={`draft-${label}`} className="flex flex-wrap gap-1.5">
         {options.map((option) => {
           const on = value === option.id;
@@ -42,7 +44,7 @@ function Choice({ label, options, value, onChange }: { label: string; options: r
                 on && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
               )}
             >
-              {option.label}
+              {t(option.label)}
             </button>
           );
         })}
@@ -53,18 +55,19 @@ function Choice({ label, options, value, onChange }: { label: string; options: r
 
 const asOptions = (values: readonly string[]) => values.map((v) => ({ id: v, label: v }));
 
-const LENGTH_OPTIONS = [
-  ...DRAFT_LENGTHS.map((l) => ({ id: l.id, label: `${l.label} (~${l.chars.toLocaleString("ko-KR")}자)` })),
-  { id: "custom", label: "직접 정하기" },
+const lengthOptions = (t: ReturnType<typeof useT>) => [
+  ...DRAFT_LENGTHS.map((l) => ({ id: l.id, label: t("{label} (~{chars}자)", { label: t(l.label), chars: l.chars.toLocaleString(intlLocale()) }) })),
+  { id: "custom", label: t("직접 정하기") },
 ];
 
 /** 분량을 직접 정할 때: 글자 수 또는 200자 원고지 매수 */
 function CustomLength({ brief, onChange }: { brief: DraftBrief; onChange: (goal: DraftBrief["customGoal"]) => void }) {
+  const t = useT();
   const { unit, value } = brief.customGoal;
   return (
     <div className="flex items-center gap-1.5">
       <input
-        aria-label="목표 분량"
+        aria-label={t("목표 분량")}
         type="number"
         min={1}
         step={unit === "sheets" ? 1 : 100}
@@ -72,9 +75,9 @@ function CustomLength({ brief, onChange }: { brief: DraftBrief; onChange: (goal:
         onChange={(e) => onChange({ unit, value: Math.max(0, Number(e.target.value) || 0) })}
         className={`${fieldClass} w-28 tabular-nums`}
       />
-      <select aria-label="분량 단위" value={unit} onChange={(e) => onChange({ unit: e.target.value === "sheets" ? "sheets" : "chars", value })} className={`${fieldClass} w-auto`}>
-        <option value="chars">자</option>
-        <option value="sheets">매 (200자 원고지)</option>
+      <select aria-label={t("분량 단위")} value={unit} onChange={(e) => onChange({ unit: e.target.value === "sheets" ? "sheets" : "chars", value })} className={`${fieldClass} w-auto`}>
+        <option value="chars">{t("자")}</option>
+        <option value="sheets">{t("매 (200자 원고지)")}</option>
       </select>
     </div>
   );
@@ -89,14 +92,15 @@ function pasteYoutube(event: React.ClipboardEvent) {
   for (const url of urls) void useDraftRun.getState().addYoutube(url);
 }
 
-function sourceMeta(source: DraftSource) {
-  if (source.kind === "project") return `${source.path} · 파일 ${source.fileCount.toLocaleString("ko-KR")}개`;
-  const caption = source.transcript ? `자막 ${source.captionLabel} ${source.transcript.length.toLocaleString("ko-KR")}자` : "자막 없음";
+function sourceMeta(source: DraftSource, t: ReturnType<typeof useT>) {
+  if (source.kind === "project") return t("{path} · 파일 {count}개", { path: source.path, count: source.fileCount.toLocaleString(intlLocale()) });
+  const caption = source.transcript ? t("자막 {label} {count}자", { label: source.captionLabel, count: source.transcript.length.toLocaleString(intlLocale()) }) : t("자막 없음");
   return [source.channel, formatDuration(source.seconds), caption].filter(Boolean).join(" · ");
 }
 
 /** 유튜브 영상과 프로젝트 폴더를 자료로 붙인다. AI가 이 자료를 바탕으로 목차와 초안을 쓴다. */
 function SourcesField() {
+  const t = useT();
   const sources = useDraftRun((s) => s.sources);
   const loading = useDraftRun((s) => s.loading);
   const { addYoutube, addProject, removeSource } = useDraftRun.getState();
@@ -111,13 +115,13 @@ function SourcesField() {
   return (
     <div className="space-y-1.5">
       <span className="text-sm font-medium">
-        자료 <span className="font-normal text-muted-foreground">(선택) 유튜브 영상의 자막이나 내 프로젝트를 바탕으로 써요</span>
+        {t("자료")} <span className="font-normal text-muted-foreground">{t("(선택) 유튜브 영상의 자막이나 내 프로젝트를 바탕으로 써요")}</span>
       </span>
       <div className="flex gap-2">
         <input
           value={url}
-          aria-label="유튜브 주소"
-          placeholder="유튜브 주소를 붙여넣으세요"
+          aria-label={t("유튜브 주소")}
+          placeholder={t("유튜브 주소를 붙여넣으세요")}
           onChange={(e) => setUrl(e.target.value)}
           onPaste={(event) => {
             if (findYoutubeUrls(event.clipboardData.getData("text")).length === 0) return;
@@ -133,29 +137,29 @@ function SourcesField() {
           className={fieldClass}
         />
         <Button size="sm" variant="outline" className="h-8.5 shrink-0" disabled={!url.trim()} onClick={submit}>
-          <MonitorPlay /> 불러오기
+          <MonitorPlay /> {t("불러오기")}
         </Button>
         <Button size="sm" variant="outline" className="h-8.5 shrink-0" onClick={() => void addProject()}>
-          <FolderCode /> 프로젝트 폴더
+          <FolderCode /> {t("프로젝트 폴더")}
         </Button>
       </div>
       {(sources.length > 0 || loading.length > 0) && (
-        <ul aria-label="붙인 자료" className="divide-y rounded-md border">
+        <ul aria-label={t("붙인 자료")} className="divide-y rounded-md border">
           {sources.map((source, index) => (
             <li key={source.kind === "youtube" ? source.videoId : source.path} className="flex items-center gap-2.5 px-2.5 py-2">
               {source.kind === "youtube" ? <MonitorPlay className="size-4 shrink-0 text-red-500" /> : <FolderCode className="size-4 shrink-0 text-muted-foreground" />}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm">{source.kind === "youtube" ? source.title : source.name}</p>
-                <p className="truncate text-xs text-muted-foreground">{sourceMeta(source)}</p>
+                <p className="truncate text-xs text-muted-foreground">{sourceMeta(source, t)}</p>
               </div>
-              <button type="button" aria-label={`${source.kind === "youtube" ? source.title : source.name} 빼기`} onClick={() => removeSource(index)} className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground">
+              <button type="button" aria-label={t("{name} 빼기", { name: source.kind === "youtube" ? source.title : source.name })} onClick={() => removeSource(index)} className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground">
                 <X className="size-3.5" />
               </button>
             </li>
           ))}
           {loading.map((id) => (
             <li key={id} role="status" className="flex items-center gap-2.5 px-2.5 py-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 shrink-0 animate-spin" /> 영상 자막을 불러오는 중…
+              <Loader2 className="size-4 shrink-0 animate-spin" /> {t("영상 자막을 불러오는 중…")}
             </li>
           ))}
         </ul>
@@ -166,20 +170,22 @@ function SourcesField() {
 
 /** 만든 초안이 목표 분량에 얼마나 맞는지 */
 function DraftLengthCheck({ brief, text }: { brief: DraftBrief; text: string }) {
+  const t = useT();
   const goal = draftGoal(brief);
   const stats = textStats(text);
   const percent = Math.round(goalProgress(stats, goal) * 100);
-  const current = goal.unit === "sheets" ? `원고지 ${stats.sheets}매` : `${stats.chars.toLocaleString("ko-KR")}자`;
-  const target = goal.unit === "sheets" ? `${goal.value}매` : `${goal.value.toLocaleString("ko-KR")}자`;
+  const current = goal.unit === "sheets" ? t("원고지 {count}매", { count: stats.sheets }) : t("{count}자", { count: stats.chars.toLocaleString(intlLocale()) });
+  const target = goal.unit === "sheets" ? t("{count}매", { count: goal.value }) : t("{count}자", { count: goal.value.toLocaleString(intlLocale()) });
   return (
-    <p aria-label="초안 분량" className="text-xs text-muted-foreground tabular-nums">
-      {current} / 목표 {target} ({percent}%){goal.unit === "chars" && ` · 원고지 ${stats.sheets}매`}
-      {(percent < 80 || percent > 130) && <span className="text-amber-600 dark:text-amber-400"> · 목표와 차이가 커요. 다시 쓰기를 해 보세요.</span>}
+    <p aria-label={t("초안 분량")} className="text-xs text-muted-foreground tabular-nums">
+      {t("{current} / 목표 {target} ({percent}%)", { current, target, percent })}{goal.unit === "chars" && ` · ${t("원고지 {count}매", { count: stats.sheets })}`}
+      {(percent < 80 || percent > 130) && <span className="text-amber-600 dark:text-amber-400"> · {t("목표와 차이가 커요. 다시 쓰기를 해 보세요.")}</span>}
     </p>
   );
 }
 
 function BriefForm({ submitted }: { submitted: boolean }) {
+  const t = useT();
   const brief = useDraftRun((s) => s.brief);
   const setBrief = useDraftRun((s) => s.setBrief);
   const topicError = submitted && !brief.topic.trim();
@@ -188,52 +194,53 @@ function BriefForm({ submitted }: { submitted: boolean }) {
     <div className="space-y-3">
       <div className="space-y-1">
         <label htmlFor="draft-topic" className="text-sm font-medium">
-          주제 또는 제목 <span className="text-destructive" aria-label="필수">*</span>
+          {t("주제 또는 제목")} <span className="text-destructive" aria-label={t("필수")}>*</span>
         </label>
-        <input id="draft-topic" autoFocus value={brief.topic} aria-invalid={topicError} placeholder="예: 처음 시작하는 사람을 위한 달리기 습관 (유튜브 주소를 붙여넣어도 돼요)" onPaste={pasteYoutube} onChange={(e) => setBrief({ topic: e.target.value })} className={fieldClass} />
-        {topicError && <p className="text-xs text-destructive">주제를 입력해 주세요.</p>}
+        <input id="draft-topic" autoFocus value={brief.topic} aria-invalid={topicError} placeholder={t("예: 처음 시작하는 사람을 위한 달리기 습관 (유튜브 주소를 붙여넣어도 돼요)")} onPaste={pasteYoutube} onChange={(e) => setBrief({ topic: e.target.value })} className={fieldClass} />
+        {topicError && <p className="text-xs text-destructive">{t("주제를 입력해 주세요.")}</p>}
       </div>
       <Choice label="글 종류" options={asOptions(DRAFT_GENRES)} value={brief.genre} onChange={(genre) => setBrief({ genre })} />
       <div className="grid grid-cols-2 gap-3">
         <label className="space-y-1">
-          <span className="text-sm font-medium">목적</span>
-          <input value={brief.purpose} placeholder="예: 달리기를 시작하도록 설득" onChange={(e) => setBrief({ purpose: e.target.value })} className={fieldClass} />
+          <span className="text-sm font-medium">{t("목적")}</span>
+          <input value={brief.purpose} placeholder={t("예: 달리기를 시작하도록 설득")} onChange={(e) => setBrief({ purpose: e.target.value })} className={fieldClass} />
         </label>
         <label className="space-y-1">
-          <span className="text-sm font-medium">독자</span>
-          <input value={brief.audience} placeholder="예: 운동을 안 하는 30대 직장인" onChange={(e) => setBrief({ audience: e.target.value })} className={fieldClass} />
+          <span className="text-sm font-medium">{t("독자")}</span>
+          <input value={brief.audience} placeholder={t("예: 운동을 안 하는 30대 직장인")} onChange={(e) => setBrief({ audience: e.target.value })} className={fieldClass} />
         </label>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Choice label="문체" options={asOptions(DRAFT_TONES)} value={brief.tone} onChange={(tone) => setBrief({ tone })} />
         <div className="space-y-1.5">
-          <Choice label="분량" options={LENGTH_OPTIONS} value={brief.length} onChange={(length) => setBrief({ length: length as typeof brief.length })} />
+          <Choice label="분량" options={lengthOptions(t)} value={brief.length} onChange={(length) => setBrief({ length: length as typeof brief.length })} />
           {brief.length === "custom" && <CustomLength brief={brief} onChange={(customGoal) => setBrief({ customGoal })} />}
         </div>
       </div>
       <div className="space-y-1">
         <Choice label="구성" options={DRAFT_STRUCTURES} value={brief.structure ?? "free"} onChange={(structure) => setBrief({ structure: structure as DraftBrief["structure"] })} />
         {brief.structure === "kiseungjeongyeol" && (
-          <p className="text-xs text-muted-foreground">기(도입) → 승(전개) → 전(전환·반전) → 결(마무리) 순서로 목차를 짜고, 목차에 각 장이 맡는 부분을 [기]처럼 표시해요.</p>
+          <p className="text-xs text-muted-foreground">{t("기(도입) → 승(전개) → 전(전환·반전) → 결(마무리) 순서로 목차를 짜고, 목차에 각 장이 맡는 부분을 [기]처럼 표시해요.")}</p>
         )}
         {brief.structure === "intro-body-conclusion" && (
-          <p className="text-xs text-muted-foreground">서론(문제 제기) → 본론(주장·근거) → 결론(요약·제안) 순서로 목차를 짜요.</p>
+          <p className="text-xs text-muted-foreground">{t("서론(문제 제기) → 본론(주장·근거) → 결론(요약·제안) 순서로 목차를 짜요.")}</p>
         )}
       </div>
       <label className="block space-y-1">
-        <span className="text-sm font-medium">꼭 넣을 내용 <span className="font-normal text-muted-foreground">(선택)</span></span>
-        <textarea rows={3} value={brief.keyPoints} placeholder={"핵심 주장, 예시, 자료를 적어 주세요.\n예: 하루 10분부터, 무릎 부상 주의"} onPaste={pasteYoutube} onChange={(e) => setBrief({ keyPoints: e.target.value })} className={`${fieldClass} resize-y`} />
+        <span className="text-sm font-medium">{t("꼭 넣을 내용")} <span className="font-normal text-muted-foreground">{t("(선택)")}</span></span>
+        <textarea rows={3} value={brief.keyPoints} placeholder={t("핵심 주장, 예시, 자료를 적어 주세요.\n예: 하루 10분부터, 무릎 부상 주의")} onPaste={pasteYoutube} onChange={(e) => setBrief({ keyPoints: e.target.value })} className={`${fieldClass} resize-y`} />
       </label>
       <SourcesField />
       <label className="block space-y-1">
-        <span className="text-sm font-medium">그 밖의 요청 <span className="font-normal text-muted-foreground">(선택)</span></span>
-        <textarea rows={2} value={brief.extra} placeholder="예: 마지막에 체크리스트를 넣어 주세요" onChange={(e) => setBrief({ extra: e.target.value })} className={`${fieldClass} resize-none`} />
+        <span className="text-sm font-medium">{t("그 밖의 요청")} <span className="font-normal text-muted-foreground">{t("(선택)")}</span></span>
+        <textarea rows={2} value={brief.extra} placeholder={t("예: 마지막에 체크리스트를 넣어 주세요")} onChange={(e) => setBrief({ extra: e.target.value })} className={`${fieldClass} resize-none`} />
       </label>
     </div>
   );
 }
 
 function RunStatus() {
+  const t = useT();
   const phase = useDraftRun((s) => s.phase);
   const task = useDraftRun((s) => s.task);
   const error = useDraftRun((s) => s.error);
@@ -242,13 +249,14 @@ function RunStatus() {
   if (phase !== "running") return null;
   return (
     <p role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
-      <Loader2 className="size-3.5 animate-spin" /> {status || (task === "draft" ? "초안을 쓰는 중… 분량에 따라 1~3분 걸려요." : "목차를 만드는 중…")}
+      <Loader2 className="size-3.5 animate-spin" /> {status || (task === "draft" ? t("초안을 쓰는 중… 분량에 따라 1~3분 걸려요.") : t("목차를 만드는 중…"))}
     </p>
   );
 }
 
 /** 기본정보 → 목차(고칠 수 있음) → 초안. 결과는 새 글로 만들거나 지금 글에 넣는다. */
 export function DraftDialog() {
+  const t = useT();
   const close = () => useUiStore.getState().setDraftOpen(false);
   const { step, brief, outline, draft, phase } = useDraftRun();
   const { setStep, setOutline, generate, cancel, reset } = useDraftRun.getState();
@@ -269,7 +277,7 @@ export function DraftDialog() {
   };
 
   const makeDraft = () => {
-    if (!hasHeadings) return void toast.error("목차에 `## 제목` 줄이 하나 이상 있어야 해요.");
+    if (!hasHeadings) return void toast.error(t("목차에 `## 제목` 줄이 하나 이상 있어야 해요."));
     void generate("draft");
   };
 
@@ -311,24 +319,24 @@ export function DraftDialog() {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="AI 초안 만들기"
+        aria-label={t("AI 초안 만들기")}
         className="w-full max-w-2xl space-y-4 rounded-xl border bg-card px-8 py-6 shadow-2xl"
         onMouseDown={(event) => event.stopPropagation()}
         onKeyDown={onKeyDown}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
-            <h2 className="text-base font-semibold">AI 초안 만들기</h2>
-            <ol aria-label="단계" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <h2 className="text-base font-semibold">{t("AI 초안 만들기")}</h2>
+            <ol aria-label={t("단계")} className="flex items-center gap-1.5 text-xs text-muted-foreground">
               {STEPS.map((s, index) => (
                 <li key={s.id} aria-current={s.id === step ? "step" : undefined} className={cn("flex items-center gap-1.5", index <= stepIndex && "text-foreground", s.id === step && "font-semibold")}>
                   {index > 0 && <span aria-hidden>›</span>}
-                  {index + 1}. {s.label}
+                  {index + 1}. {t(s.label)}
                 </li>
               ))}
             </ol>
           </div>
-          <button type="button" aria-label="닫기" onClick={close} className="rounded p-1 text-muted-foreground hover:bg-accent">
+          <button type="button" aria-label={t("닫기")} onClick={close} className="rounded p-1 text-muted-foreground hover:bg-accent">
             <X className="size-4" />
           </button>
         </div>
@@ -336,89 +344,89 @@ export function DraftDialog() {
         {step === "brief" ? (
           <BriefForm submitted={submitted} />
         ) : (
-          <section aria-label={step === "outline" ? "목차" : "초안"} className="space-y-2">
+          <section aria-label={step === "outline" ? t("목차") : t("초안")} className="space-y-2">
             <p className="truncate text-sm">
-              <span className="text-muted-foreground">주제 </span>
+              <span className="text-muted-foreground">{t("주제")} </span>
               {brief.topic}
             </p>
             {step === "outline" ? (
               <>
                 <textarea
-                  aria-label="목차 편집"
+                  aria-label={t("목차 편집")}
                   rows={14}
                   value={outline}
                   readOnly={running}
-                  placeholder={running ? "" : "## 장 제목\n- 이 장에서 다룰 내용"}
+                  placeholder={running ? "" : t("## 장 제목\n- 이 장에서 다룰 내용")}
                   onChange={(e) => setOutline(e.target.value)}
                   className={`${fieldClass} resize-y font-mono text-[13px] leading-6`}
                 />
-                {!running && phase !== "error" && <p className="text-xs text-muted-foreground">목차를 직접 고친 뒤 초안을 쓸 수 있어요. `##`는 장, `###`는 소제목, `-`는 그 부분에서 다룰 내용이에요.</p>}
+                {!running && phase !== "error" && <p className="text-xs text-muted-foreground">{t("목차를 직접 고친 뒤 초안을 쓸 수 있어요. `##`는 장, `###`는 소제목, `-`는 그 부분에서 다룰 내용이에요.")}</p>}
               </>
             ) : (
               <div className="max-h-[50vh] overflow-y-auto rounded-md border bg-background p-3">
-                <p aria-label="생성된 초안" className="text-sm leading-7 break-words whitespace-pre-wrap">{result || "…"}</p>
+                <p aria-label={t("생성된 초안")} className="text-sm leading-7 break-words whitespace-pre-wrap">{result || "…"}</p>
               </div>
             )}
             {step === "draft" && draft && <DraftLengthCheck brief={brief} text={draft} />}
-            {step === "draft" && phase === "done" && <p className="text-xs text-muted-foreground">AI가 쓴 초안이에요. `(확인 필요)` 표시와 사실은 직접 확인해 주세요.</p>}
+            {step === "draft" && phase === "done" && <p className="text-xs text-muted-foreground">{t("AI가 쓴 초안이에요. `(확인 필요)` 표시와 사실은 직접 확인해 주세요.")}</p>}
           </section>
         )}
 
         <RunStatus />
-        {referenceCount > 0 && step === "brief" && <p className="text-xs text-muted-foreground">AI 탭에서 고른 참고 글과 글쓰기 룰도 함께 보내요.</p>}
+        {referenceCount > 0 && step === "brief" && <p className="text-xs text-muted-foreground">{t("AI 탭에서 고른 참고 글과 글쓰기 룰도 함께 보내요.")}</p>}
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
           <div className="flex gap-2">
             {step === "brief" ? (
               <Button size="sm" variant="ghost" onClick={() => { reset(); setSubmitted(false); }}>
-                <RotateCcw /> 입력 지우기
+                <RotateCcw /> {t("입력 지우기")}
               </Button>
             ) : (
               <Button size="sm" variant="ghost" disabled={running} onClick={() => setStep(step === "draft" ? "outline" : "brief")}>
-                <ArrowLeft /> {step === "draft" ? "목차" : "기본정보"}
+                <ArrowLeft /> {step === "draft" ? t("목차") : t("기본정보")}
               </Button>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
             {running ? (
               <Button size="sm" variant="outline" onClick={() => void cancel()}>
-                <Square /> 중지
+                <Square /> {t("중지")}
               </Button>
             ) : step === "brief" ? (
               <>
                 {hasHeadings && (
                   <Button size="sm" variant="outline" onClick={() => setStep("outline")}>
-                    만든 목차 보기
+                    {t("만든 목차 보기")}
                   </Button>
                 )}
                 <Button size="sm" onClick={makeOutline}>
-                  {hasHeadings ? "목차 새로 만들기" : "목차 만들기"}
+                  {hasHeadings ? t("목차 새로 만들기") : t("목차 만들기")}
                 </Button>
               </>
             ) : step === "outline" ? (
               <>
                 <Button size="sm" variant="outline" onClick={() => void generate("outline")}>
-                  <RefreshCw /> 다시 만들기
+                  <RefreshCw /> {t("다시 만들기")}
                 </Button>
                 <Button size="sm" variant="outline" disabled={!hasHeadings} onClick={() => void toNewNote(outline)}>
-                  <FilePlus2 /> 목차만 새 글로
+                  <FilePlus2 /> {t("목차만 새 글로")}
                 </Button>
                 <Button size="sm" disabled={!hasHeadings} onClick={makeDraft}>
-                  이 목차로 초안 쓰기
+                  {t("이 목차로 초안 쓰기")}
                 </Button>
               </>
             ) : (
               <>
                 <Button size="sm" variant="outline" onClick={makeDraft}>
-                  <RefreshCw /> 다시 쓰기
+                  <RefreshCw /> {t("다시 쓰기")}
                 </Button>
                 {activePath && (
                   <Button size="sm" variant="outline" disabled={phase !== "done"} onClick={() => toCurrentNote(draft)}>
-                    지금 글에 넣기
+                    {t("지금 글에 넣기")}
                   </Button>
                 )}
                 <Button size="sm" disabled={phase !== "done"} onClick={() => void toNewNote(draft)}>
-                  <Check /> 새 글로 만들기
+                  <Check /> {t("새 글로 만들기")}
                 </Button>
               </>
             )}

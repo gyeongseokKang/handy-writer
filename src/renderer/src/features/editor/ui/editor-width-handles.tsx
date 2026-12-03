@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { DEFAULT_EDITOR_WIDTH, MAX_EDITOR_WIDTH, MIN_EDITOR_WIDTH, useUiStore } from "@/entities/note/model/use-ui-store";
 import { cn } from "@/shared/lib/utils";
 import { ResizeGrip, WidthRuler } from "@/shared/ui/resize-grip";
+import { useT } from "@/shared/i18n/locale-store";
 
 const KEY_STEP = 32;
 
@@ -11,6 +12,7 @@ const KEY_STEP = 32;
  * 끈 거리의 두 배만큼 너비를 바꾼다. 두 번 누르면 기본 너비로 돌아간다.
  */
 export function EditorWidthHandles({ columnRef }: { columnRef: React.RefObject<HTMLDivElement | null> }) {
+  const t = useT();
   const editorWidth = useUiStore((s) => s.editorWidth);
   const setEditorWidth = useUiStore((s) => s.setEditorWidth);
   const drag = useRef<{ x: number; width: number; side: 1 | -1 } | null>(null);
@@ -56,12 +58,12 @@ export function EditorWidthHandles({ columnRef }: { columnRef: React.RefObject<H
           key={side}
           role="separator"
           aria-orientation="vertical"
-          aria-label={side === -1 ? "글 너비 조절 (왼쪽)" : "글 너비 조절 (오른쪽)"}
+          aria-label={side === -1 ? t("글 너비 조절 (왼쪽)") : t("글 너비 조절 (오른쪽)")}
           aria-valuemin={MIN_EDITOR_WIDTH}
           aria-valuemax={MAX_EDITOR_WIDTH}
           aria-valuenow={editorWidth}
           tabIndex={0}
-          title="끌어서 글 너비 조절 · 두 번 누르면 기본 너비"
+          title={t("끌어서 글 너비 조절 · 두 번 누르면 기본 너비")}
           onPointerDown={onPointerDown(side)}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}

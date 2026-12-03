@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { cn } from "@/shared/lib/utils";
+import { useT } from "@/shared/i18n/locale-store";
 
 import { clearFind, getFindState, replaceAll, replaceCurrent, setFind, stepFind } from "../lib/find-replace";
 
@@ -15,6 +16,7 @@ interface FindBarProps {
 
 /** 글 안에서 찾고 바꾸는 막대. 에디터 오른쪽 위에 떠 있다. */
 export function FindBar({ editor, onClose }: FindBarProps) {
+  const t = useT();
   const [query, setQuery] = useState(() => {
     const { from, to, empty } = editor.state.selection;
     const picked = empty ? "" : editor.state.doc.textBetween(from, to, " ");
@@ -65,14 +67,14 @@ export function FindBar({ editor, onClose }: FindBarProps) {
     }
   };
 
-  const count = query ? (state.matches.length === 0 ? "결과 없음" : `${state.current + 1} / ${state.matches.length}`) : "";
+  const count = query ? (state.matches.length === 0 ? t("결과 없음") : `${state.current + 1} / ${state.matches.length}`) : "";
   const noMatch = query !== "" && state.matches.length === 0;
   const iconButton = "flex size-7 items-center justify-center rounded-md hover:bg-accent disabled:opacity-40 disabled:hover:bg-transparent";
 
   return (
     <div
       role="search"
-      aria-label="글 안에서 찾기"
+      aria-label={t("글 안에서 찾기")}
       onKeyDown={onKeyDown}
       className="absolute top-3 right-6 z-30 w-80 space-y-1.5 rounded-lg border bg-card p-2 text-sm text-card-foreground shadow-lg"
     >
@@ -81,31 +83,31 @@ export function FindBar({ editor, onClose }: FindBarProps) {
           ref={inputRef}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="찾을 말"
-          aria-label="찾을 말"
+          placeholder={t("찾을 말")}
+          aria-label={t("찾을 말")}
           className={cn("min-w-0 flex-1 rounded-md border bg-background px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring", noMatch && "border-destructive")}
         />
         <span className="w-16 shrink-0 text-center text-xs text-muted-foreground" aria-live="polite">
           {count}
         </span>
-        <button type="button" aria-label="이전 결과" title="이전 (Shift+Enter)" disabled={state.matches.length === 0} onClick={() => stepFind(editor, -1)} className={iconButton}>
+        <button type="button" aria-label={t("이전 결과")} title={t("이전 (Shift+Enter)")} disabled={state.matches.length === 0} onClick={() => stepFind(editor, -1)} className={iconButton}>
           <ChevronUp className="size-4" />
         </button>
-        <button type="button" aria-label="다음 결과" title="다음 (Enter)" disabled={state.matches.length === 0} onClick={() => stepFind(editor, 1)} className={iconButton}>
+        <button type="button" aria-label={t("다음 결과")} title={t("다음 (Enter)")} disabled={state.matches.length === 0} onClick={() => stepFind(editor, 1)} className={iconButton}>
           <ChevronDown className="size-4" />
         </button>
-        <button type="button" aria-label="찾기 닫기" title="닫기 (Esc)" onClick={close} className={iconButton}>
+        <button type="button" aria-label={t("찾기 닫기")} title={t("닫기 (Esc)")} onClick={close} className={iconButton}>
           <X className="size-4" />
         </button>
       </div>
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
         <label className="flex items-center gap-1">
           <input type="checkbox" checked={state.caseSensitive} onChange={(event) => setFind(editor, query, event.target.checked)} />
-          대소문자 구분
+          {t("대소문자 구분")}
         </label>
         <label className="flex items-center gap-1">
           <input type="checkbox" checked={showReplace} onChange={(event) => setShowReplace(event.target.checked)} />
-          바꾸기
+          {t("바꾸기")}
         </label>
       </div>
       {showReplace && (
@@ -113,20 +115,20 @@ export function FindBar({ editor, onClose }: FindBarProps) {
           <input
             value={replacement}
             onChange={(event) => setReplacement(event.target.value)}
-            placeholder="바꿀 말"
-            aria-label="바꿀 말"
+            placeholder={t("바꿀 말")}
+            aria-label={t("바꿀 말")}
             className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <button type="button" disabled={state.matches.length === 0} onClick={() => replaceCurrent(editor, replacement)} className="rounded-md px-2 py-1 hover:bg-accent disabled:opacity-40">
-            바꾸기
+            {t("바꾸기")}
           </button>
           <button
             type="button"
             disabled={state.matches.length === 0}
-            onClick={() => toast.success(`${replaceAll(editor, replacement)}곳을 바꿨어요.`)}
+            onClick={() => toast.success(t("{count}곳을 바꿨어요.", { count: replaceAll(editor, replacement) }))}
             className="rounded-md px-2 py-1 hover:bg-accent disabled:opacity-40"
           >
-            모두 바꾸기
+            {t("모두 바꾸기")}
           </button>
         </div>
       )}

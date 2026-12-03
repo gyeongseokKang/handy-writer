@@ -2,6 +2,7 @@ import { Download, FilePlus2, FolderOpen, Minimize2, PanelLeft, PenLine, Sparkle
 import { useEffect } from "react";
 import { toast } from "sonner";
 
+import { t as translateNow, useT } from "@/shared/i18n/locale-store";
 import { useCommandStore } from "@/entities/command/model/use-command-store";
 import { useSpellStore } from "@/entities/note/model/use-spell-store";
 import { useUiStore } from "@/entities/note/model/use-ui-store";
@@ -46,6 +47,7 @@ function isEditable(el: Element | null) {
 const NARROW_WINDOW = 1000;
 
 function WelcomeScreen() {
+  const t = useT();
   const chooseFolder = useWorkspaceStore((state) => state.chooseFolder);
   const useDefaultFolder = useWorkspaceStore((state) => state.useDefaultFolder);
 
@@ -55,15 +57,15 @@ function WelcomeScreen() {
       <div className="space-y-2">
         <h1 className="text-2xl font-bold">Handy Writer</h1>
         <p className="max-w-md text-sm text-muted-foreground">
-          글은 작업 폴더에 마크다운(.md) 파일로 저장돼요. Obsidian 볼트나 git 저장소 폴더를 그대로 선택해도 돼요.
+          {t("글은 작업 폴더에 마크다운(.md) 파일로 저장돼요. Obsidian 볼트나 git 저장소 폴더를 그대로 선택해도 돼요.")}
         </p>
       </div>
       <div className="flex gap-2">
         <Button onClick={() => void chooseFolder()}>
-          <FolderOpen /> 작업 폴더 선택
+          <FolderOpen /> {t("작업 폴더 선택")}
         </Button>
         <Button variant="outline" onClick={() => void useDefaultFolder()}>
-          문서/HandyWriter 사용
+          {t("문서/HandyWriter 사용")}
         </Button>
       </div>
     </div>
@@ -71,22 +73,23 @@ function WelcomeScreen() {
 }
 
 function EmptyEditor() {
+  const t = useT();
   const createNote = useWorkspaceStore((state) => state.createNote);
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 text-center text-muted-foreground">
-      <p className="text-sm">왼쪽에서 글을 고르거나 새 글을 만들어 보세요.</p>
+      <p className="text-sm">{t("왼쪽에서 글을 고르거나 새 글을 만들어 보세요.")}</p>
       <div className="flex gap-2">
         <Button variant="outline" size="sm" onClick={() => void createNote()}>
-          <FilePlus2 /> 새 글
+          <FilePlus2 /> {t("새 글")}
         </Button>
         <Button variant="outline" size="sm" onClick={() => useUiStore.getState().setDraftOpen(true)}>
-          <Sparkles /> AI로 초안 만들기
+          <Sparkles /> {t("AI로 초안 만들기")}
         </Button>
         <Button variant="outline" size="sm" onClick={() => useUiStore.getState().setExtract({ mode: "new" })}>
-          <Download /> 링크에서 가져오기
+          <Download /> {t("링크에서 가져오기")}
         </Button>
         <Button variant="outline" size="sm" onClick={() => void createReviewNote()}>
-          <Star /> 리뷰 쓰기
+          <Star /> {t("리뷰 쓰기")}
         </Button>
       </div>
     </div>
@@ -94,6 +97,7 @@ function EmptyEditor() {
 }
 
 export function AppShell() {
+  const t = useT();
   const ready = useWorkspaceStore((state) => state.ready);
   const root = useWorkspaceStore((state) => state.root);
   const activePath = useWorkspaceStore((state) => state.activePath);
@@ -206,7 +210,7 @@ export function AppShell() {
   // 집중 모드: 켜면 안내를 한 번 띄우고, 열린 창이 없을 때 Esc로 나간다.
   useEffect(() => {
     if (!focusMode) return;
-    toast(`집중 모드예요. Esc 또는 ${shortcutLabel("Mod+Shift+D")}로 나가요.`, { id: "focus-mode", duration: 2500 });
+    toast(translateNow("집중 모드예요. Esc 또는 {shortcut}로 나가요.", { shortcut: shortcutLabel("Mod+Shift+D") }), { id: "focus-mode", duration: 2500 });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.isComposing) return;
       // 찾기 창·메뉴·대화상자가 열려 있으면 그쪽의 Esc가 먼저다. 그 창이 이 키로 닫히기 전에(캡처 단계) 봐야
@@ -268,12 +272,12 @@ export function AppShell() {
         {focusMode && (
           <button
             type="button"
-            aria-label="집중 모드 끄기"
-            title={`집중 모드 끄기 (Esc 또는 ${shortcutLabel("Mod+Shift+D")})`}
+            aria-label={t("집중 모드 끄기")}
+            title={t("집중 모드 끄기 (Esc 또는 {shortcut})", { shortcut: shortcutLabel("Mod+Shift+D") })}
             onClick={() => useUiStore.getState().setFocusMode(false)}
             className="absolute top-3 right-4 z-30 flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground opacity-25 transition-opacity hover:bg-accent hover:opacity-100 focus-visible:opacity-100"
           >
-            <Minimize2 className="size-3.5" /> 집중 모드 끄기
+            <Minimize2 className="size-3.5" /> {t("집중 모드 끄기")}
           </button>
         )}
         {view === "graph" ? (
@@ -312,12 +316,13 @@ export function AppShell() {
 
 /** 사이드바를 접었을 때 왼쪽에 남는 좁은 줄. 누르면 다시 펼친다. */
 function SidebarRail() {
+  const t = useT();
   return (
     <div className="flex h-full w-10 shrink-0 flex-col items-center border-r bg-muted/40 pt-3">
       <button
         type="button"
-        aria-label="사이드바 열기"
-        title={`사이드바 열기 (${shortcutLabel("Mod+Alt+[")})`}
+        aria-label={t("사이드바 열기")}
+        title={t("사이드바 열기 ({shortcut})", { shortcut: shortcutLabel("Mod+Alt+[") })}
         onClick={() => useUiStore.getState().toggleSidebar()}
         className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
       >

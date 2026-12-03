@@ -1,6 +1,7 @@
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 
 import { api } from "@/shared/api/handy-api";
+import { t } from "@/shared/i18n/locale-store";
 
 /** 문장 하나의 문서 안 위치와 글 */
 export interface SentenceRange {
@@ -69,7 +70,7 @@ export function polishSentence(text: string, hint: string, noteName: string): Po
     void (async () => {
       try {
         const status = await api.ai.status();
-        if (!status.available) throw new Error(status.reason ?? "AI를 쓸 수 없어요.");
+        if (!status.available) throw new Error(status.reason ?? t("AI를 쓸 수 없어요."));
         await api.ai.run({
           runId,
           task: "custom",
@@ -92,7 +93,7 @@ export function polishSentence(text: string, hint: string, noteName: string): Po
     result,
     cancel: () => {
       void api.ai.cancel(runId).catch(() => {});
-      rejectRun(new Error("취소했어요."));
+      rejectRun(new Error(t("취소했어요.")));
     },
   };
 }

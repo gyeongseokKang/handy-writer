@@ -1,5 +1,6 @@
 import type { Editor } from "@tiptap/core";
 import { BubbleMenu } from "@tiptap/react/menus";
+import { useT } from "@/shared/i18n/locale-store";
 
 const ACTIONS: Array<{ label: string; run: (e: Editor) => void; danger?: boolean }> = [
   { label: "위에 행", run: (e) => e.chain().focus().addRowBefore().run() },
@@ -14,6 +15,7 @@ const ACTIONS: Array<{ label: string; run: (e: Editor) => void; danger?: boolean
 
 /** 커서가 표 안에 있고 글을 선택하지 않았을 때 표 위에 뜨는 행·열 편집 막대 */
 export function TableMenu({ editor }: { editor: Editor }) {
+  const t = useT();
   return (
     <BubbleMenu
       editor={editor}
@@ -26,7 +28,7 @@ export function TableMenu({ editor }: { editor: Editor }) {
       }}
       options={{ placement: "top-start", offset: 8 }}
     >
-      <div role="toolbar" aria-label="표 편집" className="flex items-center gap-0.5 rounded-lg border bg-card p-1 text-xs shadow-lg">
+      <div role="toolbar" aria-label={t("표 편집")} className="flex items-center gap-0.5 rounded-lg border bg-card p-1 text-xs shadow-lg">
         {ACTIONS.map(({ label, run, danger }) => (
           <button
             key={label}
@@ -35,7 +37,7 @@ export function TableMenu({ editor }: { editor: Editor }) {
             onClick={() => run(editor)}
             className={`rounded-md px-2 py-1 whitespace-nowrap hover:bg-accent ${danger ? "text-destructive" : ""}`}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>

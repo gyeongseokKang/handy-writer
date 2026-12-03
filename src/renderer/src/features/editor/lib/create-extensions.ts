@@ -23,6 +23,7 @@ import { TemplateBlock } from "./template-block";
 import { TagHighlight, type TagHighlightOptions } from "./tag-highlight";
 import { TitleEcho } from "./title-echo";
 import { WikiLink, type WikiLinkOptions } from "./wiki-link";
+import { t } from "@/shared/i18n/locale-store";
 
 export interface EditorCallbacks extends WikiLinkOptions, TagHighlightOptions {
   /** 지금 글 제목. 주면 본문 첫 제목이 같을 때 흐리게 보여 준다. */
@@ -55,7 +56,7 @@ export function createExtensions({ onTagClick, renderEmbeds = true, spell, focus
     Placeholder.configure({
       placeholder: ({ node }) =>
         // 몇 단계 제목인지 알 수 있게 레벨을 같이 보여 준다 (빈 제목 블록을 만들었을 때).
-        node.type.name === "heading" ? `제목 ${node.attrs["level"] ?? ""}`.trim() : "내용을 입력하세요. /로 블록을, [[로 다른 글을 연결해요",
+        node.type.name === "heading" ? t("제목 {level}", { level: String(node.attrs["level"] ?? "") }).trim() : t("내용을 입력하세요. /로 블록을, [[로 다른 글을 연결해요"),
     }),
     // 각주(`[^1]`)는 링크 문법과 겹치므로 기본 링크보다 먼저 읽는다.
     FootnoteDef,

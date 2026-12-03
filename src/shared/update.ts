@@ -7,18 +7,21 @@ export type UpdateState =
   | { status: "ready"; version: string }
   | { status: "error"; message: string };
 
-export const UPDATE_LABEL = (state: UpdateState): string => {
+/** 번역 함수 (renderer의 useT()가 돌려주는 모양) */
+export type UpdateTranslate = (source: string, params?: Record<string, string | number>) => string;
+
+export const UPDATE_LABEL = (state: UpdateState, t: UpdateTranslate): string => {
   switch (state.status) {
     case "checking":
-      return "업데이트 확인 중…";
+      return t("업데이트 확인 중…");
     case "none":
-      return "최신 버전이에요";
+      return t("최신 버전이에요");
     case "downloading":
-      return `새 버전 ${state.version} 받는 중 ${Math.round(state.percent)}%`;
+      return t("새 버전 {version} 받는 중 {percent}%", { version: state.version, percent: Math.round(state.percent) });
     case "ready":
-      return `새 버전 ${state.version} 준비됨`;
+      return t("새 버전 {version} 준비됨", { version: state.version });
     case "error":
-      return `업데이트 확인 실패: ${state.message}`;
+      return t("업데이트 확인 실패: {message}", { message: state.message });
     case "unsupported":
       return state.reason;
     default:

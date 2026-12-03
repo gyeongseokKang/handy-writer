@@ -4,6 +4,7 @@ import { Check, Copy, Trash2 } from "lucide-react";
 
 import { shortcutLabel } from "@/shared/lib/shortcut";
 import { ContextMenu, type MenuItem } from "@/shared/ui/context-menu";
+import { useT } from "@/shared/i18n/locale-store";
 
 import { BLOCK_TYPES, blockShortcut, CONVERTIBLE_BLOCKS } from "../lib/block-types";
 
@@ -27,13 +28,14 @@ export function selectBlock(editor: Editor, { pos, node }: BlockTarget) {
  * 메뉴를 열기 전에 selectBlock으로 그 블록을 선택해 두어야 지금 종류에 체크가 보인다.
  */
 export function BlockMenu({ editor, target, x, y, onClose }: { editor: Editor; target: BlockTarget; x: number; y: number; onClose: () => void }) {
+  const t = useT();
   const convertible = CONVERTIBLE_BLOCKS.has(target.node.type.name);
   const items: MenuItem[] = [];
   if (convertible) {
     for (const type of BLOCK_TYPES) {
       const current = type.is(editor);
       items.push({
-        label: `${type.label}  ${shortcutLabel(blockShortcut(type))}`,
+        label: `${t(type.label)}  ${shortcutLabel(blockShortcut(type))}`,
         icon: current ? <Check /> : <span className="size-4" />,
         onSelect: () => {
           selectBlock(editor, target);
@@ -45,16 +47,16 @@ export function BlockMenu({ editor, target, x, y, onClose }: { editor: Editor; t
   }
   items.push(
     {
-      label: "복제",
+      label: t("복제"),
       icon: <Copy />,
       onSelect: () => void editor.chain().focus().insertContentAt(target.pos + target.node.nodeSize, target.node.toJSON()).run(),
     },
     {
-      label: "삭제",
+      label: t("삭제"),
       icon: <Trash2 />,
       danger: true,
       onSelect: () => void editor.chain().focus().deleteRange({ from: target.pos, to: target.pos + target.node.nodeSize }).run(),
     },
   );
-  return <ContextMenu x={x} y={y} label="블록 메뉴" items={items} onClose={onClose} />;
+  return <ContextMenu x={x} y={y} label={t("블록 메뉴")} items={items} onClose={onClose} />;
 }

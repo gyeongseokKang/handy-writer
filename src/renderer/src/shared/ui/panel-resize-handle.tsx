@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n/locale-store";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -30,6 +31,7 @@ export function PanelResizeHandle({
   /** 접기 단축키 (안내에 보여 준다) */
   collapseShortcut?: string;
 }) {
+  const t = useT();
   const drag = useRef<{ x: number; width: number; moved: boolean } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -125,9 +127,9 @@ export function PanelResizeHandle({
           className="pointer-events-none fixed z-[60] space-y-0.5 rounded-lg bg-neutral-900/90 px-2.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lg dark:bg-neutral-100/95 dark:text-neutral-900"
         >
           {onCollapse && (
-            <p><span className="font-semibold">닫기</span> <span className="opacity-60">클릭{collapseShortcut ? `하거나 ${shortcutLabel(collapseShortcut)} 사용` : ""}</span></p>
+            <p><span className="font-semibold">{t("닫기")}</span> <span className="opacity-60">{collapseShortcut ? t("클릭하거나 {shortcut} 사용", { shortcut: shortcutLabel(collapseShortcut) }) : t("클릭")}</span></p>
           )}
-          <p><span className="font-semibold">크기 조정</span> <span className="opacity-60">드래그</span></p>
+          <p><span className="font-semibold">{t("크기 조정")}</span> <span className="opacity-60">{t("드래그")}</span></p>
         </div>,
         document.body,
       )}

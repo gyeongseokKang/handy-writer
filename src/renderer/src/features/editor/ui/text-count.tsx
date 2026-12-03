@@ -3,10 +3,11 @@ import { useEditorState } from "@tiptap/react";
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/shared/lib/utils";
+import { intlLocale, useT } from "@/shared/i18n/locale-store";
 import { goalProgress, textStats, type WritingGoal } from "@shared/text-stats";
 
 const BLOCK = "\n";
-const fmt = (n: number) => n.toLocaleString("ko-KR");
+const fmt = (n: number) => n.toLocaleString(intlLocale());
 
 interface TextCountProps {
   editor: Editor;
@@ -17,6 +18,7 @@ interface TextCountProps {
 
 /** 아래 막대의 글자 수와 목표 분량. 누르면 원고지 매수 같은 자세한 수치와 목표 설정 창이 열린다. */
 export function TextCount({ editor, goal, onGoalChange }: TextCountProps) {
+  const t = useT();
   const { total, selected } = useEditorState({
     editor,
     selector: ({ editor: e }) => {
@@ -46,10 +48,10 @@ export function TextCount({ editor, goal, onGoalChange }: TextCountProps) {
 
   const progress = goal ? goalProgress(total, goal) : 0;
   const done = goal !== null && progress >= 1;
-  const current = goal?.unit === "sheets" ? `${total.sheets}매` : `${fmt(total.chars)}자`;
+  const current = goal?.unit === "sheets" ? t("{count}매", { count: total.sheets }) : t("{count}자", { count: fmt(total.chars) });
   const label = goal
-    ? `${current} / ${goal.unit === "sheets" ? `${goal.value}매` : `${fmt(goal.value)}자`}`
-    : `${fmt(total.chars)}자 · 약 ${total.readMinutes}분`;
+    ? `${current} / ${goal.unit === "sheets" ? t("{count}매", { count: goal.value }) : t("{count}자", { count: fmt(goal.value) })}`
+    : t("{chars}자 · 약 {minutes}분", { chars: fmt(total.chars), minutes: total.readMinutes });
 
   return (
     <div ref={ref} className="relative">
@@ -57,11 +59,11 @@ export function TextCount({ editor, goal, onGoalChange }: TextCountProps) {
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`글자 수 ${label}`}
+        aria-label={t("글자 수 {label}", { label })}
         onClick={() => setOpen((v) => !v)}
         className={cn("flex items-center gap-1.5 rounded px-1.5 py-0.5 tabular-nums hover:bg-accent", open && "bg-accent")}
       >
-        {selected && selected.chars > 0 && <span>선택 {fmt(selected.chars)}자 /</span>}
+        {selected && selected.chars > 0 && <span>{t("선택 {count}자 /", { count: fmt(selected.chars) })}</span>}
         <span className={cn(done && "text-emerald-600 dark:text-emerald-400")}>{label}</span>
         {goal && (
           <span aria-hidden className="h-1.5 w-12 overflow-hidden rounded-full bg-muted">
@@ -75,6 +77,7 @@ export function TextCount({ editor, goal, onGoalChange }: TextCountProps) {
 }
 
 function StatsPopover({ total, goal, progress, onGoalChange }: { total: ReturnType<typeof textStats>; goal: WritingGoal | null; progress: number; onGoalChange: TextCountProps["onGoalChange"] }) {
+  const t = useT();
   const [unit, setUnit] = useState<WritingGoal["unit"]>(goal?.unit ?? "chars");
   const [value, setValue] = useState(goal ? String(goal.value) : "");
   const parsed = Number(value.replace(/,/g, ""));
@@ -83,14 +86,14 @@ function StatsPopover({ total, goal, progress, onGoalChange }: { total: ReturnTy
   const save = () => valid && onGoalChange({ unit, value: unit === "sheets" ? Math.round(parsed * 10) / 10 : Math.round(parsed) });
 
   const rows: [string, string][] = [
-    ["공백 포함", `${fmt(total.chars)}자`],
-    ["공백 제외", `${fmt(total.charsNoSpace)}자`],
-    ["200자 원고지", `${total.sheets}매`],
-    ["읽는 시간", `약 ${total.readMinutes}분`],
+    [t("공백 포함"), t("{count}자", { count: fmt(total.chars) })],
+    [t("공백 제외"), t("{count}자", { count: fmt(total.charsNoSpace) })],
+    [t("200자 원고지"), t("{count}매", { count: total.sheets })],
+    [t("읽는 시간"), t("약 {minutes}분", { minutes: total.readMinutes })],
   ];
 
   return (
-    <div role="dialog" aria-label="글자 수와 목표 분량" className="absolute bottom-full whitespace-normal left-0 z-40 mb-2 w-72 space-y-3 rounded-lg border bg-card p-3 text-sm text-foreground shadow-lg">
+    <div role="dialog" aria-label={t("글자 수와 목표 분량")} className="absolute bottom-full whitespace-normal left-0 z-40 mb-2 w-72 space-y-3 rounded-lg border bg-card p-3 text-sm text-foreground shadow-lg">
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
@@ -99,7 +102,7 @@ function StatsPopover({ total, goal, progress, onGoalChange }: { total: ReturnTy
           </div>
         ))}
       </dl>
-      <p className="text-xs text-muted-foreground">원고지 매수는 문단마다 첫 칸을 비우고 새 줄에서 시작하는 규칙으로 셌어요.</p>
+      <p className="text-xs text-muted-foreground">{t("원고지 매수는 문단마다 첫 칸을 비우고 새 줄에서 시작하는 규칙으로 셌어요.")}</p>
       <form
         className="space-y-2 border-t pt-3"
         onSubmit={(event) => {
@@ -108,34 +111,34 @@ function StatsPopover({ total, goal, progress, onGoalChange }: { total: ReturnTy
         }}
       >
         <div className="flex items-center justify-between">
-          <span className="font-medium">목표 분량</span>
-          {goal && <span className="text-xs text-muted-foreground tabular-nums">{Math.round(progress * 100)}% 달성</span>}
+          <span className="font-medium">{t("목표 분량")}</span>
+          {goal && <span className="text-xs text-muted-foreground tabular-nums">{t("{percent}% 달성", { percent: Math.round(progress * 100) })}</span>}
         </div>
         <div className="flex items-center gap-1.5">
           <input
-            aria-label="목표 분량"
+            aria-label={t("목표 분량")}
             inputMode="decimal"
             value={value}
-            placeholder={unit === "sheets" ? "예: 15" : "예: 3000"}
+            placeholder={unit === "sheets" ? t("예: 15") : t("예: 3000")}
             onChange={(event) => setValue(event.target.value)}
             className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1 tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
-          <select aria-label="목표 단위" value={unit} onChange={(event) => setUnit(event.target.value as WritingGoal["unit"])} className="rounded-md border bg-background px-1.5 py-1">
-            <option value="chars">자 (공백 포함)</option>
-            <option value="sheets">매 (원고지)</option>
+          <select aria-label={t("목표 단위")} value={unit} onChange={(event) => setUnit(event.target.value as WritingGoal["unit"])} className="rounded-md border bg-background px-1.5 py-1">
+            <option value="chars">{t("자 (공백 포함)")}</option>
+            <option value="sheets">{t("매 (원고지)")}</option>
           </select>
         </div>
         <div className="flex justify-end gap-1.5">
           {goal && (
             <button type="button" onClick={() => onGoalChange(null)} className="rounded-md px-2 py-1 text-muted-foreground hover:bg-accent">
-              목표 지우기
+              {t("목표 지우기")}
             </button>
           )}
           <button type="submit" disabled={!valid} className="rounded-md bg-primary px-2.5 py-1 text-primary-foreground disabled:opacity-50">
-            목표 저장
+            {t("목표 저장")}
           </button>
         </div>
-        <p className="text-xs text-muted-foreground">글의 frontmatter에 `goal: 3000` 또는 `goal: 15매`로 저장돼요.</p>
+        <p className="text-xs text-muted-foreground">{t("글의 frontmatter에 `goal: 3000` 또는 `goal: 15매`로 저장돼요.")}</p>
       </form>
     </div>
   );

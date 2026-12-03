@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n/locale-store";
 import { ChevronRight, MoreHorizontal } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -38,6 +39,7 @@ export function RepoSectionHeader({
   /** 머리줄 우클릭 (예: 배포 대시보드 열기) */
   onContextMenu?: () => void;
 }) {
+  const t = useT();
   const [menuOpen, setMenuOpen] = useState(false);
   // 메뉴는 화면 기준(fixed)으로 띄워서 스크롤 칸에 잘리지 않게 하고, 아래 자리가 모자라면 위로 연다.
   const [menuPos, setMenuPos] = useState<{ left: number; width: number; top?: number; bottom?: number } | null>(null);
@@ -105,9 +107,9 @@ export function RepoSectionHeader({
         {actions}
         <button
           type="button"
-          aria-label={`${name} Git 메뉴`}
+          aria-label={t("{name} Git 메뉴", { name })}
           aria-expanded={menuOpen}
-          title={`${name} Git 메뉴`}
+          title={t("{name} Git 메뉴", { name })}
           onClick={() => (menuOpen ? setMenuOpen(false) : openMenu())}
           className={cn("flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground", menuOpen && "bg-accent text-foreground")}
         >

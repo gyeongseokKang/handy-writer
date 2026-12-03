@@ -24,6 +24,7 @@ import { attachFromDialog } from "@/entities/note/model/attach-files";
 import { useUiStore } from "@/entities/note/model/use-ui-store";
 import { useTemplateDialogStore } from "@/entities/template/model/use-template-dialog-store";
 import { useTemplateStore } from "@/entities/template/model/use-template-store";
+import { t } from "@/shared/i18n/locale-store";
 
 import { createSuggestionRender, type SuggestionItem } from "./suggestion-render";
 
@@ -33,6 +34,8 @@ interface SlashEntry {
   title: string;
   description: string;
   keywords: string[];
+  /** true면 제목·설명이 사용자가 쓴 글자라 번역하지 않는다 (템플릿 이름 등) */
+  literal?: boolean;
   icon: SuggestionItem<Run>["icon"];
   run: Run;
 }
@@ -48,21 +51,21 @@ const ENTRIES: SlashEntry[] = [
   {
     title: "제목 1",
     description: "큰 제목",
-    keywords: ["h1", "heading", "제목"],
+    keywords: ["h1", "heading", "title", "제목"],
     icon: <Heading1 className="size-4" />,
     run: (editor, range) => editor.chain().focus().deleteRange(range).setNode("heading", { level: 1 }).run(),
   },
   {
     title: "제목 2",
     description: "중간 제목",
-    keywords: ["h2", "heading", "제목"],
+    keywords: ["h2", "heading", "title", "제목"],
     icon: <Heading2 className="size-4" />,
     run: (editor, range) => editor.chain().focus().deleteRange(range).setNode("heading", { level: 2 }).run(),
   },
   {
     title: "제목 3",
     description: "작은 제목",
-    keywords: ["h3", "heading", "제목"],
+    keywords: ["h3", "heading", "title", "제목"],
     icon: <Heading3 className="size-4" />,
     run: (editor, range) => editor.chain().focus().deleteRange(range).setNode("heading", { level: 3 }).run(),
   },
@@ -152,7 +155,7 @@ const ENTRIES: SlashEntry[] = [
   {
     title: "구분선",
     description: "가로 줄",
-    keywords: ["divider", "hr", "rule", "line", "구분"],
+    keywords: ["divider", "hr", "rule", "line", "separator", "구분"],
     icon: <Minus className="size-4" />,
     run: (editor, range) => editor.chain().focus().deleteRange(range).setHorizontalRule().run(),
   },
@@ -170,7 +173,8 @@ const ENTRIES: SlashEntry[] = [
 function templateEntries(): SlashEntry[] {
   return useTemplateStore.getState().templates.map((template) => ({
     title: template.name,
-    description: `템플릿 블록${template.description ? ` · ${template.description}` : ""}`,
+    description: `${t("템플릿 블록")}${template.description ? ` · ${template.description}` : ""}`,
+    literal: true,
     keywords: [template.id.toLowerCase(), "template", "템플릿", "블록"],
     icon: <LayoutTemplate className="size-4" />,
     run: (editor, range) => {
@@ -185,7 +189,10 @@ export function filterSlashEntries(query: string, extra: SlashEntry[] = []) {
   const needle = query.trim().toLowerCase();
   if (!needle) return all;
   return all.filter(
-    (entry) => entry.title.toLowerCase().includes(needle) || entry.keywords.some((keyword) => keyword.includes(needle)),
+    (entry) =>
+      entry.title.toLowerCase().includes(needle) ||
+      (!entry.literal && t(entry.title).toLowerCase().includes(needle)) ||
+      entry.keywords.some((keyword) => keyword.includes(needle)),
   );
 }
 
@@ -205,8 +212,8 @@ export const SlashCommand = Extension.create({
         items: ({ query }) =>
           filterSlashEntries(query, templateEntries()).map((entry) => ({
             id: `${entry.title}:${entry.description}`,
-            title: entry.title,
-            description: entry.description,
+            title: entry.literal ? entry.title : t(entry.title),
+            description: entry.literal ? entry.description : t(entry.description),
             icon: entry.icon,
             payload: entry.run,
           })),

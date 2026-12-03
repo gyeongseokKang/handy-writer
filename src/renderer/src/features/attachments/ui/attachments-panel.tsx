@@ -12,6 +12,7 @@ import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { api } from "@/shared/api/handy-api";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
+import { useT } from "@/shared/i18n/locale-store";
 
 import { CropDialog } from "./crop-dialog";
 
@@ -51,20 +52,21 @@ function useCommitOnPause<T>(value: T, commit: (next: T) => void) {
 }
 
 function Preview({ item, onNatural }: { item: EmbedItem; onNatural: (size: { w: number; h: number }) => void }) {
+  const t = useT();
   const source = useEmbedSource(item.target);
   const box = "flex h-24 items-center justify-center gap-2 rounded-md bg-muted text-sm text-muted-foreground";
 
   if (source.type === "missing") {
     return (
-      <div className={cn(box, "border border-dashed")} role="img" aria-label="파일을 찾을 수 없어요">
-        <FileQuestion className="size-4" /> 파일을 찾을 수 없어요
+      <div className={cn(box, "border border-dashed")} role="img" aria-label={t("파일을 찾을 수 없어요")}>
+        <FileQuestion className="size-4" /> {t("파일을 찾을 수 없어요")}
       </div>
     );
   }
   if (source.type === "note") {
     return (
       <div className={box}>
-        <FileText className="size-4" /> 다른 글을 임베드했어요
+        <FileText className="size-4" /> {t("다른 글을 임베드했어요")}
       </div>
     );
   }
@@ -110,6 +112,7 @@ function Thumb({ item }: { item: EmbedItem }) {
 
 /** 첨부 하나. 평소에는 한 줄로 접어 두고, 누르면 펼쳐서 라벨을 고친다. 크기는 그 안의 "크기 조정"에 따로 있다. */
 function EmbedCard({ item }: { item: EmbedItem }) {
+  const t = useT();
   const bridge = useEditorBridge((s) => s.bridge);
   const source = useEmbedSource(item.target);
   const [open, setOpen] = useState(false);
@@ -143,9 +146,9 @@ function EmbedCard({ item }: { item: EmbedItem }) {
     // 높이를 따로 정했던 그림은 비율이 달라지므로 자동 높이로 돌린다.
     bridge?.updateEmbed(item.uid, { target: targetFor(saved), height: null });
     setCropping(false);
-    toast.success("잘라서 새 파일로 저장했어요. 원본은 그대로예요.", {
+    toast.success(t("잘라서 새 파일로 저장했어요. 원본은 그대로예요."), {
       description: saved.name,
-      action: { label: "되돌리기", onClick: () => bridge?.updateEmbed(item.uid, previous) },
+      action: { label: t("되돌리기"), onClick: () => bridge?.updateEmbed(item.uid, previous) },
     });
   };
 
@@ -177,11 +180,11 @@ function EmbedCard({ item }: { item: EmbedItem }) {
 
   const fileName = source.meta?.name ?? item.target;
   const info = [
-    KIND_LABEL[source.kind],
-    source.meta ? formatBytes(source.meta.size) : source.type === "remote" ? "원격" : null,
+    t(KIND_LABEL[source.kind]),
+    source.meta ? formatBytes(source.meta.size) : source.type === "remote" ? t("원격") : null,
     natural ? `${natural.w}×${natural.h}` : null,
   ].filter(Boolean);
-  const sizeSummary = item.width ? `너비 ${item.width}${item.height ? `×${item.height}` : ""}px` : "너비 100%";
+  const sizeSummary = item.width ? t("너비 {size}px", { size: `${item.width}${item.height ? `×${item.height}` : ""}` }) : t("너비 100%");
 
   return (
     <li ref={rowRef} data-embed-uid={item.uid} aria-label={fileName} className={cn("transition-colors", flash && "bg-primary/10")}>
@@ -196,7 +199,7 @@ function EmbedCard({ item }: { item: EmbedItem }) {
           <span className="block truncate text-sm font-medium" title={source.meta?.path ?? item.target}>
             {fileName}
           </span>
-          <span className="block truncate text-xs text-muted-foreground">{item.label || "라벨 없음"}</span>
+          <span className="block truncate text-xs text-muted-foreground">{item.label || t("라벨 없음")}</span>
         </span>
         <ChevronRight className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")} />
       </button>
@@ -207,27 +210,27 @@ function EmbedCard({ item }: { item: EmbedItem }) {
           <p className="text-xs text-muted-foreground">{[...info, sizable ? sizeSummary : null].filter(Boolean).join(" · ")}</p>
 
           <label className="block space-y-1">
-            <span className="text-xs text-muted-foreground">라벨 (글에 캡션으로 보여요)</span>
+            <span className="text-xs text-muted-foreground">{t("라벨 (글에 캡션으로 보여요)")}</span>
             <input
               value={label.draft}
               onChange={(e) => label.change(e.target.value)}
               onBlur={label.flush}
               onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && label.flush()}
-              placeholder="설명을 입력하세요"
-              aria-label="라벨"
+              placeholder={t("설명을 입력하세요")}
+              aria-label={t("라벨")}
               aria-invalid={labelError}
               className={fieldClass}
             />
-            {labelError && <span className="text-xs text-destructive">숫자만으로는 라벨을 만들 수 없어요 (크기와 구분이 안 돼요).</span>}
+            {labelError && <span className="text-xs text-destructive">{t("숫자만으로는 라벨을 만들 수 없어요 (크기와 구분이 안 돼요).")}</span>}
           </label>
 
           {sizable && (
             <details className="rounded-md border px-3 py-2">
-              <summary className="cursor-pointer text-xs font-semibold text-muted-foreground select-none">크기 조정 ({sizeSummary})</summary>
+              <summary className="cursor-pointer text-xs font-semibold text-muted-foreground select-none">{t("크기 조정 ({size})", { size: sizeSummary })}</summary>
               <div className="mt-3 space-y-2">
                 <div className="grid grid-cols-2 gap-2">
                   <label className="space-y-1">
-                    <span className="text-xs text-muted-foreground">너비 (px)</span>
+                    <span className="text-xs text-muted-foreground">{t("너비 (px)")}</span>
                     <input
                       type="number"
                       min={1}
@@ -236,12 +239,12 @@ function EmbedCard({ item }: { item: EmbedItem }) {
                       onChange={(e) => width.change(e.target.value)}
                       onBlur={width.flush}
                       placeholder="100%"
-                      aria-label="너비"
+                      aria-label={t("너비")}
                       className={fieldClass}
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-xs text-muted-foreground">높이 (px)</span>
+                    <span className="text-xs text-muted-foreground">{t("높이 (px)")}</span>
                     <input
                       type="number"
                       min={1}
@@ -250,15 +253,15 @@ function EmbedCard({ item }: { item: EmbedItem }) {
                       disabled={keepRatio}
                       onChange={(e) => height.change(e.target.value)}
                       onBlur={height.flush}
-                      placeholder="자동"
-                      aria-label="높이"
+                      placeholder={t("자동")}
+                      aria-label={t("높이")}
                       className={fieldClass}
                     />
                   </label>
                 </div>
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" checked={keepRatio} onChange={(e) => toggleRatio(e.target.checked)} />
-                  비율 유지
+                  {t("비율 유지")}
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {PRESETS.map((preset) => (
@@ -272,7 +275,7 @@ function EmbedCard({ item }: { item: EmbedItem }) {
                         update({ width: preset.width, height: null });
                       }}
                     >
-                      {preset.label} {preset.width}
+                      {t(preset.label)} {preset.width}
                     </Button>
                   ))}
                   <Button
@@ -284,7 +287,7 @@ function EmbedCard({ item }: { item: EmbedItem }) {
                       update({ width: null, height: null });
                     }}
                   >
-                    기본값(100%)
+                    {t("기본값(100%)")}
                   </Button>
                 </div>
               </div>
@@ -293,29 +296,29 @@ function EmbedCard({ item }: { item: EmbedItem }) {
 
           <div className="flex flex-wrap gap-1.5">
             {croppable && (
-              <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" title="그림의 일부만 잘라 새 파일로 저장해요" onClick={() => setCropping(true)}>
-                <Crop /> 자르기
+              <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" title={t("그림의 일부만 잘라 새 파일로 저장해요")} onClick={() => setCropping(true)}>
+                <Crop /> {t("자르기")}
               </Button>
             )}
             <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => bridge?.focusEmbed(item.uid)}>
-              <Locate /> 글에서 보기
+              <Locate /> {t("글에서 보기")}
             </Button>
             {source.meta && (
               <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => void api.attachments.reveal(source.meta!.path)}>
-                <FolderOpen /> 폴더에서 보기
+                <FolderOpen /> {t("폴더에서 보기")}
               </Button>
             )}
             <Button
               size="sm"
               variant="ghost"
               className="h-7 px-2 text-xs text-destructive hover:text-destructive"
-              title="이 글에서만 지워요. 파일은 삭제되지 않아요."
+              title={t("이 글에서만 지워요. 파일은 삭제되지 않아요.")}
               onClick={() => {
                 bridge?.removeEmbed(item.uid);
-                toast.info("글에서 뺐어요. 파일은 그대로 남아 있어요.");
+                toast.info(t("글에서 뺐어요. 파일은 그대로 남아 있어요."));
               }}
             >
-              <Trash2 /> 글에서 제거
+              <Trash2 /> {t("글에서 제거")}
             </Button>
           </div>
         </div>
@@ -328,25 +331,26 @@ function EmbedCard({ item }: { item: EmbedItem }) {
 }
 
 export function AttachmentsPanel() {
+  const t = useT();
   const items = useEmbedStore((s) => s.items);
   const bridge = useEditorBridge((s) => s.bridge);
 
   return (
-    <div role="region" aria-label="첨부 파일" className="flex flex-col divide-y">
+    <div role="region" aria-label={t("첨부 파일")} className="flex flex-col divide-y">
       <section className="space-y-2 px-4 py-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">이 글의 첨부 {items.length > 0 && <span className="font-normal text-muted-foreground">{items.length}</span>}</h2>
+          <h2 className="text-sm font-semibold">{t("이 글의 첨부")} {items.length > 0 && <span className="font-normal text-muted-foreground">{items.length}</span>}</h2>
           <Button size="sm" variant="outline" disabled={!bridge} onClick={() => void attachFromDialog()}>
-            <ImagePlus /> 첨부 추가
+            <ImagePlus /> {t("첨부 추가")}
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">이미지나 영상을 글에 붙여넣거나 끌어다 놓아도 돼요. 파일은 작업 폴더의 attachments/ 에 저장돼요.</p>
+        <p className="text-xs text-muted-foreground">{t("이미지나 영상을 글에 붙여넣거나 끌어다 놓아도 돼요. 파일은 작업 폴더의 attachments/ 에 저장돼요.")}</p>
       </section>
 
       {items.length === 0 ? (
-        <p className="px-4 py-6 text-center text-sm text-muted-foreground">이 글에는 첨부된 이미지나 영상이 없어요</p>
+        <p className="px-4 py-6 text-center text-sm text-muted-foreground">{t("이 글에는 첨부된 이미지나 영상이 없어요")}</p>
       ) : (
-        <ul aria-label="첨부 목록" className="divide-y">
+        <ul aria-label={t("첨부 목록")} className="divide-y">
           {items.map((item) => (
             <EmbedCard key={item.uid} item={item} />
           ))}
