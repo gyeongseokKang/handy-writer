@@ -3,6 +3,10 @@ import type { MessageGroup } from "./index";
 /** 편집기(에디터·내보내기·첨부·원고·템플릿) 화면 */
 export const editor: MessageGroup = {
   en: {
+    "zip으로 받기": "Download zip",
+    "이 글에 넣은 첨부 파일을 zip 하나로 묶어 저장해요": "Save the attachments used in this note as one zip file",
+    "{count}개 파일을 zip으로 저장했어요.": "Saved {count} files as a zip.",
+    "zip으로 묶지 못했어요: {error}": "Could not create the zip: {error}",
     "코드를 복사하지 못했어요.": "Couldn't copy the code.",
     "스크린샷을 저장했어요. 클립보드에도 넣었어요.": "Screenshot saved and copied to the clipboard.",
     "스크린샷을 찍지 못했어요: {message}": "Couldn't take the screenshot: {message}",
@@ -465,6 +469,10 @@ export const editor: MessageGroup = {
     "정의되지 않은 값이 있어요 (비워서 보내져요):": "There are undefined values (they're sent empty):",
   },
   ja: {
+    "zip으로 받기": "zipで保存",
+    "이 글에 넣은 첨부 파일을 zip 하나로 묶어 저장해요": "このノートに入れた添付ファイルを1つのzipにまとめて保存します",
+    "{count}개 파일을 zip으로 저장했어요.": "{count}個のファイルをzipで保存しました。",
+    "zip으로 묶지 못했어요: {error}": "zipにまとめられませんでした: {error}",
     "코드를 복사하지 못했어요.": "コードをコピーできませんでした。",
     "스크린샷을 저장했어요. 클립보드에도 넣었어요.": "スクリーンショットを保存し、クリップボードにもコピーしました。",
     "스크린샷을 찍지 못했어요: {message}": "スクリーンショットを撮れませんでした: {message}",
@@ -927,6 +935,10 @@ export const editor: MessageGroup = {
     "정의되지 않은 값이 있어요 (비워서 보내져요):": "未定義の値があります（空のまま送信されます）:",
   },
   zh: {
+    "zip으로 받기": "下载 zip",
+    "이 글에 넣은 첨부 파일을 zip 하나로 묶어 저장해요": "将此笔记中的附件打包为一个 zip 文件保存",
+    "{count}개 파일을 zip으로 저장했어요.": "已将 {count} 个文件保存为 zip。",
+    "zip으로 묶지 못했어요: {error}": "无法打包 zip：{error}",
     "코드를 복사하지 못했어요.": "无法复制代码。",
     "스크린샷을 저장했어요. 클립보드에도 넣었어요.": "截图已保存，并已复制到剪贴板。",
     "스크린샷을 찍지 못했어요: {message}": "无法截图：{message}",

@@ -1,6 +1,6 @@
-import { clampSize, formatBytes, sanitizeLabel, type AttachmentKind } from "@shared/attachments";
+import { clampSize, formatBytes, resolveAttachment, sanitizeLabel, type AttachmentKind } from "@shared/attachments";
 import { isCroppablePath, type CropRect } from "@shared/crop";
-import { ChevronRight, Crop, FileQuestion, FileText, Film, FolderOpen, ImagePlus, Locate, Music, Trash2 } from "lucide-react";
+import { ChevronRight, Crop, Download, FileQuestion, FileText, Film, FolderOpen, ImagePlus, Locate, Music, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -334,15 +334,39 @@ export function AttachmentsPanel() {
   const t = useT();
   const items = useEmbedStore((s) => s.items);
   const bridge = useEditorBridge((s) => s.bridge);
+  const attachments = useWorkspaceStore((s) => s.attachments);
+  const note = useWorkspaceStore((s) => s.notes.find((n) => n.path === s.activePath));
+  const [zipping, setZipping] = useState(false);
+
+  // 이 글에 넣은 첨부 중 작업 폴더에 실제로 있는 파일 (글에 나온 순서, 같은 파일은 한 번)
+  const files = [...new Set(items.map((item) => resolveAttachment(attachments, item.target, note?.folder ?? "")?.path).filter((path): path is string => !!path))];
+
+  const downloadZip = async () => {
+    if (zipping || files.length === 0) return;
+    setZipping(true);
+    try {
+      const { path, count } = await api.attachments.exportZip(note?.name ?? "", files);
+      if (path) toast.success(t("{count}개 파일을 zip으로 저장했어요.", { count }), { description: path, action: { label: t("위치 보기"), onClick: () => void api.export.reveal(path) } });
+    } catch (error) {
+      toast.error(t("zip으로 묶지 못했어요: {error}", { error: error instanceof Error ? error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "") : String(error) }));
+    } finally {
+      setZipping(false);
+    }
+  };
 
   return (
     <div role="region" aria-label={t("첨부 파일")} className="flex flex-col divide-y">
       <section className="space-y-2 px-4 py-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold">{t("이 글의 첨부")} {items.length > 0 && <span className="font-normal text-muted-foreground">{items.length}</span>}</h2>
-          <Button size="sm" variant="outline" disabled={!bridge} onClick={() => void attachFromDialog()}>
-            <ImagePlus /> {t("첨부 추가")}
-          </Button>
+          <div className="flex gap-1.5">
+            <Button size="sm" variant="outline" disabled={files.length === 0 || zipping} title={t("이 글에 넣은 첨부 파일을 zip 하나로 묶어 저장해요")} onClick={() => void downloadZip()}>
+              <Download /> {t("zip으로 받기")}
+            </Button>
+            <Button size="sm" variant="outline" disabled={!bridge} onClick={() => void attachFromDialog()}>
+              <ImagePlus /> {t("첨부 추가")}
+            </Button>
+          </div>
         </div>
         <p className="text-xs text-muted-foreground">{t("이미지나 영상을 글에 붙여넣거나 끌어다 놓아도 돼요. 파일은 작업 폴더의 attachments/ 에 저장돼요.")}</p>
       </section>

@@ -3,7 +3,7 @@ import type { FSWatcher } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { normalizePageOptions, type ExportRequest } from "../shared/export";
+import { fileStem, normalizePageOptions, type ExportRequest } from "../shared/export";
 import type { Template } from "../shared/templates";
 import { IPC, type WorkspaceInfo } from "../shared/types";
 import { registerAiIpc } from "./ai/ipc-ai";
@@ -13,7 +13,7 @@ import { fetchYoutube } from "./youtube";
 import { ATTACHMENT_EXTENSIONS } from "../shared/attachments";
 import type { ProjectSource } from "../shared/draft-sources";
 import type { CropRect } from "../shared/crop";
-import { cropAttachment, importFiles, listAttachments, resolveAssetFile, saveAttachment } from "./attachments";
+import { cropAttachment, importFiles, listAttachments, resolveAssetFile, saveAttachment, zipAttachments } from "./attachments";
 import { copyNote, exportNote } from "./export";
 import { readStyleDictionary, writeStyleDictionary } from "./style-dictionary";
 import { readManuscripts, remapManuscriptFile, setManuscript } from "./manuscripts";
@@ -167,6 +167,16 @@ export async function registerIpc() {
     const r = (rect ?? {}) as Partial<CropRect>;
     const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
     return cropAttachment(requireRoot(), String(path ?? ""), { x: num(r.x), y: num(r.y), width: num(r.width), height: num(r.height) });
+  });
+  ipcMain.handle(IPC.attachmentsExportZip, async (event, name: unknown, paths: unknown) => {
+    const list = Array.isArray(paths) ? paths.filter((p): p is string => typeof p === "string") : [];
+    const { data, count } = await zipAttachments(requireRoot(), list);
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const options = { title: "첨부 파일 zip 저장", defaultPath: `${fileStem(`${String(name ?? "") || "첨부"} attachments`)}.zip`, filters: [{ name: "ZIP (.zip)", extensions: ["zip"] }] };
+    const picked = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options);
+    if (picked.canceled || !picked.filePath) return { path: null, count };
+    await writeFile(picked.filePath, data);
+    return { path: picked.filePath, count };
   });
   ipcMain.handle(IPC.attachmentsReveal, (_e, path: string) => {
     shell.showItemInFolder(resolveInside(requireRoot(), String(path)));

@@ -134,6 +134,8 @@ export interface HandyApi {
     save: (name: string, data: Uint8Array) => Promise<AttachmentMeta>;
     /** 작업 폴더의 그림 일부를 잘라 새 파일로 저장한다 (원본은 그대로). 길이는 그림의 픽셀 기준 */
     crop: (path: string, rect: CropRect) => Promise<AttachmentMeta>;
+    /** 첨부 파일들을 zip 하나로 묶어 저장 위치를 물어보고 저장한다. 취소하면 path가 null */
+    exportZip: (name: string, paths: string[]) => Promise<{ path: string | null; count: number }>;
     /** 작업 폴더의 그림 파일을 찾아 그림(PNG)으로 클립보드에 넣는다. */
     copyImage: (path: string) => Promise<void>;
     reveal: (path: string) => Promise<void>;
@@ -312,6 +314,7 @@ export const IPC = {
   attachmentsSave: "attachments:save",
   attachmentsReveal: "attachments:reveal",
   attachmentsCrop: "attachments:crop",
+  attachmentsExportZip: "attachments:export-zip",
   attachmentsCopyImage: "attachments:copy-image",
   rulesGet: "rules:get",
   rulesSet: "rules:set",
