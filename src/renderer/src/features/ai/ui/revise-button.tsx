@@ -108,7 +108,7 @@ export function ReviseButton({ disabled }: { disabled: boolean }) {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             aria-label={t("이 글의 퇴고 룰 내용")}
-            placeholder={t("예)\n- 요즘IT 기고 규칙: 소제목은 질문형으로\n- 3장은 사례 위주라 줄이지 않는다\n- 마지막 문단은 독자에게 묻는 문장으로")}
+            placeholder={[t("예)"), t("- 요즘IT 기고 규칙: 소제목은 질문형으로"), t("- 3장은 사례 위주라 줄이지 않는다"), t("- 마지막 문단은 독자에게 묻는 문장으로")].join("\n")}
             className="w-full resize-y rounded-md border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           />
           <div className="flex items-center gap-2">

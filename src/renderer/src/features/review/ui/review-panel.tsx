@@ -18,7 +18,6 @@ import { useReviewRepoStore } from "../model/use-review-repo-store";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { api } from "@/shared/api/handy-api";
 import { useT } from "@/shared/i18n/locale-store";
-import { rich } from "@/shared/i18n/rich";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { DiffBody } from "@/shared/ui/diff-body";
@@ -81,7 +80,7 @@ function LinesInput({ label, items, onChange, placeholder }: { label: string; it
         className={cn(input, "min-h-16 resize-y leading-relaxed")}
         rows={Math.max(2, text.split("\n").length)}
         value={text}
-        placeholder={t(placeholder)}
+        placeholder={placeholder}
         onChange={(e) => {
           setText(e.target.value);
           const list = e.target.value.split("\n").map((s) => s.trim()).filter(Boolean);
@@ -522,8 +521,8 @@ export function ReviewSection() {
         <input className={input} value={fm.oneLiner ?? ""} placeholder={t("복수하러 돌아왔는데, 사람을 얻었다")} onChange={(e) => patch({ oneLiner: e.target.value })} />
       </Field>
       <Field label="추천 대상"><input className={input} value={fm.target} placeholder={t("대중교통이 잦은 부모")} onChange={(e) => patch({ target: e.target.value })} /></Field>
-      <LinesInput label="좋은 점" items={fm.pros} placeholder={"좋았던 점\n또 좋았던 점"} onChange={(pros) => patch({ pros })} />
-      <LinesInput label="아쉬운 점" items={fm.cons} placeholder="아쉬웠던 점" onChange={(cons) => patch({ cons })} />
+      <LinesInput label="좋은 점" items={fm.pros} placeholder={`${t("좋았던 점")}\n${t("또 좋았던 점")}`} onChange={(pros) => patch({ pros })} />
+      <LinesInput label="아쉬운 점" items={fm.cons} placeholder={t("아쉬웠던 점")} onChange={(cons) => patch({ cons })} />
       <LinksInput links={fm.links} onChange={(links) => patch({ links })} />
       <Field label="커버 이미지" hint="첨부 이름 또는 https 주소">
         <div className="flex items-center gap-2">

@@ -89,7 +89,7 @@ export function ReviewSection() {
         icon={<Star className="size-3.5" />}
         name={t("핸디 리뷰")}
         branch={repo.branch ?? (repo.error ? t("Git 오류") : "HEAD")}
-        title={t("{repo}\n우클릭: 배포 대시보드", { repo: repo.error ?? repo.repo })}
+        title={`${repo.error ?? repo.repo}\n${t("우클릭: 배포 대시보드")}`}
         onContextMenu={() => setDashboard(true)}
         open={open}
         onToggle={toggle}
@@ -137,7 +137,7 @@ export function ReviewSection() {
                 <button
                   key={p.path}
                   type="button"
-                  title={t("{title} · {date}\n눌러서 열기 (작업 폴더에 없으면 '리뷰/'로 가져와요)", { title: p.title, date: p.date })}
+                  title={`${p.title} · ${p.date}\n${t("눌러서 열기 (작업 폴더에 없으면 '리뷰/'로 가져와요)")}`}
                   disabled={busyPath !== null}
                   onClick={() => void openPost(p.path)}
                   className="flex w-full min-w-0 items-center gap-2 rounded-md py-1.5 pr-1 text-left text-sm hover:bg-accent/70 disabled:opacity-60"

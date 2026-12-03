@@ -228,7 +228,7 @@ function BriefForm({ submitted }: { submitted: boolean }) {
       </div>
       <label className="block space-y-1">
         <span className="text-sm font-medium">{t("꼭 넣을 내용")} <span className="font-normal text-muted-foreground">{t("(선택)")}</span></span>
-        <textarea rows={3} value={brief.keyPoints} placeholder={t("핵심 주장, 예시, 자료를 적어 주세요.\n예: 하루 10분부터, 무릎 부상 주의")} onPaste={pasteYoutube} onChange={(e) => setBrief({ keyPoints: e.target.value })} className={`${fieldClass} resize-y`} />
+        <textarea rows={3} value={brief.keyPoints} placeholder={`${t("핵심 주장, 예시, 자료를 적어 주세요.")}\n${t("예: 하루 10분부터, 무릎 부상 주의")}`} onPaste={pasteYoutube} onChange={(e) => setBrief({ keyPoints: e.target.value })} className={`${fieldClass} resize-y`} />
       </label>
       <SourcesField />
       <label className="block space-y-1">
@@ -356,7 +356,7 @@ export function DraftDialog() {
                   rows={14}
                   value={outline}
                   readOnly={running}
-                  placeholder={running ? "" : t("## 장 제목\n- 이 장에서 다룰 내용")}
+                  placeholder={running ? "" : `${t("## 장 제목")}\n${t("- 이 장에서 다룰 내용")}`}
                   onChange={(e) => setOutline(e.target.value)}
                   className={`${fieldClass} resize-y font-mono text-[13px] leading-6`}
                 />

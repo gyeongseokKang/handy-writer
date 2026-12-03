@@ -192,7 +192,7 @@ export function HistoryView({ path: targetPath, name: targetName }: { path: stri
     if (!path || !slide?.hash) return;
     const content = useHistoryStore.getState().contents[slide.key];
     if (content === undefined) return;
-    if (!window.confirm(t("“{name}” 글을 {date} 버전으로 되돌릴까요?\n지금 내용은 git에 커밋되어 있지 않으면 사라져요.", { name, date: dateFormat.format(slide.time) }))) return;
+    if (!window.confirm(`${t("“{name}” 글을 {date} 버전으로 되돌릴까요?", { name, date: dateFormat.format(slide.time) })}\n${t("지금 내용은 git에 커밋되어 있지 않으면 사라져요.")}`)) return;
     try {
       await flushPath(path);
       await api.notes.write(path, content, { countWriting: false });

@@ -107,7 +107,7 @@ export function FindBar({ editor, onClose }: FindBarProps) {
         </label>
         <label className="flex items-center gap-1">
           <input type="checkbox" checked={showReplace} onChange={(event) => setShowReplace(event.target.checked)} />
-          {t("바꾸기")}
+          {t("바꾸기::replace")}
         </label>
       </div>
       {showReplace && (
@@ -120,7 +120,7 @@ export function FindBar({ editor, onClose }: FindBarProps) {
             className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <button type="button" disabled={state.matches.length === 0} onClick={() => replaceCurrent(editor, replacement)} className="rounded-md px-2 py-1 hover:bg-accent disabled:opacity-40">
-            {t("바꾸기")}
+            {t("바꾸기::replace")}
           </button>
           <button
             type="button"

@@ -25,3 +25,10 @@ describe("translate", () => {
     expect(translate("en", "{x}를 못 찾아요", {})).toBe("{x}를 못 찾아요");
   });
 });
+
+describe("translate 문맥", () => {
+  it("::문맥을 붙인 키는 한국어와 번역이 없을 때 문맥을 뺀 원문으로 보인다", () => {
+    expect(translate("ko", "바꾸기::replace")).toBe("바꾸기");
+    expect(translate("en", "없는 문구::ctx")).toBe("없는 문구");
+  });
+});

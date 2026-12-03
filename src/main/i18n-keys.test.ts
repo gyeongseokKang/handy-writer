@@ -60,7 +60,9 @@ describe("번역 키", () => {
   });
 
   it("번역 파일에 있는 문구는 코드 어딘가에 남아 있다 (고치고 남은 낡은 번역을 찾는다)", () => {
-    const stale = Object.keys(MESSAGES.en).filter((key) => !all.includes(key.replace(/"/g, '\\"')) && !all.includes(key));
+    // 여러 줄 문구는 코드에 `\n`으로 적혀 있거나 템플릿 글자열에 줄바꿈 그대로 있다. 따옴표는 `\"`일 수 있다.
+    const forms = (key: string) => [key, key.replace(/\n/g, "\\n"), key.replace(/"/g, '\\"'), key.replace(/\n/g, "\\n").replace(/"/g, '\\"'), key.replace(/::\w+$/, "")];
+    const stale = Object.keys(MESSAGES.en).filter((key) => !forms(key).some((form) => all.includes(form)));
     expect(stale).toEqual([]);
   });
 });
