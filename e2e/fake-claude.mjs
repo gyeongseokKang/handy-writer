@@ -2,7 +2,8 @@
 // E2E용 가짜 claude CLI. 실제와 같은 stream-json 형식으로 출력한다.
 //  - 프롬프트에 FAIL이 있으면 오류 결과, SLOW가 있으면 오래 걸려서 취소를 시험할 수 있다.
 //  - 받은 인자와 stdin은 FAKE_CLAUDE_LOG 파일에 남긴다.
-import { appendFileSync } from "node:fs";
+import { appendFileSync, existsSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 const args = process.argv.slice(2);
 if (args.includes("--version")) {
@@ -10,11 +11,33 @@ if (args.includes("--version")) {
   process.exit(0);
 }
 
+// `auth login`이 끝나면 이 표시 파일이 생기고, 그 뒤의 `auth status`는 로그인된 것으로 답한다.
+const loginMark = process.env.FAKE_CLAUDE_LOG ? join(dirname(process.env.FAKE_CLAUDE_LOG), "fake-claude-logged-in") : "";
+
 if (args[0] === "auth" && args[1] === "status") {
-  console.log(JSON.stringify({ loggedIn: process.env.FAKE_CLAUDE_LOGGED_OUT !== "1" }));
+  const loggedIn = process.env.FAKE_CLAUDE_LOGGED_OUT !== "1" || (loginMark !== "" && existsSync(loginMark));
+  console.log(JSON.stringify({ loggedIn }));
   process.exit(0);
 }
 
+// 로그인: 주소를 알려 주고, FAKE_CLAUDE_LOGIN_HANG=1이면 끝나지 않고(취소 시험), FAKE_CLAUDE_LOGIN_FAIL=1이면 실패한다.
+if (args[0] === "auth" && args[1] === "login") {
+  if (process.env.FAKE_CLAUDE_LOG) appendFileSync(process.env.FAKE_CLAUDE_LOG, JSON.stringify({ args, input: "" }) + "\n");
+  console.log("Opening browser to sign in...");
+  console.log("If the browser didn't open, visit: https://claude.ai/oauth/authorize?code=fake-login");
+  setTimeout(() => {
+    if (process.env.FAKE_CLAUDE_LOGIN_FAIL === "1") {
+      console.error("Login failed: access_denied");
+      process.exit(1);
+    }
+    if (loginMark) writeFileSync(loginMark, "1");
+    process.exit(0);
+  }, process.env.FAKE_CLAUDE_LOGIN_HANG === "1" ? 60_000 : 700);
+} else {
+  runPrompt();
+}
+
+function runPrompt() {
 let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => (input += chunk));
@@ -76,3 +99,4 @@ process.stdin.on("end", async () => {
   delta(result.slice(mid));
   out({ type: "result", subtype: "success", is_error: false, result });
 });
+}

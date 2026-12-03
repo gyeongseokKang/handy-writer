@@ -1,13 +1,13 @@
 import { ipcMain } from "electron";
 
-import type { AiEvent, AiRequest, AiTask } from "../../shared/ai";
+import type { AiEvent, AiLoginEvent, AiLoginKind, AiRequest, AiTask } from "../../shared/ai";
 import { buildUserPrompt } from "../../shared/ai-prompt";
 import { parseBrief, parseOutline } from "../../shared/draft";
 import { parseSources, type ProjectSource } from "../../shared/draft-sources";
 import { IPC } from "../../shared/types";
 import { logEntry } from "../app-log";
 import { projectSection, scanProject } from "../project-context";
-import { claudeStatus, findClaude, runClaude } from "./claude-cli";
+import { claudeStatus, findClaude, loginClaude, runClaude } from "./claude-cli";
 import { readRules, writeRules } from "./rules";
 
 const TASKS: AiTask[] = ["polish", "proofread", "continue", "custom", "template", "outline", "draft"];
@@ -95,5 +95,33 @@ export function registerAiIpc(requireRoot: () => string, isPickedProject: (path:
 
   ipcMain.handle(IPC.aiCancel, (_e, runId: string) => {
     runs.get(runId)?.abort();
+  });
+
+  // 앱 안에서 로그인: `claude auth login`을 실행하고 진행(주소, 끝남, 오류)을 화면에 알린다. 한 번에 하나만 돈다.
+  let login: AbortController | null = null;
+  ipcMain.handle(IPC.aiLogin, async (event, kind: unknown) => {
+    const loginKind: AiLoginKind = kind === "console" ? "console" : "claudeai";
+    const exe = await findClaude();
+    if (!exe) throw new Error((await claudeStatus()).reason ?? "claude를 찾지 못했어요.");
+    login?.abort();
+    const controller = new AbortController();
+    login = controller;
+    const send = (loginEvent: AiLoginEvent) => {
+      if (!event.sender.isDestroyed()) event.sender.send(IPC.aiLoginEvent, loginEvent);
+    };
+    void loginClaude({ exe, kind: loginKind, signal: controller.signal, onUrl: (url) => send({ type: "url", url }) })
+      .then(() => send({ type: "done" }))
+      .catch((error: unknown) => {
+        const message = error instanceof Error ? error.message : String(error);
+        if (!controller.signal.aborted) logEntry({ level: "error", source: "AI", message });
+        // 새 로그인으로 바뀌며 멈춘 것은 알리지 않는다.
+        if (login === controller || !controller.signal.aborted) send({ type: "error", message });
+      })
+      .finally(() => {
+        if (login === controller) login = null;
+      });
+  });
+  ipcMain.handle(IPC.aiLoginCancel, () => {
+    login?.abort();
   });
 }

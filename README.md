@@ -168,7 +168,7 @@ web: true          # false면 웹 검색 없이 참고한 글과 본문으로만
 
 - 프롬프트는 stdin으로 넘기고, 도구는 모두 끈 채(`--tools ""`)로 텍스트만 받아요.
 - `claude`를 못 찾으면 환경변수 `HANDY_WRITER_CLAUDE_PATH`로 경로를 지정할 수 있어요.
-- 설치되지 않았거나 로그인되지 않았으면(`claude auth status`로 확인) AI 탭에 설치·로그인 방법이 순서대로 나오고, 터미널에서 마치고 돌아오면 자동으로 다시 확인해요. Dock/Finder로 연 앱은 `.zshrc`의 `ANTHROPIC_*`, `CLAUDE_*` 변수도 로그인 셸에서 가져와 `claude`에 넘겨요.
+- 설치되지 않았거나 로그인되지 않았으면(`claude auth status`로 확인) AI 탭에 설치 방법이 나오고, 로그인이 안 돼 있으면 `Claude 계정으로 로그인`(구독) 또는 `API 사용량 계정(Console)으로 로그인` 버튼이 떠요. 누르면 앱이 `claude auth login`을 실행해 브라우저를 열고(안 열리면 주소를 보여 줘요), 끝나면 자동으로 AI를 켜요. 터미널에서 직접 하는 방법도 접어서 안내해요. Dock/Finder로 연 앱은 `.zshrc`의 `ANTHROPIC_*`, `CLAUDE_*` 변수도 로그인 셸에서 가져와 `claude`에 넘겨요.
 - 개발 모드 E2E는 `e2e/fake-claude.mjs`(같은 stream-json 형식)로 돌아서 네트워크가 필요 없어요.
 
 ## Git 연동

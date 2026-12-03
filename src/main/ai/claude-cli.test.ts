@@ -169,3 +169,12 @@ describe("friendlyError", () => {
     expect(friendlyError("rate limited")).toBe("rate limited");
   });
 });
+
+describe("extractUrl", () => {
+  it("출력에서 첫 로그인 주소를 찾고 끝의 문장부호는 뗀다", async () => {
+    const { extractUrl } = await import("./claude-cli");
+    expect(extractUrl("Opening browser...\nIf the browser didn't open, visit: https://claude.ai/oauth/authorize?code=abc&state=x.")).toBe("https://claude.ai/oauth/authorize?code=abc&state=x");
+    expect(extractUrl("visit (https://console.anthropic.com/login)")).toBe("https://console.anthropic.com/login");
+    expect(extractUrl("주소가 아직 없어요")).toBeNull();
+  });
+});

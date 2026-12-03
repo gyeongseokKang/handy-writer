@@ -1,5 +1,5 @@
 import type { DeployProviderInfo, DeployStatus, ReviewCategory, ReviewPost, ReviewPostSummary } from "./review";
-import type { AiEvent, AiRequest, AiStatus } from "./ai";
+import type { AiEvent, AiLoginEvent, AiLoginKind, AiRequest, AiStatus } from "./ai";
 import type { AttachmentMeta } from "./attachments";
 import type { ProjectSource, YoutubeSource } from "./draft-sources";
 import type { OnlineSpellResult } from "./online-spell";
@@ -194,6 +194,10 @@ export interface HandyApi {
     run: (request: AiRequest) => Promise<string>;
     cancel: (runId: string) => Promise<void>;
     onEvent: (listener: (event: AiEvent) => void) => () => void;
+    /** `claude auth login`을 실행하고 브라우저 로그인을 시작한다. 진행은 onLoginEvent로 흘러온다. */
+    login: (kind: AiLoginKind) => Promise<void>;
+    cancelLogin: () => Promise<void>;
+    onLoginEvent: (listener: (event: AiLoginEvent) => void) => () => void;
   };
   /** 초안 만들기에 붙이는 자료 */
   sources: {
@@ -304,6 +308,9 @@ export const IPC = {
   aiRun: "ai:run",
   aiCancel: "ai:cancel",
   aiEvent: "ai:event",
+  aiLogin: "ai:login",
+  aiLoginCancel: "ai:login-cancel",
+  aiLoginEvent: "ai:login-event",
   sourcesYoutube: "sources:youtube",
   sourcesPickProject: "sources:pick-project",
   notesChanged: "notes:changed",

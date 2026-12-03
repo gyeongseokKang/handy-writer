@@ -57,3 +57,12 @@ export type AiEvent =
   | { runId: string; type: "reset" }
   | { runId: string; type: "done"; text: string }
   | { runId: string; type: "error"; message: string };
+
+/** 앱 안에서 Claude Code에 로그인하는 방법: Claude 구독 계정, 또는 API 사용량으로 과금되는 Anthropic Console 계정 */
+export type AiLoginKind = "claudeai" | "console";
+
+export type AiLoginEvent =
+  /** 브라우저에서 열 로그인 주소 (브라우저가 저절로 열리지 않을 때를 위해 화면에도 보여 준다) */
+  | { type: "url"; url: string }
+  | { type: "done" }
+  | { type: "error"; message: string };

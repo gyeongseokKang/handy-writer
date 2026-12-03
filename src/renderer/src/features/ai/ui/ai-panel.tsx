@@ -1,4 +1,4 @@
-import { BookOpen, Check, CopyPlus, FileText, Loader2, PenLine, Plus, SpellCheck, Sparkles, Square, TextCursorInput, X } from "lucide-react";
+import { BookOpen, Check, CopyPlus, ExternalLink, FileText, Loader2, PenLine, Plus, SpellCheck, Sparkles, Square, TextCursorInput, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -40,6 +40,61 @@ function Command({ text }: { text: string }) {
   );
 }
 
+/** 로그인 안내: 버튼 한 번으로 `claude auth login`을 실행해 브라우저에서 로그인한다. 터미널 방법은 접어 둔다. */
+function LoginActions() {
+  const login = useAiStore((s) => s.login);
+  const startLogin = useAiStore((s) => s.startLogin);
+  const cancelLogin = useAiStore((s) => s.cancelLogin);
+  const running = login.phase === "running";
+
+  return (
+    <div className="space-y-2">
+      {running ? (
+        <div className="space-y-2" role="status">
+          <p className="flex items-center gap-2 text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" /> 브라우저에서 로그인을 마쳐 주세요…
+          </p>
+          {login.url && (
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground">브라우저가 열리지 않으면 이 주소를 열어요.</p>
+              <Command text={login.url} />
+              <a href={login.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs underline">
+                <ExternalLink className="size-3" /> 브라우저에서 열기
+              </a>
+            </div>
+          )}
+          <Button size="sm" variant="outline" onClick={() => void cancelLogin()}>
+            취소
+          </Button>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <Button size="sm" onClick={() => void startLogin("claudeai")}>
+            Claude 계정으로 로그인
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => void startLogin("console")} title="API 사용량으로 과금되는 Anthropic Console 계정으로 로그인해요">
+            API 사용량 계정(Console)으로 로그인
+          </Button>
+        </div>
+      )}
+      {login.phase === "error" && <p className="text-xs text-destructive">{login.message}</p>}
+      <details className="text-xs text-muted-foreground">
+        <summary className="cursor-pointer">터미널에서 직접 로그인하려면</summary>
+        <ol className="mt-2 list-decimal space-y-2 pl-5">
+          <li>
+            터미널에서 실행해요:
+            <div className="mt-1"><Command text="claude" /></div>
+          </li>
+          <li>
+            열리면 <code>/login</code>을 입력하고 브라우저에서 로그인해요.
+          </li>
+          <li>이 앱으로 돌아오면 자동으로 다시 확인해요.</li>
+        </ol>
+      </details>
+    </div>
+  );
+}
+
 /** Claude Code를 쓸 수 없을 때 무엇을 하면 되는지 순서대로 안내한다. */
 function StatusNotice() {
   const status = useAiStore((s) => s.status);
@@ -70,18 +125,7 @@ function StatusNotice() {
           <li>이 앱으로 돌아와 <strong>다시 확인</strong>을 눌러요.</li>
         </ol>
       )}
-      {status.problem === "login" && (
-        <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
-          <li>
-            터미널에서 실행해요:
-            <div className="mt-1"><Command text="claude" /></div>
-          </li>
-          <li>
-            열리면 <code>/login</code>을 입력하고 브라우저에서 로그인해요.
-          </li>
-          <li>이 앱으로 돌아오면 자동으로 다시 확인해요.</li>
-        </ol>
-      )}
+      {status.problem === "login" && <LoginActions />}
       {status.problem === "error" && <p className="text-muted-foreground">터미널에서 <code>claude --version</code>이 되는지 확인해 주세요.</p>}
       <p className="text-xs text-muted-foreground">API 키는 필요 없어요. AI를 쓰면 요청한 글이 내 컴퓨터의 <code>claude</code>를 거쳐 Anthropic으로 전송돼요.</p>
       <Button size="sm" variant="outline" onClick={() => void refreshStatus()}>
