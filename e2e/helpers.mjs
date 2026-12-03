@@ -55,7 +55,7 @@ export async function launchApp({ files = {}, open, env: extraEnv = {}, onboardi
   const aiLog = path.join(ud, "fake-claude.log");
   const app = await electron.launch({
     executablePath: electronPath,
-    args: [ROOT, "--no-sandbox", "--disable-gpu", `--user-data-dir=${ud}`],
+    args: [ROOT, "--no-sandbox", "--disable-gpu", "--lang=ko-KR", `--user-data-dir=${ud}`],
     env: { ...process.env, HANDY_WRITER_CLAUDE_PATH: path.join(ROOT, "e2e", "fake-claude.mjs"), FAKE_CLAUDE_LOG: aiLog, ...extraEnv },
   });
   const page = await app.firstWindow();
