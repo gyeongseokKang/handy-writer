@@ -55,9 +55,20 @@ export interface DocListItem {
   quote?: number;
 }
 
+/** 코드 한 조각 (문법 색) */
+export interface DocCodeToken {
+  text: string;
+  /** `rrggbb` (Word 글자 색, `#` 없이) */
+  color?: string;
+  italic?: boolean;
+  bold?: boolean;
+}
+
 export interface DocCode {
   type: "code";
   text: string;
+  /** 문법 색을 입힌 줄별 조각. 없으면 text를 색 없이 쓴다. */
+  lines?: DocCodeToken[][];
   quote?: number;
 }
 

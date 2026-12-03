@@ -1,3 +1,4 @@
+import { highlightCodeHtml } from "./code-highlight";
 import { labelName, refId, type LabelInfo } from "./cross-ref";
 import { rowColumns } from "@shared/image-row";
 import { isTitleHeading } from "@shared/title-heading";
@@ -89,9 +90,18 @@ export function toExportHtml(editorHtml: string, ctx: ExportContext) {
   const first = doc.body.firstElementChild;
   if (ctx.title && first && /^H[1-6]$/.test(first.tagName) && isTitleHeading(first.textContent ?? "", ctx.title)) first.remove();
   markImageRows(doc);
+  highlightCodeBlocks(doc);
   numberFootnotes(doc, ctx.footnotes);
   numberLabels(doc, ctx.labels);
   return doc.body.innerHTML;
+}
+
+/** 코드블록에 문법 색을 입힌다. 언어는 에디터가 붙인 `language-xxx` 클래스에서 읽는다. */
+function highlightCodeBlocks(doc: Document) {
+  for (const code of doc.body.querySelectorAll<HTMLElement>("pre > code")) {
+    const language = /(?:^|\s)language-([\w+#.-]+)/.exec(code.className)?.[1] ?? null;
+    code.innerHTML = highlightCodeHtml(code.textContent ?? "", language);
+  }
 }
 
 /** 그림만 둘 이상 든 문단은 나란히 놓은 묶음이다. 칸 수는 화면과 같게 정한다. */

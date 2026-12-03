@@ -1,4 +1,4 @@
-import type { DocBlock, DocImage, DocInline, DocModel, DocText } from "@shared/docx-model";
+import type { DocBlock, DocCodeToken, DocImage, DocInline, DocModel, DocText } from "@shared/docx-model";
 
 /** A4 본문 폭에 들어가는 그림 최대 너비 (px, 96dpi 기준) */
 export const MAX_IMAGE_WIDTH = 600;
@@ -100,6 +100,47 @@ function list(walker: Walker, el: HTMLElement, level: number, quote: number) {
   }
 }
 
+/** 문법 색 `<span style="color:…">`가 든 코드블록을 줄별 조각으로 읽는다. 색이 하나도 없으면 undefined */
+function codeLines(pre: HTMLElement): DocCodeToken[][] | undefined {
+  const tokens: DocCodeToken[] = [];
+  let colored = false;
+  const visit = (node: Node, inherited: Omit<DocCodeToken, "text">) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (node.textContent) tokens.push({ text: node.textContent, ...inherited });
+      return;
+    }
+    if (!(node instanceof HTMLElement)) return;
+    const style = { ...inherited };
+    const color = /^#[0-9a-f]{6}$/i.exec(node.style.color ? rgbToHex(node.style.color) : "")?.[0];
+    if (color) {
+      style.color = color.slice(1);
+      colored = true;
+    }
+    if (node.style.fontStyle === "italic") style.italic = true;
+    if (node.style.fontWeight === "600" || node.style.fontWeight === "bold") style.bold = true;
+    node.childNodes.forEach((child) => visit(child, style));
+  };
+  pre.childNodes.forEach((child) => visit(child, {}));
+  if (!colored) return undefined;
+  const lines: DocCodeToken[][] = [[]];
+  for (const token of tokens) {
+    token.text.split("\n").forEach((part, i) => {
+      if (i > 0) lines.push([]);
+      if (part) lines[lines.length - 1]!.push({ ...token, text: part });
+    });
+  }
+  // 끝의 빈 줄 하나는 코드가 아니라 줄바꿈이다.
+  if (lines.length > 1 && lines.at(-1)!.length === 0) lines.pop();
+  return lines;
+}
+
+/** `rgb(1, 2, 3)`이나 `#rgb`를 `#rrggbb`로 */
+function rgbToHex(value: string): string {
+  const rgb = /^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/.exec(value);
+  if (rgb) return `#${[rgb[1], rgb[2], rgb[3]].map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`;
+  return value;
+}
+
 function wrap(node: ChildNode) {
   const span = document.createElement("span");
   span.append(node.cloneNode(true));
@@ -126,7 +167,10 @@ function blocks(walker: Walker, parent: Element, quote = 0) {
       if (children.length > 0) walker.blocks.push({ type: "heading", level: Number(heading[1]) as 1, children });
     } else if (tag === "p") paragraph(walker, node, quote, node.classList.contains("caption") ? "caption" : undefined);
     else if (tag === "ul" || tag === "ol") list(walker, node, 0, quote);
-    else if (tag === "pre") walker.blocks.push({ type: "code", text: (node.textContent ?? "").replace(/\n$/, ""), ...(quote ? { quote } : {}) });
+    else if (tag === "pre") {
+      const lines = codeLines(node);
+      walker.blocks.push({ type: "code", text: (node.textContent ?? "").replace(/\n$/, ""), ...(lines ? { lines } : {}), ...(quote ? { quote } : {}) });
+    }
     else if (tag === "hr") walker.blocks.push({ type: "rule" });
     else if (tag === "blockquote") blocks(walker, node, quote + 1);
     else if (tag === "table") {

@@ -83,4 +83,17 @@ describe("htmlToDocModel", () => {
     expect(images[2]).not.toHaveProperty("cols");
     expect(images[2]).toMatchObject({ width: 400 });
   });
+
+  it("색이 든 코드블록은 줄별 색 조각으로 옮기고, 색이 없으면 글자만 둔다", async () => {
+    const colored = await htmlToDocModel("글", '<pre><code><span style="color:#d73a49">const</span> a = <span style="color:#032f62;font-style:italic">"x"</span>;\nb</code></pre>', noSize);
+    const code = colored.blocks[0]!;
+    expect(code).toMatchObject({ type: "code", text: 'const a = "x";\nb' });
+    expect("lines" in code && code.lines).toEqual([
+      [{ text: "const", color: "d73a49" }, { text: " a = " }, { text: '"x"', color: "032f62", italic: true }, { text: ";" }],
+      [{ text: "b" }],
+    ]);
+    const plain = await htmlToDocModel("글", "<pre><code>a\nb</code></pre>", noSize);
+    expect(plain.blocks[0]).toEqual({ type: "code", text: "a\nb" });
+  });
 });
+

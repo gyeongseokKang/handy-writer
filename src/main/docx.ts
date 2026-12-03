@@ -21,7 +21,7 @@ import {
   type ParagraphChild,
 } from "docx";
 
-import type { DocBlock, DocInline, DocModel } from "../shared/docx-model";
+import type { DocBlock, DocCodeToken, DocInline, DocModel } from "../shared/docx-model";
 import { DEFAULT_PAGE_OPTIONS, PAPERS, type PageOptions } from "../shared/export";
 
 export type DocxImageType = "png" | "jpg" | "gif" | "bmp";
@@ -106,16 +106,21 @@ async function blockToDocx(block: DocBlock, images: Map<string, Awaited<ReturnTy
         }),
       ];
     }
-    case "code":
-      return block.text.split("\n").map(
-        (line) =>
+    case "code": {
+      // 문법 색이 있으면 조각마다 색을 입히고, 없으면 줄 글자 그대로 쓴다.
+      const lines: DocCodeToken[][] = block.lines ?? block.text.split("\n").map((line) => [{ text: line }]);
+      return lines.map(
+        (tokens) =>
           new Paragraph({
-            children: [new TextRun({ text: line || " ", font: CODE_FONT, size: 19 })],
+            children: (tokens.length > 0 ? tokens : [{ text: " " }]).map(
+              (token) => new TextRun({ text: token.text, font: CODE_FONT, size: 19, ...(token.color ? { color: token.color } : {}), ...(token.italic ? { italics: true } : {}), ...(token.bold ? { bold: true } : {}) }),
+            ),
             shading: { type: ShadingType.CLEAR, fill: "F6F8FA", color: "auto" },
             spacing: { before: 0, after: 0 },
             ...quoteProps(block.quote),
           }),
       );
+    }
     case "rule":
       return [new Paragraph({ children: [], border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "D0D7DE", space: 1 } } })];
     case "table": {

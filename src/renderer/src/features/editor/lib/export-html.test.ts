@@ -23,6 +23,16 @@ describe("toExportHtml", () => {
     expect(toExportHtml('<p>글 <span data-embed="사진.png"></span> <span data-embed="사진.png"></span></p>', ctx)).not.toContain("image-row");
   });
 
+  it("코드블록에 문법 색을 style로 입힌다 (언어를 알면 그 언어로)", () => {
+    const html = toExportHtml('<pre><code class="language-ts">const a = "x";</code></pre>', ctx);
+    expect(html).toContain('<span style="color:#d73a49">const</span>');
+    expect(html).toContain('<span style="color:#032f62">"x"</span>');
+    // 글자는 그대로다.
+    expect(new DOMParser().parseFromString(html, "text/html").body.textContent).toBe('const a = "x";');
+    // 언어를 몰라도 자동으로 감지한다 (에디터와 같다).
+    expect(toExportHtml("<pre><code>function f() { return 1; }</code></pre>", ctx)).toContain("<span");
+  });
+
   it("원격 이미지·영상은 주소 그대로, 작업 폴더 영상은 이름만 남긴다", () => {
     expect(toExportHtml('<span data-embed="https://a.com/x.png"></span>', ctx)).toContain('src="https://a.com/x.png"');
     expect(toExportHtml('<span data-embed="https://a.com/x.mp4"></span>', ctx)).toContain("<video");
