@@ -1,15 +1,19 @@
 import { clampSize, formatBytes, sanitizeLabel, type AttachmentKind } from "@shared/attachments";
-import { ChevronRight, FileQuestion, FileText, Film, FolderOpen, ImagePlus, Locate, Music, Trash2 } from "lucide-react";
+import { isCroppablePath, type CropRect } from "@shared/crop";
+import { ChevronRight, Crop, FileQuestion, FileText, Film, FolderOpen, ImagePlus, Locate, Music, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { attachFromDialog } from "@/entities/note/model/attach-files";
+import { attachFromDialog, targetFor } from "@/entities/note/model/attach-files";
 import { useEditorBridge, type EmbedItem } from "@/entities/note/model/use-editor-bridge";
 import { useEmbedSource } from "@/entities/note/model/use-embed-source";
 import { useEmbedStore } from "@/entities/note/model/use-embed-store";
+import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { api } from "@/shared/api/handy-api";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
+
+import { CropDialog } from "./crop-dialog";
 
 const KIND_LABEL: Record<AttachmentKind, string> = { image: "이미지", video: "영상", audio: "오디오", pdf: "PDF", other: "파일" };
 const PRESETS = [
@@ -124,6 +128,26 @@ function EmbedCard({ item }: { item: EmbedItem }) {
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
   const [keepRatio, setKeepRatio] = useState(item.height === null);
   const [labelError, setLabelError] = useState(false);
+  const [cropping, setCropping] = useState(false);
+  // 작업 폴더의 png·jpg·webp 같은 그림만 자를 수 있다 (원격 그림, 움직이는 gif, svg는 제외).
+  const croppable = source.type !== "note" && source.type !== "missing" && source.kind === "image" && !!source.meta && isCroppablePath(source.meta.path);
+
+  /** 자른 그림을 새 파일로 저장하고, 이 글의 이 그림만 새 파일로 바꾼다. 원본은 그대로다. */
+  const crop = async (rect: CropRect) => {
+    const meta = source.meta;
+    if (!meta) return;
+    const saved = await api.attachments.crop(meta.path, rect);
+    // 글이 새 파일을 찾을 수 있도록 목록을 먼저 새로 읽는다.
+    await useWorkspaceStore.getState().refresh();
+    const previous = { target: item.target, height: item.height };
+    // 높이를 따로 정했던 그림은 비율이 달라지므로 자동 높이로 돌린다.
+    bridge?.updateEmbed(item.uid, { target: targetFor(saved), height: null });
+    setCropping(false);
+    toast.success("잘라서 새 파일로 저장했어요. 원본은 그대로예요.", {
+      description: saved.name,
+      action: { label: "되돌리기", onClick: () => bridge?.updateEmbed(item.uid, previous) },
+    });
+  };
 
   const update = (patch: Parameters<NonNullable<typeof bridge>["updateEmbed"]>[1]) => bridge?.updateEmbed(item.uid, patch);
   const sizable = source.type !== "note" && source.type !== "missing" && (source.kind === "image" || source.kind === "video");
@@ -268,6 +292,11 @@ function EmbedCard({ item }: { item: EmbedItem }) {
           )}
 
           <div className="flex flex-wrap gap-1.5">
+            {croppable && (
+              <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" title="그림의 일부만 잘라 새 파일로 저장해요" onClick={() => setCropping(true)}>
+                <Crop /> 자르기
+              </Button>
+            )}
             <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => bridge?.focusEmbed(item.uid)}>
               <Locate /> 글에서 보기
             </Button>
@@ -290,6 +319,9 @@ function EmbedCard({ item }: { item: EmbedItem }) {
             </Button>
           </div>
         </div>
+      )}
+      {cropping && source.type !== "note" && source.type !== "missing" && (
+        <CropDialog url={source.url} fileName={fileName} onClose={() => setCropping(false)} onCrop={crop} />
       )}
     </li>
   );

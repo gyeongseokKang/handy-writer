@@ -7,7 +7,7 @@ import { useEditorBridge } from "./use-editor-bridge";
 import { useWorkspaceStore } from "./use-workspace-store";
 
 /** 같은 이름의 파일이 여럿이면 경로로, 아니면 이름만 써서 Obsidian처럼 짧게 만든다. */
-function targetFor(meta: AttachmentMeta) {
+export function targetFor(meta: AttachmentMeta) {
   const { attachments } = useWorkspaceStore.getState();
   return resolveAttachment(attachments, meta.name)?.path === meta.path ? meta.name : meta.path;
 }
