@@ -1,4 +1,4 @@
-import type { AiEvent, AiStatus, AiTask } from "@shared/ai";
+import type { AiEvent, AiLoginEvent, AiLoginKind, AiStatus, AiTask } from "@shared/ai";
 import { extractContinuation, parseRevision } from "@shared/ai-prompt";
 import { readNoteReviseRules } from "@shared/note-revise-rules";
 import { mergeRanges, parseParts, partsText, spliceParts, stripPartTags, type TextRange } from "@shared/revise-parts";
@@ -54,8 +54,22 @@ interface RunState {
 
 const IDLE_RUN: RunState = { id: null, task: null, phase: "idle", output: "", error: "", context: null, notePath: null, status: "", instruction: "", raw: "", notes: [], suggestions: [], ranges: null, startedAt: 0 };
 
+/** 앱 안에서 하는 Claude Code 로그인 */
+interface LoginState {
+  phase: "idle" | "running" | "error";
+  kind: AiLoginKind | null;
+  /** 브라우저에서 열 로그인 주소 (claude가 알려 주면) */
+  url: string;
+  message: string;
+}
+
+const IDLE_LOGIN: LoginState = { phase: "idle", kind: null, url: "", message: "" };
+
 interface AiState {
   status: AiStatus | null;
+  login: LoginState;
+  startLogin: (kind: AiLoginKind) => Promise<void>;
+  cancelLogin: () => Promise<void>;
   rules: string;
   rulesSaved: string;
   /** 퇴고 룰 (비어 있으면 기본 퇴고 기준을 쓴다) */
@@ -105,6 +119,22 @@ export function tidyOutput(text: string) {
 
 export const useAiStore = create<AiState>((set, get) => ({
   status: null,
+  login: IDLE_LOGIN,
+
+  startLogin: async (kind) => {
+    if (get().login.phase === "running") return;
+    set({ login: { phase: "running", kind, url: "", message: "" } });
+    try {
+      await api.ai.login(kind);
+    } catch (error) {
+      set({ login: { phase: "error", kind, url: "", message: errorText(error) } });
+    }
+  },
+
+  cancelLogin: async () => {
+    set({ login: IDLE_LOGIN });
+    await api.ai.cancelLogin().catch(() => {});
+  },
   rules: "",
   rulesSaved: "",
   reviseRules: "",
@@ -296,7 +326,25 @@ function handleEvent(event: AiEvent) {
   }
 }
 
-/** 메인 프로세스가 보내는 AI 결과 조각을 받는다. 해제 함수를 돌려준다. */
+function handleLoginEvent(event: AiLoginEvent) {
+  const { login } = useAiStore.getState();
+  // 취소했거나 시작하지 않은 로그인의 늦은 소식은 무시한다.
+  if (login.phase !== "running") return;
+  if (event.type === "url") useAiStore.setState({ login: { ...login, url: event.url } });
+  else if (event.type === "error") useAiStore.setState({ login: { ...login, phase: "error", message: event.message } });
+  else {
+    useAiStore.setState({ login: IDLE_LOGIN });
+    // 로그인이 끝났으니 상태를 다시 읽어 AI를 쓸 수 있게 한다.
+    void useAiStore.getState().refreshStatus();
+  }
+}
+
+/** 메인 프로세스가 보내는 AI 결과 조각과 로그인 진행을 받는다. 해제 함수를 돌려준다. */
 export function startAiSync() {
-  return api.ai.onEvent(handleEvent);
+  const offRun = api.ai.onEvent(handleEvent);
+  const offLogin = api.ai.onLoginEvent(handleLoginEvent);
+  return () => {
+    offRun();
+    offLogin();
+  };
 }

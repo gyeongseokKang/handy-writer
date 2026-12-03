@@ -416,6 +416,9 @@ export function createMockApi(): HandyApi {
       pickProject: async () => ({ kind: "project", path: "/mock/project", name: "project", fileCount: 12 }),
     },
     ai: {
+      login: async () => {},
+      cancelLogin: async () => {},
+      onLoginEvent: () => () => {},
       status: async () => ({ available: true, version: "mock", path: "mock" }),
       run: async (request) => {
         const { runId } = request;

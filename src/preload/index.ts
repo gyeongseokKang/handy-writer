@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from "electron";
 
-import type { AiEvent } from "../shared/ai";
+import type { AiEvent, AiLoginEvent } from "../shared/ai";
 import type { GitEvent } from "../shared/git";
 import type { LogEntry } from "../shared/log";
 import type { UpdateState } from "../shared/update";
@@ -144,6 +144,13 @@ const api: HandyApi = {
       const handler = (_e: unknown, event: AiEvent) => listener(event);
       ipcRenderer.on(IPC.aiEvent, handler);
       return () => ipcRenderer.removeListener(IPC.aiEvent, handler);
+    },
+    login: (kind) => ipcRenderer.invoke(IPC.aiLogin, kind),
+    cancelLogin: () => ipcRenderer.invoke(IPC.aiLoginCancel),
+    onLoginEvent: (listener) => {
+      const handler = (_e: unknown, event: AiLoginEvent) => listener(event);
+      ipcRenderer.on(IPC.aiLoginEvent, handler);
+      return () => ipcRenderer.removeListener(IPC.aiLoginEvent, handler);
     },
   },
   log: {

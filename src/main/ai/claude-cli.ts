@@ -137,6 +137,74 @@ export function parseLoggedIn(stdout: string): boolean | null {
   }
 }
 
+/** 출력에서 첫 번째 http(s) 주소를 찾는다 (로그인 주소). 문장부호가 끝에 붙어 있으면 뗀다. */
+export function extractUrl(text: string): string | null {
+  const match = /https?:\/\/[^\s<>"'`]+/.exec(text);
+  return match ? match[0].replace(/[).,;]+$/, "") : null;
+}
+
+const LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
+
+export interface LoginOptions {
+  exe: string;
+  /** claudeai: Claude 구독 계정, console: API 사용량으로 과금되는 Anthropic Console 계정 */
+  kind: "claudeai" | "console";
+  signal: AbortSignal;
+  /** claude가 알려 주는 로그인 주소 */
+  onUrl: (url: string) => void;
+}
+
+/**
+ * `claude auth login`을 실행한다. 브라우저는 claude가 연다 (못 열면 주소를 알려 주니 onUrl로 화면에 보여 준다).
+ * 로그인이 끝나 정상 종료하면 resolve, 실패·취소·시간 초과면 reject.
+ */
+export async function loginClaude({ exe, kind, signal, onUrl }: LoginOptions): Promise<void> {
+  const env = await childEnv(exe);
+  const args = ["auth", "login", ...(kind === "console" ? ["--console"] : ["--claudeai"])];
+  return new Promise<void>((resolve, reject) => {
+    if (signal.aborted) return reject(new Error("취소했어요."));
+    const child = spawn(exe, args, { env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true, shell: process.platform === "win32" && /\.(cmd|bat)$/i.test(exe) });
+
+    let output = "";
+    let sentUrl = "";
+    let settled = false;
+    const finish = (error: Error | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      signal.removeEventListener("abort", onAbort);
+      if (error) reject(error);
+      else resolve();
+    };
+    const onAbort = () => {
+      child.kill();
+      finish(new Error("취소했어요."));
+    };
+    signal.addEventListener("abort", onAbort);
+    const timer = setTimeout(() => {
+      child.kill();
+      finish(new Error("로그인이 5분 안에 끝나지 않아서 멈췄어요."));
+    }, LOGIN_TIMEOUT_MS);
+
+    const read = (chunk: Buffer) => {
+      output += chunk.toString("utf8");
+      const url = extractUrl(output);
+      if (url && url !== sentUrl) {
+        sentUrl = url;
+        onUrl(url);
+      }
+    };
+    child.stdout.on("data", read);
+    child.stderr.on("data", read);
+    child.on("error", (error) => finish(new Error(`claude를 실행하지 못했어요: ${error.message}`)));
+    child.on("close", (code) => {
+      if (code === 0) return finish(null);
+      const detail = output.trim().split("\n").filter(Boolean).slice(-2).join(" ").slice(0, 200);
+      finish(new Error(`로그인을 마치지 못했어요${detail ? `: ${detail}` : ` (종료 코드 ${code})`}`));
+    });
+  });
+}
+
 let systemPromptFile: Promise<string> | null = null;
 
 /** 시스템 프롬프트는 줄바꿈과 따옴표가 많아서, 인자 대신 파일로 넘긴다 (Windows 인자 길이와 인용 문제도 피한다). */
