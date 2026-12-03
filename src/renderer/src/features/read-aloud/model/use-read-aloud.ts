@@ -1,3 +1,4 @@
+import { t } from "@/shared/i18n/locale-store";
 import type { Editor } from "@tiptap/core";
 import { useEffect } from "react";
 import { toast } from "sonner";
@@ -123,7 +124,7 @@ export function useReadAloudEditor(editor: Editor | null, enabled: boolean) {
     const speakAt = (i: number) => {
       const synth = window.speechSynthesis;
       if (!synth) {
-        toast.error("이 환경에서는 소리 내어 읽기를 쓸 수 없어요.");
+        toast.error(t("이 환경에서는 소리 내어 읽기를 쓸 수 없어요."));
         return finish();
       }
       if (i >= sentences.length) return finish();
@@ -144,7 +145,7 @@ export function useReadAloudEditor(editor: Editor | null, enabled: boolean) {
       };
       utterance.onerror = (event) => {
         if (token !== seq || event.error === "interrupted" || event.error === "canceled") return;
-        toast.error(`소리 내어 읽지 못했어요: ${event.error}`);
+        toast.error(t("소리 내어 읽지 못했어요: {error}", { error: event.error }));
         finish();
       };
       current = utterance;
@@ -160,9 +161,9 @@ export function useReadAloudEditor(editor: Editor | null, enabled: boolean) {
         const from = partial ? selection.from : selection.from <= 2 ? 0 : selection.$from.start();
         const to = partial ? selection.to : doc.content.size;
         sentences = collectSentences(doc, from, to);
-        if (sentences.length === 0) return void toast.error(partial ? "선택한 부분에 읽을 글이 없어요." : "읽을 글이 없어요.");
+        if (sentences.length === 0) return void toast.error(partial ? t("선택한 부분에 읽을 글이 없어요.") : t("읽을 글이 없어요."));
         if (!koreanVoice() && (window.speechSynthesis?.getVoices().length ?? 0) > 0) {
-          toast.warning("한국어 음성을 찾지 못해 기본 음성으로 읽어요. 시스템 설정의 읽기 및 말하기에서 한국어 음성을 받을 수 있어요.");
+          toast.warning(t("한국어 음성을 찾지 못해 기본 음성으로 읽어요. 시스템 설정의 읽기 및 말하기에서 한국어 음성을 받을 수 있어요."));
         }
         useReadAloud.setState({ active: true, total: sentences.length, selection: partial });
         speakAt(0);

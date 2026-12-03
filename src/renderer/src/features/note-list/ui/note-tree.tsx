@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n/locale-store";
 import type { NoteMeta } from "@shared/types";
 import { ChevronRight, FileText, FolderPlus, Trash2 } from "lucide-react";
 import { useMemo, useRef } from "react";
@@ -136,6 +137,7 @@ function RenameInput({ initial, label, depth, onSubmit }: { initial: string; lab
 }
 
 function NoteRow({ note, depth }: { note: NoteMeta; depth: number }) {
+  const t = useT();
   const active = useWorkspaceStore((state) => state.activePath === note.path);
   const openNote = useWorkspaceStore((state) => state.openNote);
   const removeNote = useWorkspaceStore((state) => state.removeNote);
@@ -143,7 +145,7 @@ function NoteRow({ note, depth }: { note: NoteMeta; depth: number }) {
   const renaming = useTreeUi((s) => s.renaming?.kind === "note" && s.renaming.path === note.path);
 
   if (renaming) {
-    return <RenameInput initial={note.name} label={`${note.name} 새 이름`} depth={depth} onSubmit={(name) => useWorkspaceStore.getState().renameNote(note.path, name)} />;
+    return <RenameInput initial={note.name} label={t("{name} 새 이름", { name: note.name })} depth={depth} onSubmit={(name) => useWorkspaceStore.getState().renameNote(note.path, name)} />;
   }
 
   return (
@@ -165,7 +167,7 @@ function NoteRow({ note, depth }: { note: NoteMeta; depth: number }) {
           else void openNote(note.path, { newTab: useUiStore.getState().tabPerClick !== (event.metaKey || event.ctrlKey) });
         }}
         onAuxClick={(event) => event.button === 1 && void openNote(note.path, { newTab: true })}
-        title={`${note.path}\nCmd/Ctrl+클릭: ${useUiStore.getState().tabPerClick ? "지금 탭에 열기" : "새 탭"} · Alt+클릭: 옆에 열기`}
+        title={`${note.path}\n${useUiStore.getState().tabPerClick ? t("Cmd/Ctrl+클릭: 지금 탭에 열기 · Alt+클릭: 옆에 열기") : t("Cmd/Ctrl+클릭: 새 탭 · Alt+클릭: 옆에 열기")}`}
         style={{ paddingLeft: 8 + depth * 14 }}
         className="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-left"
       >
@@ -174,18 +176,18 @@ function NoteRow({ note, depth }: { note: NoteMeta; depth: number }) {
         {changeKind && (
           <span
             role="img"
-            aria-label="git 변경됨"
-            title="커밋하지 않은 변경이 있어요"
+            aria-label={t("git 변경됨")}
+            title={t("커밋하지 않은 변경이 있어요")}
             className={cn("ml-auto size-1.5 shrink-0 rounded-full", changeKind === "untracked" || changeKind === "added" ? "bg-emerald-500" : "bg-amber-500")}
           />
         )}
       </button>
       <button
         type="button"
-        title="휴지통으로 이동"
-        aria-label={`${note.name} 삭제`}
+        title={t("휴지통으로 이동")}
+        aria-label={t("{name} 삭제", { name: note.name })}
         onClick={() => {
-          if (window.confirm(`“${note.name}” 글을 휴지통으로 옮길까요?`)) void removeNote(note.path);
+          if (window.confirm(t("“{name}” 글을 휴지통으로 옮길까요?", { name: note.name }))) void removeNote(note.path);
         }}
         className="hidden size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-destructive group-hover:flex"
       >
@@ -196,6 +198,7 @@ function NoteRow({ note, depth }: { note: NoteMeta; depth: number }) {
 }
 
 function FolderRow({ folder, depth, forceOpen }: { folder: FolderNode; depth: number; forceOpen: boolean }) {
+  const t = useT();
   const collapsed = useWorkspaceStore((state) => state.collapsedFolders[folder.path] ?? false);
   const toggleFolder = useWorkspaceStore((state) => state.toggleFolder);
   const createNote = useWorkspaceStore((state) => state.createNote);
@@ -219,7 +222,7 @@ function FolderRow({ folder, depth, forceOpen }: { folder: FolderNode; depth: nu
   return (
     <div>
       {renaming ? (
-        <RenameInput initial={folder.name} label={`${folder.name} 폴더 새 이름`} depth={depth} onSubmit={(name) => useWorkspaceStore.getState().renameFolder(folder.path, name)} />
+        <RenameInput initial={folder.name} label={t("{name} 폴더 새 이름", { name: folder.name })} depth={depth} onSubmit={(name) => useWorkspaceStore.getState().renameFolder(folder.path, name)} />
       ) : (
         <div
           data-folder-path={folder.path}
@@ -246,8 +249,8 @@ function FolderRow({ folder, depth, forceOpen }: { folder: FolderNode; depth: nu
           </button>
           <button
             type="button"
-            title="이 폴더에 새 글"
-            aria-label={`${folder.name} 폴더에 새 글`}
+            title={t("이 폴더에 새 글")}
+            aria-label={t("{name} 폴더에 새 글", { name: folder.name })}
             onClick={() => void createNote(folder.path)}
             className="hidden size-6 shrink-0 items-center justify-center rounded hover:text-foreground group-hover:flex"
           >
@@ -259,7 +262,7 @@ function FolderRow({ folder, depth, forceOpen }: { folder: FolderNode; depth: nu
         (folder.folders.length === 0 && folder.notes.length === 0 ? (
           // 빈 폴더를 펼쳤을 때 아래 글이 이 폴더 안에 있는 것처럼 보이지 않게 한다.
           <p className="py-1 text-xs text-muted-foreground/70" style={{ paddingLeft: 26 + depth * 14 }}>
-            비어 있음
+            {t("비어 있음")}
           </p>
         ) : (
           <TreeChildren node={folder} depth={depth + 1} forceOpen={forceOpen} />
@@ -282,6 +285,7 @@ function TreeChildren({ node, depth, forceOpen }: { node: FolderNode; depth: num
 }
 
 export function NoteTree() {
+  const t = useT();
   const notes = useWorkspaceStore((state) => state.notes);
   const folders = useWorkspaceStore((state) => state.folders);
   const query = useWorkspaceStore((state) => state.query);
@@ -303,9 +307,9 @@ export function NoteTree() {
     >
       {!needle && <Favorites />}
       {tree.folders.length === 0 && tree.notes.length === 0 ? (
-        <p className="px-3 py-6 text-center text-sm text-muted-foreground">{needle ? "검색 결과가 없어요" : "아직 글이 없어요"}</p>
+        <p className="px-3 py-6 text-center text-sm text-muted-foreground">{needle ? t("검색 결과가 없어요") : t("아직 글이 없어요")}</p>
       ) : (
-        <nav aria-label="글 목록" className="flex flex-col gap-px px-2">
+        <nav aria-label={t("글 목록")} className="flex flex-col gap-px px-2">
           <TreeChildren node={tree} depth={0} forceOpen={needle !== ""} />
         </nav>
       )}

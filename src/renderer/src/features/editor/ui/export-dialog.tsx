@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
+import { useT } from "@/shared/i18n/locale-store";
 import { DEFAULT_PAGE_OPTIONS, normalizePageOptions, PAGE_LIMITS, PAPERS, type PageNumbers, type PageOptions, type PaperName } from "@shared/export";
 
 import { contentSize, layoutDocument, pageMarkup, type DocumentPages } from "../lib/page-estimate";
@@ -114,6 +115,7 @@ export interface ExportDialogProps {
  * 고른 값은 이 컴퓨터에 기억해서 다음에도 그대로 쓴다.
  */
 export function ExportDialog({ format, title, html, onClose, onExport }: ExportDialogProps) {
+  const t = useT();
   const [options, setOptions] = useState(loadPageOptions);
   const set = <K extends keyof PageOptions>(key: K, value: PageOptions[K]) => setOptions((current) => normalizePageOptions({ ...current, [key]: value }));
   const [layout, setLayout] = useState<DocumentPages | null>(null);
@@ -147,7 +149,7 @@ export function ExportDialog({ format, title, html, onClose, onExport }: ExportD
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label={`${label}로 내보내기`}
+        aria-label={t("{format}로 내보내기", { format: label })}
         tabIndex={-1}
         className="flex h-[88vh] w-full max-w-4xl overflow-hidden rounded-xl border bg-card text-sm shadow-2xl outline-none"
         onMouseDown={(event) => event.stopPropagation()}
@@ -155,16 +157,16 @@ export function ExportDialog({ format, title, html, onClose, onExport }: ExportD
       >
         <div className="flex w-80 shrink-0 flex-col border-r">
           <header className="flex items-center justify-between border-b px-5 py-3">
-            <h2 className="text-base font-semibold">{label}로 내보내기</h2>
-            <button type="button" aria-label="닫기" onClick={onClose} className="rounded p-1 text-muted-foreground hover:bg-accent">
+            <h2 className="text-base font-semibold">{t("{format}로 내보내기", { format: label })}</h2>
+            <button type="button" aria-label={t("닫기")} onClick={onClose} className="rounded p-1 text-muted-foreground hover:bg-accent">
               <X className="size-4" />
             </button>
           </header>
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
             <label className="flex items-center justify-between gap-3">
-              <span>종이</span>
+              <span>{t("종이")}</span>
               <select
-                aria-label="종이"
+                aria-label={t("종이")}
                 value={options.paper}
                 onChange={(event) => set("paper", event.target.value as PaperName)}
                 className="h-8 w-32 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -176,39 +178,39 @@ export function ExportDialog({ format, title, html, onClose, onExport }: ExportD
                 ))}
               </select>
             </label>
-            <NumberField label="글자 크기" unit="pt" value={options.fontPt} {...fontPt} onChange={(v) => set("fontPt", v)} />
-            <NumberField label="줄 간격" unit="배" value={options.lineHeight} {...lineHeight} onChange={(v) => set("lineHeight", v)} />
-            <NumberField label="좌우 여백" unit="mm" value={options.marginX} {...margin} onChange={(v) => set("marginX", v)} />
-            <NumberField label="위아래 여백" unit="mm" value={options.marginY} {...margin} onChange={(v) => set("marginY", v)} />
+            <NumberField label={t("글자 크기")} unit="pt" value={options.fontPt} {...fontPt} onChange={(v) => set("fontPt", v)} />
+            <NumberField label={t("줄 간격")} unit={t("배")} value={options.lineHeight} {...lineHeight} onChange={(v) => set("lineHeight", v)} />
+            <NumberField label={t("좌우 여백")} unit="mm" value={options.marginX} {...margin} onChange={(v) => set("marginX", v)} />
+            <NumberField label={t("위아래 여백")} unit="mm" value={options.marginY} {...margin} onChange={(v) => set("marginY", v)} />
             <label className="flex items-center justify-between gap-3">
-              <span>쪽 번호</span>
+              <span>{t("쪽 번호")}</span>
               <select
-                aria-label="쪽 번호"
+                aria-label={t("쪽 번호")}
                 value={options.pageNumbers}
                 onChange={(event) => set("pageNumbers", event.target.value as PageNumbers)}
                 className="h-8 w-32 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
-                <option value="none">넣지 않음</option>
+                <option value="none">{t("넣지 않음")}</option>
                 <option value="number">1, 2, 3…</option>
-                <option value="of-total">1 / 전체 쪽 수</option>
+                <option value="of-total">{t("1 / 전체 쪽 수")}</option>
               </select>
             </label>
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={options.showTitle} onChange={(event) => set("showTitle", event.target.checked)} className="size-4 accent-primary" />
-              <span>맨 위에 글 제목 넣기</span>
+              <span>{t("맨 위에 글 제목 넣기")}</span>
             </label>
             <button type="button" onClick={() => setOptions(DEFAULT_PAGE_OPTIONS)} className="text-xs text-muted-foreground underline-offset-2 hover:underline">
-              기본값으로 되돌리기
+              {t("기본값으로 되돌리기")}
             </button>
-            {format === "docx" && <p className="text-xs leading-5 text-muted-foreground">미리보기는 PDF 기준이에요. Word에서는 글꼴이 달라서 쪽이 나뉘는 자리가 조금 다를 수 있어요.</p>}
+            {format === "docx" && <p className="text-xs leading-5 text-muted-foreground">{t("미리보기는 PDF 기준이에요. Word에서는 글꼴이 달라서 쪽이 나뉘는 자리가 조금 다를 수 있어요.")}</p>}
           </div>
           <footer className="flex items-center justify-between gap-2 border-t px-5 py-3">
             <span aria-live="polite" data-testid="export-page-count" className="text-xs text-muted-foreground tabular-nums">
-              {layout ? `약 ${layout.pages}쪽` : "계산하는 중…"}
+              {layout ? t("약 {pages}쪽", { pages: layout.pages }) : t("계산하는 중…")}
             </span>
             <span className="flex gap-2">
               <Button variant="outline" size="sm" onClick={onClose}>
-                취소
+                {t("취소")}
               </Button>
               <Button
                 size="sm"
@@ -217,21 +219,21 @@ export function ExportDialog({ format, title, html, onClose, onExport }: ExportD
                   onExport(options);
                 }}
               >
-                내보내기
+                {t("내보내기")}
               </Button>
             </span>
           </footer>
         </div>
 
-        <div aria-label="미리보기" className="min-w-0 flex-1 overflow-y-auto bg-muted/50 p-5">
+        <div aria-label={t("미리보기")} className="min-w-0 flex-1 overflow-y-auto bg-muted/50 p-5">
           <div className="mx-auto flex flex-col items-center gap-4" style={{ width: PREVIEW_WIDTH }}>
             {Array.from({ length: shown }, (_v, i) => (
               <div key={i} className="flex flex-col items-center gap-1.5">
                 <Sheet page={i + 1} pages={layout?.pages ?? 1} starts={layout?.starts ?? [0]} markup={markup} options={options} />
-                <span className="text-xs text-muted-foreground tabular-nums">{i + 1}쪽</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{t("{page}쪽", { page: i + 1 })}</span>
               </div>
             ))}
-            {layout && layout.pages > shown && <p className={cn("pb-2 text-xs text-muted-foreground")}>미리보기는 앞의 {shown}쪽까지만 보여 줘요. (전체 {layout.pages}쪽)</p>}
+            {layout && layout.pages > shown && <p className={cn("pb-2 text-xs text-muted-foreground")}>{t("미리보기는 앞의 {shown}쪽까지만 보여 줘요. (전체 {pages}쪽)", { shown, pages: layout.pages })}</p>}
           </div>
         </div>
       </div>

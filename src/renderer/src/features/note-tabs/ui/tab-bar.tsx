@@ -1,3 +1,4 @@
+import { intlLocale, t, useT } from "@/shared/i18n/locale-store";
 import { Columns2, Flame, PanelRight, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -25,11 +26,12 @@ export function toggleSplit() {
   if (splitPaths.length > 0) return void openSplit(null);
   const target = neighborTab();
   if (target) return void openSplit(target);
-  toast.info("옆에 띄울 글이 없어요. 글 목록에서 우클릭 → ‘옆에 열기’나 Alt+클릭으로 띄워 보세요.");
+  toast.info(t("옆에 띄울 글이 없어요. 글 목록에서 우클릭 → ‘옆에 열기’나 Alt+클릭으로 띄워 보세요."));
 }
 
 /** 열어 둔 글의 탭. 누르면 그 글로, 가운데 버튼이나 X로 닫고, 끌어서 순서를 바꾼다. */
 export function TabBar() {
+  const t = useT();
   const tabs = useWorkspaceStore((s) => s.tabs);
   const activePath = useWorkspaceStore((s) => s.activePath);
   const splitPaths = useWorkspaceStore((s) => s.splitPaths);
@@ -47,21 +49,21 @@ export function TabBar() {
   const { openNote, closeTab, moveTab, openSplit } = useWorkspaceStore.getState();
 
   const menuItems = (path: string): MenuItem[] => [
-    { label: "닫기", onSelect: () => void closeTab(path) },
+    { label: t("닫기"), onSelect: () => void closeTab(path) },
     {
-      label: "다른 탭 모두 닫기",
+      label: t("다른 탭 모두 닫기"),
       disabled: tabs.length < 2,
       onSelect: () => void Promise.all(tabs.filter((tab) => tab !== path).map(closeTab)).then(() => openNote(path)),
     },
     "separator",
-    { label: "옆에 열기", disabled: path === activePath, onSelect: () => void openSplit(path) },
+    { label: t("옆에 열기"), disabled: path === activePath, onSelect: () => void openSplit(path) },
   ];
 
   if (tabs.length === 0) return null;
 
   return (
     <div className="flex h-9 shrink-0 items-stretch border-b bg-muted/30">
-      <div ref={listRef} role="tablist" aria-label="열린 글" className="flex min-w-0 flex-1 items-stretch overflow-x-auto [scrollbar-width:none]">
+      <div ref={listRef} role="tablist" aria-label={t("열린 글")} className="flex min-w-0 flex-1 items-stretch overflow-x-auto [scrollbar-width:none]">
         {tabs.map((path, index) => {
           const active = path === activePath;
           return (
@@ -104,11 +106,11 @@ export function TabBar() {
             >
               {active && <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-primary" />}
               <span className="min-w-0 flex-1 truncate">{nameOf(path)}</span>
-              {splitPaths.includes(path) && <Columns2 aria-label="옆에 열림" className="size-3 shrink-0 text-muted-foreground" />}
+              {splitPaths.includes(path) && <Columns2 aria-label={t("옆에 열림")} className="size-3 shrink-0 text-muted-foreground" />}
               <button
                 type="button"
-                aria-label={`${nameOf(path)} 탭 닫기`}
-                title="닫기 (Ctrl/Cmd+W)"
+                aria-label={t("{name} 탭 닫기", { name: nameOf(path) })}
+                title={t("닫기 (Ctrl/Cmd+W)")}
                 onClick={(event) => {
                   event.stopPropagation();
                   void closeTab(path);
@@ -125,20 +127,21 @@ export function TabBar() {
       <FocusModeButton />
       <RightPanelToggle />
       {preview.state && <TabPreviewCard {...preview.state} name={nameOf(preview.state.path)} />}
-      {menu && <ContextMenu x={menu.x} y={menu.y} label="탭 메뉴" items={menuItems(menu.path)} onClose={() => setMenu(null)} />}
+      {menu && <ContextMenu x={menu.x} y={menu.y} label={t("탭 메뉴")} items={menuItems(menu.path)} onClose={() => setMenu(null)} />}
     </div>
   );
 }
 
 /** 탭 막대 오른쪽 끝(오른쪽 패널 바로 옆)의 패널 접기·펼치기 버튼 */
 function RightPanelToggle() {
+  const t = useT();
   const open = useUiStore((s) => s.rightPanelOpen);
   return (
     <button
       type="button"
-      aria-label="오른쪽 패널"
+      aria-label={t("오른쪽 패널")}
       aria-pressed={open}
-      title={open ? "오른쪽 패널 접기" : "오른쪽 패널 펼치기"}
+      title={open ? t("오른쪽 패널 접기") : t("오른쪽 패널 펼치기")}
       onClick={() => useUiStore.getState().toggleRightPanel()}
       className={cn("flex w-9 shrink-0 items-center justify-center border-l text-muted-foreground hover:bg-accent hover:text-foreground", open && "text-foreground")}
     >
@@ -149,11 +152,12 @@ function RightPanelToggle() {
 
 /** 집중 모드로 바로 들어가는 불꽃 버튼. 올리면 불이 붙듯 주황빛으로 바뀐다. */
 function FocusModeButton() {
+  const t = useT();
   return (
     <button
       type="button"
-      aria-label="집중 모드"
-      title={`집중 모드 — 글만 남기고 지금 문단에 불을 켜요 (${shortcutLabel("Mod+Shift+D")})`}
+      aria-label={t("집중 모드")}
+      title={t("집중 모드 — 글만 남기고 지금 문단에 불을 켜요 ({shortcut})", { shortcut: shortcutLabel("Mod+Shift+D") })}
       onClick={() => useUiStore.getState().setFocusMode(true)}
       className="group/focus flex w-9 shrink-0 items-center justify-center border-l text-muted-foreground transition-colors hover:bg-orange-500/10 hover:text-orange-500"
     >
@@ -202,13 +206,14 @@ function useTabPreview() {
 
 /** 탭 미리보기: 글 이름·폴더, 앞부분 몇 줄, 글자 수 */
 function TabPreviewCard({ path, name, left, top, raw }: PreviewState & { name: string }) {
-  const { lines, truncated } = noteExcerpt(raw);
+  const t = useT();
+  const { lines, truncated } = noteExcerpt(raw, undefined, t("[그림]"));
   const folder = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
   const chars = raw.replace(/^---[\s\S]*?\n---\n?/, "").replace(/\s/g, "").length;
   return (
     <div
       role="tooltip"
-      aria-label={`${name} 미리보기`}
+      aria-label={t("{name} 미리보기", { name })}
       style={{ left, top, width: PREVIEW_WIDTH }}
       className="pointer-events-none fixed z-50 space-y-1.5 rounded-lg border bg-card p-3 text-card-foreground shadow-lg"
     >
@@ -217,7 +222,7 @@ function TabPreviewCard({ path, name, left, top, raw }: PreviewState & { name: s
         {folder && <p className="truncate text-[11px] text-muted-foreground">{folder}</p>}
       </div>
       {lines.length === 0 ? (
-        <p className="text-xs text-muted-foreground">빈 글이에요</p>
+        <p className="text-xs text-muted-foreground">{t("빈 글이에요")}</p>
       ) : (
         <div className="max-h-40 space-y-0.5 overflow-hidden text-xs leading-5 text-muted-foreground [mask-image:linear-gradient(to_bottom,black_80%,transparent)]">
           {lines.slice(0, 8).map((line, i) => (
@@ -225,7 +230,7 @@ function TabPreviewCard({ path, name, left, top, raw }: PreviewState & { name: s
           ))}
         </div>
       )}
-      <p className="text-[10px] text-muted-foreground/80">{chars.toLocaleString()}자{truncated || lines.length > 8 ? " · 앞부분만" : ""}</p>
+      <p className="text-[10px] text-muted-foreground/80">{t("{count}자", { count: chars.toLocaleString(intlLocale()) })}{truncated || lines.length > 8 ? ` · ${t("앞부분만")}` : ""}</p>
     </div>
   );
 }

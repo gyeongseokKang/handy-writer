@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n/locale-store";
 import { useLayoutEffect, useMemo, useRef } from "react";
 
 import { diffVersions, isGap, type DiffLine } from "@/shared/lib/text-diff";
@@ -17,6 +18,7 @@ function lineTone(line: DiffLine) {
 }
 
 export function DiffBody({ before, after, collapse, active }: { before: string; after: string; collapse: boolean; active: boolean }) {
+  const t = useT();
   const diff = useMemo(() => diffVersions(before, after, collapse), [before, after, collapse]);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -33,12 +35,12 @@ export function DiffBody({ before, after, collapse, active }: { before: string; 
 
   return (
     <div ref={ref} className="history-diff">
-      {changedLines === 0 && <p className="py-6 text-center text-sm text-muted-foreground">본문은 그대로예요 (글 머리 정보나 공백만 바뀌었어요).</p>}
+      {changedLines === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{t("본문은 그대로예요 (글 머리 정보나 공백만 바뀌었어요).")}</p>}
       {diff.rows.map((row, index) => {
         if (isGap(row)) {
           return (
             <div key={`gap-${index}`} className="history-gap">
-              ⋯ {row.gap}줄 같음
+              {t("⋯ {count}줄 같음", { count: row.gap })}
             </div>
           );
         }

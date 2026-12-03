@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { isImageRow, joinedLabels, rowEmbeds } from "../lib/image-row";
+import { useT } from "@/shared/i18n/locale-store";
 
 const button = "flex h-8 items-center gap-1.5 rounded-md px-2 text-xs whitespace-nowrap hover:bg-accent disabled:opacity-40";
 
@@ -14,6 +15,7 @@ const button = "flex h-8 items-center gap-1.5 rounded-md px-2 text-xs whitespace
  * 묶음 안의 그림 하나를 눌러도 묶음 전체가 골라진다 (image-row 플러그인).
  */
 export function ImageRowBar({ editor }: { editor: Editor }) {
+  const t = useT();
   const row = useEditorState({
     editor,
     selector: ({ editor: e }) => {
@@ -49,24 +51,24 @@ export function ImageRowBar({ editor }: { editor: Editor }) {
   return createPortal(
     <div
       role="toolbar"
-      aria-label="나란히 놓은 그림"
+      aria-label={t("나란히 놓은 그림")}
       style={{ top, left }}
       onMouseDown={keep}
       className="fixed z-40 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border bg-card p-1 text-card-foreground shadow-lg"
     >
-      <span className="flex items-center gap-1.5 px-2 text-xs text-muted-foreground"><Images className="size-3.5" /> 그림 {row.count}장 나란히</span>
+      <span className="flex items-center gap-1.5 px-2 text-xs text-muted-foreground"><Images className="size-3.5" /> {t("그림 {count}장 나란히", { count: row.count })}</span>
       <span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
-      <button type="button" className={button} title="그림을 한 장씩 위아래로 풀어요" onClick={() => editor.chain().focus().splitImageRow(row.pos + 1).run()}>
-        <Ungroup className="size-3.5" /> 나란히 풀기
+      <button type="button" className={button} title={t("그림을 한 장씩 위아래로 풀어요")} onClick={() => editor.chain().focus().splitImageRow(row.pos + 1).run()}>
+        <Ungroup className="size-3.5" /> {t("나란히 풀기")}
       </button>
       <button
         type="button"
         className={button}
         disabled={!row.labels}
-        title={row.labels ? `캡션을 “${row.labels}”로 채워요` : "그림에 라벨이 없어요 (오른쪽 첨부 탭에서 라벨을 달 수 있어요)"}
+        title={row.labels ? t("캡션을 “{labels}”로 채워요", { labels: row.labels }) : t("그림에 라벨이 없어요 (오른쪽 첨부 탭에서 라벨을 달 수 있어요)")}
         onClick={() => editor.chain().focus().fillRowCaption(row.pos + 1).run()}
       >
-        <Captions className="size-3.5" /> 라벨로 캡션 채우기
+        <Captions className="size-3.5" /> {t("라벨로 캡션 채우기")}
       </button>
     </div>,
     document.body,

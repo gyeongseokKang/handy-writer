@@ -5,6 +5,7 @@ import Suggestion from "@tiptap/suggestion";
 
 import { collectLabels, labelName } from "./cross-ref";
 import { createSuggestionRender, type SuggestionItem } from "./suggestion-render";
+import { t } from "@/shared/i18n/locale-store";
 
 /** `[[#` 자동완성: 이 글의 그림·표 캡션과 제목 */
 function inNoteTargets(editor: { state: { doc: import("@tiptap/pm/model").Node } }, query: string): SuggestionItem<string>[] {
@@ -174,7 +175,7 @@ export const WikiLink = Node.create<WikiLinkOptions>({
             .map((name) => ({ id: name, title: name, payload: name }));
           const exact = names.some((name) => name.toLowerCase() === needle);
           if (needle && !exact) {
-            matches.push({ id: NEW_NOTE_PREFIX + query.trim(), title: `“${query.trim()}” 새 글로 연결`, payload: query.trim() });
+            matches.push({ id: NEW_NOTE_PREFIX + query.trim(), title: t("“{title}” 새 글로 연결", { title: query.trim() }), payload: query.trim() });
           }
           return matches;
         },

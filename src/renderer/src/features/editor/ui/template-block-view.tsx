@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, HelpCircle, Info, Lightbulb, OctagonAlert,
 
 import { useTemplateDialogStore } from "@/entities/template/model/use-template-dialog-store";
 import { cn } from "@/shared/lib/utils";
+import { useT } from "@/shared/i18n/locale-store";
 
 const ICONS: Record<string, LucideIcon> = {
   tip: Lightbulb,
@@ -19,6 +20,7 @@ const actionClass = "flex size-7 items-center justify-center rounded-md text-mut
 
 /** 템플릿 블록의 화면. 제목줄의 버튼으로 다시 생성하거나, 일반 콜아웃으로 풀거나, 지울 수 있다. */
 export function TemplateBlockView({ node, editor, getPos, deleteNode, selected }: ReactNodeViewProps) {
+  const t = useT();
   const { style, title, uid } = node.attrs as { style: string; title: string; uid: string };
   const Icon = ICONS[style] ?? StickyNote;
 
@@ -43,15 +45,15 @@ export function TemplateBlockView({ node, editor, getPos, deleteNode, selected }
       <div className="template-block-header" contentEditable={false}>
         <Icon className="size-4 shrink-0" />
         <span className="template-block-title">{title}</span>
-        <span className="template-block-badge">템플릿</span>
+        <span className="template-block-badge">{t("템플릿")}</span>
         <span className="flex-1" />
-        <button type="button" className={actionClass} title="같은 입력값으로 다시 생성" aria-label="다시 생성" onClick={() => useTemplateDialogStore.getState().openRegenerate(uid)}>
+        <button type="button" className={actionClass} title={t("같은 입력값으로 다시 생성")} aria-label={t("다시 생성")} onClick={() => useTemplateDialogStore.getState().openRegenerate(uid)}>
           <RefreshCw className="size-3.5" />
         </button>
-        <button type="button" className={actionClass} title="일반 콜아웃으로 풀기 (내용은 그대로)" aria-label="일반 블록으로 풀기" onClick={unwrap}>
+        <button type="button" className={actionClass} title={t("일반 콜아웃으로 풀기 (내용은 그대로)")} aria-label={t("일반 블록으로 풀기")} onClick={unwrap}>
           <Unlink className="size-3.5" />
         </button>
-        <button type="button" className={actionClass} title="블록 삭제" aria-label="블록 삭제" onClick={() => deleteNode()}>
+        <button type="button" className={actionClass} title={t("블록 삭제")} aria-label={t("블록 삭제")} onClick={() => deleteNode()}>
           <Trash2 className="size-3.5" />
         </button>
       </div>

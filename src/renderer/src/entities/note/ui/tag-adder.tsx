@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n/locale-store";
 import { Hash, Loader2, Plus, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -22,6 +23,7 @@ interface TagAdderProps {
 }
 
 export function TagAdder({ path, currentTags, getText, onAdd, variant = "chip" }: TagAdderProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [suggestions, setSuggestions] = useState<TagSuggestion[] | null>(null);
@@ -70,7 +72,7 @@ export function TagAdder({ path, currentTags, getText, onAdd, variant = "chip" }
           variant === "chip" ? "border border-dashed" : "opacity-70 hover:opacity-100",
         )}
       >
-        <Plus className="size-3" /> 태그
+        <Plus className="size-3" /> {t("태그::add")}
       </button>
     );
   }
@@ -78,7 +80,7 @@ export function TagAdder({ path, currentTags, getText, onAdd, variant = "chip" }
   const visible = (suggestions ?? []).filter((s) => !have.has(s.tag.toLowerCase()));
 
   return (
-    <div role="group" aria-label="태그 추가" className="mt-2 w-full space-y-2 rounded-lg border bg-background p-2">
+    <div role="group" aria-label={t("태그 추가")} className="mt-2 w-full space-y-2 rounded-lg border bg-background p-2">
       <form
         className="flex items-center gap-1"
         onSubmit={(event) => {
@@ -90,10 +92,10 @@ export function TagAdder({ path, currentTags, getText, onAdd, variant = "chip" }
         <Hash className="size-3.5 shrink-0 text-muted-foreground" />
         <input
           autoFocus
-          aria-label="새 태그"
+          aria-label={t("새 태그")}
           list="tag-adder-options"
           value={input}
-          placeholder="태그 입력 후 Enter"
+          placeholder={t("태그 입력 후 Enter")}
           onChange={(event) => setInput(event.target.value)}
           onKeyDown={(event) => event.key === "Escape" && setOpen(false)}
           className="min-w-0 flex-1 bg-transparent text-sm outline-none"
@@ -103,28 +105,28 @@ export function TagAdder({ path, currentTags, getText, onAdd, variant = "chip" }
             <option key={t} value={t} />
           ))}
         </datalist>
-        <button type="button" aria-label="태그 추가 닫기" onClick={() => setOpen(false)} className="rounded p-0.5 text-muted-foreground hover:bg-accent">
+        <button type="button" aria-label={t("태그 추가 닫기")} onClick={() => setOpen(false)} className="rounded p-0.5 text-muted-foreground hover:bg-accent">
           <X className="size-3.5" />
         </button>
       </form>
       <div className="space-y-1">
         <p className="flex items-center gap-1 text-xs text-muted-foreground">
-          <Sparkles className="size-3" /> 이 글에 어울리는 태그
+          <Sparkles className="size-3" /> {t("이 글에 어울리는 태그")}
         </p>
         {suggestions === null ? (
           <p role="status" className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Loader2 className="size-3 animate-spin" /> 기존 태그에서 고르는 중…
+            <Loader2 className="size-3 animate-spin" /> {t("기존 태그에서 고르는 중…")}
           </p>
         ) : visible.length === 0 ? (
-          <p className="text-xs text-muted-foreground">추천할 태그가 없어요. 직접 입력해 주세요.</p>
+          <p className="text-xs text-muted-foreground">{t("추천할 태그가 없어요. 직접 입력해 주세요.")}</p>
         ) : (
-          <div aria-label="추천 태그" className="flex flex-wrap gap-1.5">
+          <div aria-label={t("추천 태그")} className="flex flex-wrap gap-1.5">
             {visible.map((s) => (
               <button
                 key={s.tag}
                 type="button"
                 title={s.reason}
-                aria-label={`${s.tag} 태그 추가 (${s.reason})`}
+                aria-label={t("{tag} 태그 추가 ({reason})", { tag: s.tag, reason: s.reason })}
                 onClick={() => add([s.tag])}
                 className={cn(
                   "flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs hover:bg-primary hover:text-primary-foreground",
@@ -133,7 +135,7 @@ export function TagAdder({ path, currentTags, getText, onAdd, variant = "chip" }
               >
                 <Plus className="size-3" />
                 {s.tag}
-                {s.kind === "new" && <span className="ml-0.5 text-[10px] opacity-70">새</span>}
+                {s.kind === "new" && <span className="ml-0.5 text-[10px] opacity-70">{t("새")}</span>}
               </button>
             ))}
           </div>

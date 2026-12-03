@@ -1,4 +1,5 @@
 import { api } from "@/shared/api/handy-api";
+import { t } from "@/shared/i18n/locale-store";
 
 /** 글 칸 위쪽에 떠 있는 목차 칩 등에 가리지 않도록 비워 두는 높이 */
 const TOP_GAP = 72;
@@ -10,7 +11,7 @@ function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("찍은 화면을 읽지 못했어요."));
+    image.onerror = () => reject(new Error(t("찍은 화면을 읽지 못했어요.")));
     image.src = src;
   });
 }
@@ -34,7 +35,7 @@ export async function captureElement(element: HTMLElement): Promise<string> {
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     const context = canvas.getContext("2d");
-    if (!context) throw new Error("그림을 만들지 못했어요.");
+    if (!context) throw new Error(t("그림을 만들지 못했어요."));
 
     const box = scroller?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight };
     const segment = Math.max(80, Math.floor(box.bottom - box.top - TOP_GAP - BOTTOM_GAP));

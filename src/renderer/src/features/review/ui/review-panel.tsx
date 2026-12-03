@@ -17,6 +17,7 @@ import { useEmbedStore } from "@/entities/note/model/use-embed-store";
 import { useReviewRepoStore } from "../model/use-review-repo-store";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { api } from "@/shared/api/handy-api";
+import { useT } from "@/shared/i18n/locale-store";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { DiffBody } from "@/shared/ui/diff-body";
@@ -27,23 +28,25 @@ const COMMIT_DELAY_MS = 400;
 
 /** 입력 칸 하나에 붙는 이름. 버튼이 여럿 든 묶음(별점, 링크)은 group으로 둬서 label이 클릭을 가로채지 않게 한다. */
 function Field({ label, hint, group = false, children }: { label: string; hint?: string; group?: boolean; children: React.ReactNode }) {
-  const caption = <span className="block text-xs font-medium text-muted-foreground">{label}{hint && <span className="ml-1 font-normal opacity-70">{hint}</span>}</span>;
+  const t = useT();
+  const caption = <span className="block text-xs font-medium text-muted-foreground">{t(label)}{hint && <span className="ml-1 font-normal opacity-70">{t(hint)}</span>}</span>;
   return group ? (
-    <div role="group" aria-label={label} className="space-y-1">{caption}{children}</div>
+    <div role="group" aria-label={t(label)} className="space-y-1">{caption}{children}</div>
   ) : (
     <label className="block space-y-1">{caption}{children}</label>
   );
 }
 
 function RatingInput({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const t = useT();
   return (
-    <div className="flex items-center gap-0.5" role="radiogroup" aria-label="별점">
+    <div className="flex items-center gap-0.5" role="radiogroup" aria-label={t("별점")}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}
           type="button"
-          aria-label={`${n}점`}
-          title="왼쪽 반을 누르면 0.5점"
+          aria-label={t("{n}점", { n })}
+          title={t("왼쪽 반을 누르면 0.5점")}
           className="relative size-6"
           onClick={(e) => {
             const half = e.nativeEvent.offsetX < (e.currentTarget as HTMLElement).clientWidth / 2;
@@ -63,6 +66,7 @@ function RatingInput({ value, onChange }: { value: number; onChange: (v: number)
 
 /** 한 줄에 하나씩 적는 목록 (좁은 패널이라 칸을 늘리지 않는다) */
 function LinesInput({ label, items, onChange, placeholder }: { label: string; items: string[]; onChange: (v: string[]) => void; placeholder: string }) {
+  const t = useT();
   const [text, setText] = useState(items.join("\n"));
   const last = useRef(items.join("\n"));
   useEffect(() => {
@@ -90,13 +94,14 @@ function LinesInput({ label, items, onChange, placeholder }: { label: string; it
 
 /** 쿠팡 링크면 수수료가 붙는 링크인지 알려 준다. */
 function LinkStatus({ url }: { url: string }) {
+  const t = useT();
   const kind = coupangLinkKind(url);
-  if (kind === "partners") return <p className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400"><BadgeCheck className="size-3.5" /> 쿠팡 파트너스 링크예요</p>;
+  if (kind === "partners") return <p className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400"><BadgeCheck className="size-3.5" /> {t("쿠팡 파트너스 링크예요")}</p>;
   if (kind === "product") {
     return (
       <p className="flex items-start gap-1 text-xs text-amber-700 dark:text-amber-400">
         <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-        <span>쿠팡 일반 주소라 수수료가 붙지 않아요. 쿠팡 파트너스에서 이 상품의 링크(link.coupang.com/a/…)를 만들어 넣어 주세요.</span>
+        <span>{t("쿠팡 일반 주소라 수수료가 붙지 않아요. 쿠팡 파트너스에서 이 상품의 링크(link.coupang.com/a/…)를 만들어 넣어 주세요.")}</span>
       </p>
     );
   }
@@ -104,6 +109,7 @@ function LinkStatus({ url }: { url: string }) {
 }
 
 function LinksInput({ links, onChange }: { links: ReviewLink[]; onChange: (v: ReviewLink[]) => void }) {
+  const t = useT();
   const set = (i: number, patch: Partial<ReviewLink>) => onChange(links.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   return (
     <Field label="구매·관련 링크" hint="첫 번째가 큰 버튼" group>
@@ -112,7 +118,7 @@ function LinksInput({ links, onChange }: { links: ReviewLink[]; onChange: (v: Re
           <div key={i} className="space-y-1 rounded-md border p-1.5">
             <div className="flex gap-1">
               <input className={input} value={l.label} placeholder="쿠팡에서 보기" onChange={(e) => set(i, { label: e.target.value })} />
-              <button type="button" aria-label="링크 삭제" className="rounded p-1 text-muted-foreground hover:bg-accent" onClick={() => onChange(links.filter((_, j) => j !== i))}>
+              <button type="button" aria-label={t("링크 삭제")} className="rounded p-1 text-muted-foreground hover:bg-accent" onClick={() => onChange(links.filter((_, j) => j !== i))}>
                 <Trash2 className="size-3.5" />
               </button>
             </div>
@@ -125,14 +131,14 @@ function LinksInput({ links, onChange }: { links: ReviewLink[]; onChange: (v: Re
             />
             <LinkStatus url={l.url} />
             <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <input type="checkbox" checked={l.affiliate} disabled={coupangLinkKind(l.url) === "partners"} onChange={(e) => set(i, { affiliate: e.target.checked })} /> 제휴 링크(쿠팡 파트너스)
+              <input type="checkbox" checked={l.affiliate} disabled={coupangLinkKind(l.url) === "partners"} onChange={(e) => set(i, { affiliate: e.target.checked })} /> {t("제휴 링크(쿠팡 파트너스)")}
             </label>
           </div>
         ))}
         <Button type="button" size="sm" variant="ghost" className="h-7" onClick={() => onChange([...links, { label: "", url: "", affiliate: false }])}>
-          <Plus /> 링크 추가
+          <Plus /> {t("링크 추가")}
         </Button>
-        {links.some((l) => l.affiliate) && <p className="text-xs text-muted-foreground">사이트에 쿠팡 파트너스 고지 문구와 rel="sponsored nofollow"가 저절로 붙어요.</p>}
+        {links.some((l) => l.affiliate) && <p className="text-xs text-muted-foreground">{t("사이트에 쿠팡 파트너스 고지 문구와 rel=\"sponsored nofollow\"가 저절로 붙어요.")}</p>}
       </div>
     </Field>
   );
@@ -169,6 +175,7 @@ function CoverThumb({ src, siteUrl, notePath, className }: { src: string; siteUr
 function CoversInput({ covers, links, images, siteUrl, notePath, onChange }: {
   covers: ReviewCover[]; links: ReviewLink[]; images: string[]; siteUrl: string; notePath: string | null; onChange: (v: ReviewCover[]) => void;
 }) {
+  const t = useT();
   const set = (i: number, patch: Partial<ReviewCover>) => onChange(covers.map((c, j) => (j === i ? { ...c, ...patch } : c)));
   const move = (i: number, step: number) => {
     const next = [...covers];
@@ -186,18 +193,18 @@ function CoversInput({ covers, links, images, siteUrl, notePath, onChange }: {
             <CoverThumb src={c.src} siteUrl={siteUrl} notePath={notePath} className="w-11" />
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex gap-0.5">
-                <input className={input} list="review-cover-platforms" aria-label={`${i + 1}번 표지 플랫폼`} value={c.platform ?? ""} placeholder="네이버 시리즈" onChange={(e) => set(i, { platform: e.target.value || undefined })} />
-                <button type="button" aria-label="위로" title="위로" disabled={i === 0} className="rounded p-1 text-muted-foreground hover:bg-accent disabled:opacity-30" onClick={() => move(i, -1)}><ArrowUp className="size-3.5" /></button>
-                <button type="button" aria-label="아래로" title="아래로" disabled={i === covers.length - 1} className="rounded p-1 text-muted-foreground hover:bg-accent disabled:opacity-30" onClick={() => move(i, 1)}><ArrowDown className="size-3.5" /></button>
-                <button type="button" aria-label="표지 삭제" title="표지 삭제" className="rounded p-1 text-muted-foreground hover:bg-accent" onClick={() => onChange(covers.filter((_, j) => j !== i))}><Trash2 className="size-3.5" /></button>
+                <input className={input} list="review-cover-platforms" aria-label={t("{number}번 표지 플랫폼", { number: i + 1 })} value={c.platform ?? ""} placeholder="네이버 시리즈" onChange={(e) => set(i, { platform: e.target.value || undefined })} />
+                <button type="button" aria-label={t("위로")} title={t("위로")} disabled={i === 0} className="rounded p-1 text-muted-foreground hover:bg-accent disabled:opacity-30" onClick={() => move(i, -1)}><ArrowUp className="size-3.5" /></button>
+                <button type="button" aria-label={t("아래로")} title={t("아래로")} disabled={i === covers.length - 1} className="rounded p-1 text-muted-foreground hover:bg-accent disabled:opacity-30" onClick={() => move(i, 1)}><ArrowDown className="size-3.5" /></button>
+                <button type="button" aria-label={t("표지 삭제")} title={t("표지 삭제")} className="rounded p-1 text-muted-foreground hover:bg-accent" onClick={() => onChange(covers.filter((_, j) => j !== i))}><Trash2 className="size-3.5" /></button>
               </div>
-              <input className={input} list="review-cover-images" aria-label={`${i + 1}번 표지 그림`} value={c.src} placeholder="첨부 이름 또는 https 주소" onChange={(e) => set(i, { src: e.target.value })} />
+              <input className={input} list="review-cover-images" aria-label={t("{number}번 표지 그림", { number: i + 1 })} value={c.src} placeholder={t("첨부 이름 또는 https 주소")} onChange={(e) => set(i, { src: e.target.value })} />
             </div>
           </div>
         ))}
         <datalist id="review-cover-platforms">{platforms.map((p) => <option key={p} value={p} />)}</datalist>
         <Button type="button" size="sm" variant="ghost" className="h-7" onClick={() => onChange([...covers, { src: images.find((img) => !covers.some((c) => c.src === img)) ?? "" }])}>
-          <Plus /> 표지 추가
+          <Plus /> {t("표지 추가")}
         </Button>
       </div>
     </Field>
@@ -209,6 +216,7 @@ function CoversInput({ covers, links, images, siteUrl, notePath, onChange }: {
  * 게시하면 작업 폴더의 사본은 휴지통으로 옮긴다고 알린다.
  */
 function PublishDialog({ preview, blocked, busy, onConfirm, onClose }: { preview: ReviewNotePreview; blocked: string[]; busy: boolean; onConfirm: () => void; onClose: () => void }) {
+  const t = useT();
   const first = preview.current === null || preview.current === undefined;
   const nothing = !first && !preview.changed;
   useEffect(() => {
@@ -216,14 +224,14 @@ function PublishDialog({ preview, blocked, busy, onConfirm, onClose }: { preview
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, [busy, onClose]);
-  const notes = [...(preview.replaces ? [`예전 주소의 리뷰(${preview.replaces})는 지우고 새 주소로 옮겨요.`] : []), ...preview.warnings];
+  const notes = [...(preview.replaces ? [t("예전 주소의 리뷰({path})는 지우고 새 주소로 옮겨요.", { path: preview.replaces })] : []), ...preview.warnings];
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6" onMouseDown={() => !busy && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={first ? "게시 확인" : "다시 게시 확인"} className="flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-xl border bg-card shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={first ? t("게시 확인") : t("다시 게시 확인")} className="flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-xl border bg-card shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
         <header className="flex items-center gap-2 border-b px-4 py-2.5">
-          <h2 className="font-semibold">{first ? "게시할 내용" : "이전과 바뀐 점"}</h2>
+          <h2 className="font-semibold">{first ? t("게시할 내용") : t("이전과 바뀐 점")}</h2>
           <span className="truncate font-mono text-xs text-muted-foreground">{preview.path}</span>
-          <button type="button" aria-label="닫기" disabled={busy} onClick={onClose} className="ml-auto rounded p-1 text-muted-foreground hover:bg-accent"><X className="size-4" /></button>
+          <button type="button" aria-label={t("닫기")} disabled={busy} onClick={onClose} className="ml-auto rounded p-1 text-muted-foreground hover:bg-accent"><X className="size-4" /></button>
         </header>
         {notes.length > 0 && (
           <ul className="space-y-0.5 border-b bg-amber-50 px-4 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
@@ -232,18 +240,18 @@ function PublishDialog({ preview, blocked, busy, onConfirm, onClose }: { preview
         )}
         <div className="min-h-0 flex-1 overflow-auto px-4 py-3">
           {nothing ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">사이트에 있는 글과 같아요. 다시 게시할 것이 없어요.</p>
+            <p className="py-10 text-center text-sm text-muted-foreground">{t("사이트에 있는 글과 같아요. 다시 게시할 것이 없어요.")}</p>
           ) : (
             <DiffBody before={preview.current ?? ""} after={preview.markdown} collapse={!first} active />
           )}
         </div>
         <footer className="flex items-center gap-2 border-t px-4 py-2.5">
           <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-            {blocked.length > 0 ? <span className="text-red-700 dark:text-red-400">게시 전에 고칠 것: {blocked[0]}</span> : "게시하면 저장소에 커밋·푸시하고, 작업 폴더의 이 글(사본)은 휴지통으로 옮겨요. 다시 고칠 때는 사이드바 핸디 리뷰에서 열어요."}
+            {blocked.length > 0 ? <span className="text-red-700 dark:text-red-400">{t("게시 전에 고칠 것: {problem}", { problem: blocked[0] })}</span> : t("게시하면 저장소에 커밋·푸시하고, 작업 폴더의 이 글(사본)은 휴지통으로 옮겨요. 다시 고칠 때는 사이드바 핸디 리뷰에서 열어요.")}
           </p>
-          <Button size="sm" variant="outline" disabled={busy} onClick={onClose}>취소</Button>
+          <Button size="sm" variant="outline" disabled={busy} onClick={onClose}>{t("취소")}</Button>
           <Button size="sm" autoFocus disabled={busy || nothing || blocked.length > 0} onClick={onConfirm}>
-            <Send /> {busy ? "게시 중…" : first ? "게시" : "다시 게시"}
+            <Send /> {busy ? t("게시 중…") : first ? t("게시") : t("다시 게시")}
           </Button>
         </footer>
       </div>
@@ -253,6 +261,7 @@ function PublishDialog({ preview, blocked, busy, onConfirm, onClose }: { preview
 
 /** 시리즈 이름(같은 이름끼리 묶임)과 순서, 같은 시리즈의 다른 글 */
 function SeriesInput({ meta, path, name, onChange }: { meta: ReviewMeta; path: string; name: string; onChange: (p: Partial<ReviewMeta>) => void }) {
+  const t = useT();
   const [entries, setEntries] = useState<ReviewSeriesEntry[]>([]);
   useEffect(() => { void api.review.listSeries().then(setEntries, () => setEntries([])); }, [path, meta.series]);
   const names = useMemo(() => [...new Set(entries.map((e) => e.series))].sort((a, b) => a.localeCompare(b, "ko")), [entries]);
@@ -267,7 +276,7 @@ function SeriesInput({ meta, path, name, onChange }: { meta: ReviewMeta; path: s
     <div className="space-y-2">
       <div className="grid grid-cols-[1fr_4.5rem] gap-2">
         <Field label="시리즈" hint="같은 이름끼리 묶여요">
-          <input className={input} list="review-series-names" value={meta.series ?? ""} placeholder="없으면 비워 두기" onChange={(e) => onChange({ series: e.target.value })} />
+          <input className={input} list="review-series-names" value={meta.series ?? ""} placeholder={t("없으면 비워 두기")} onChange={(e) => onChange({ series: e.target.value })} />
           <datalist id="review-series-names">{names.map((n) => <option key={n} value={n} />)}</datalist>
         </Field>
         <Field label="몇 편">
@@ -294,7 +303,7 @@ function SeriesInput({ meta, path, name, onChange }: { meta: ReviewMeta; path: s
               >
                 <span className="w-4 shrink-0 text-right text-muted-foreground tabular-nums">{i + 1}</span>
                 <span className="min-w-0 flex-1 truncate">{e.name}</span>
-                <span className={cn("shrink-0", e.published ? "text-emerald-600" : "text-muted-foreground")}>{e.published ? "게시됨" : "게시 전"}</span>
+                <span className={cn("shrink-0", e.published ? "text-emerald-600" : "text-muted-foreground")}>{e.published ? t("게시됨") : t("게시 전")}</span>
               </button>
             </li>
           ))}
@@ -306,6 +315,7 @@ function SeriesInput({ meta, path, name, onChange }: { meta: ReviewMeta; path: s
 
 /** 저장소에 있는 리뷰를 작업 폴더로 가져오거나, 이미 가져온 글을 연다. */
 function RepoReviews() {
+  const t = useT();
   const [posts, setPosts] = useState<ReviewPostSummary[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   useEffect(() => { void api.review.list().then(setPosts, () => setPosts([])); }, []);
@@ -317,7 +327,7 @@ function RepoReviews() {
       const ws = useWorkspaceStore.getState();
       if (created) await ws.refresh();
       ws.openNote(path);
-      if (created) toast.success("작업 폴더의 '리뷰' 폴더로 가져왔어요.");
+      if (created) toast.success(t("작업 폴더의 '리뷰' 폴더로 가져왔어요."));
     } catch (e) {
       toast.error(errText(e));
     } finally {
@@ -326,13 +336,13 @@ function RepoReviews() {
   };
   return (
     <details className="rounded-md border px-2.5 py-1.5">
-      <summary className="cursor-pointer text-xs font-medium text-muted-foreground">핸디 리뷰에 있는 글 {posts.length}</summary>
+      <summary className="cursor-pointer text-xs font-medium text-muted-foreground">{t("핸디 리뷰에 있는 글 {count}", { count: posts.length })}</summary>
       <ul className="mt-1 text-sm">
         {posts.map((p) => (
           <li key={p.path}>
-            <button type="button" disabled={busy !== null} onClick={() => void open(p.path)} title="눌러서 열기 (작업 폴더에 없으면 가져와요)" className="w-full rounded px-1.5 py-1 text-left hover:bg-accent disabled:opacity-50">
-              <div className="truncate">{p.title || "(제목 없음)"}</div>
-              <div className="text-xs text-muted-foreground">{REVIEW_CATEGORY_LABEL[p.category]} · {p.date}</div>
+            <button type="button" disabled={busy !== null} onClick={() => void open(p.path)} title={t("눌러서 열기 (작업 폴더에 없으면 가져와요)")} className="w-full rounded px-1.5 py-1 text-left hover:bg-accent disabled:opacity-50">
+              <div className="truncate">{p.title || t("(제목 없음)")}</div>
+              <div className="text-xs text-muted-foreground">{t(REVIEW_CATEGORY_LABEL[p.category])} · {p.date}</div>
             </button>
           </li>
         ))}
@@ -343,6 +353,7 @@ function RepoReviews() {
 
 /** 연결 탭 아래에 붙는 리뷰 설정. 글 속성에 `review`가 있을 때만 보인다. */
 export function ReviewSection() {
+  const t = useT();
   const activePath = useWorkspaceStore((s) => s.activePath);
   const title = useWorkspaceStore((s) => s.notes.find((n) => n.path === s.activePath)?.name ?? "");
   const hasBridge = useEditorBridge((s) => s.bridge !== null);
@@ -447,32 +458,32 @@ export function ReviewSection() {
       // 원본은 핸디 리뷰 저장소. 작업 폴더의 사본은 휴지통으로 옮기고, 다시 고칠 때 사이드바에서 새로 가져온다.
       await useWorkspaceStore.getState().removeNote(activePath);
       void useReviewRepoStore.getState().refresh({ deploy: true });
-      toast.success(`${r.committed ? `게시했어요 (${r.sha.slice(0, 7)})` : "바뀐 내용이 없어서 푸시만 했어요"}. 작업 폴더의 사본은 휴지통으로 옮겼어요. 다시 고치려면 사이드바 핸디 리뷰에서 여세요.`);
+      toast.success(t("{result}. 작업 폴더의 사본은 휴지통으로 옮겼어요. 다시 고치려면 사이드바 핸디 리뷰에서 여세요.", { result: r.committed ? t("게시했어요 ({sha})", { sha: r.sha.slice(0, 7) }) : t("바뀐 내용이 없어서 푸시만 했어요") }));
       for (const w of r.warnings) toast.warning(w);
     } catch (e) {
-      toast.error(`게시하지 못했어요: ${errText(e)}`);
+      toast.error(t("게시하지 못했어요: {error}", { error: errText(e) }));
     } finally {
       setBusy(null);
     }
   };
 
   return (
-    <section id="review-settings" aria-label="핸디 리뷰" className="space-y-3 border-t px-4 py-3">
-      <h2 className="flex items-center gap-1 text-xs font-semibold text-muted-foreground"><Star className="size-3.5" /> 핸디 리뷰</h2>
+    <section id="review-settings" aria-label={t("핸디 리뷰")} className="space-y-3 border-t px-4 py-3">
+      <h2 className="flex items-center gap-1 text-xs font-semibold text-muted-foreground"><Star className="size-3.5" /> {t("핸디 리뷰")}</h2>
       {!config?.repo ? (
         <div className="space-y-2 rounded-md border border-dashed p-2.5 text-xs text-muted-foreground">
-          <p>게시하려면 handy-review 저장소를 클론한 폴더를 한 번 골라 주세요.</p>
-          <Button size="sm" variant="outline" onClick={() => void chooseRepo()}><FolderOpen /> 저장소 폴더 고르기</Button>
+          <p>{t("게시하려면 handy-review 저장소를 클론한 폴더를 한 번 골라 주세요.")}</p>
+          <Button size="sm" variant="outline" onClick={() => void chooseRepo()}><FolderOpen /> {t("저장소 폴더 고르기")}</Button>
         </div>
       ) : (
         <div className="space-y-1.5 rounded-md border bg-card p-2.5">
           <Button size="sm" className="h-7 w-full" disabled={busy !== null || sync === "same"} onClick={() => void openPublish()}>
-            <Send /> {busy === "check" ? "바뀐 점 확인 중…" : fm.published ? "다시 게시" : "게시"}
+            <Send /> {busy === "check" ? t("바뀐 점 확인 중…") : fm.published ? t("다시 게시") : t("게시")}
           </Button>
           {problems.length > 0 ? (
             <p className="text-xs text-amber-700 dark:text-amber-400">{problems[0]}</p>
           ) : warnings.length > 0 ? (
-            <p className="flex items-start gap-1 text-xs text-amber-700 dark:text-amber-400"><TriangleAlert className="mt-0.5 size-3.5 shrink-0" />수수료가 안 붙는 쿠팡 링크가 {warnings.length}개 있어요.</p>
+            <p className="flex items-start gap-1 text-xs text-amber-700 dark:text-amber-400"><TriangleAlert className="mt-0.5 size-3.5 shrink-0" />{t("수수료가 안 붙는 쿠팡 링크가 {count}개 있어요.", { count: warnings.length })}</p>
           ) : null}
           <div className="flex items-center gap-1.5 text-xs">
             {publishedSlug ? (
@@ -480,16 +491,16 @@ export function ReviewSection() {
                 <ExternalLink className="size-3 shrink-0" /><span className="truncate">/review/{publishedSlug}</span>
               </a>
             ) : (
-              <span className="text-muted-foreground">아직 게시 안 함</span>
+              <span className="text-muted-foreground">{t("아직 게시 안 함")}</span>
             )}
-            {fm.updated && <span className="shrink-0 text-muted-foreground" title="내용을 바꿔 다시 게시한 날 (게시할 때 저절로 정해요)">· 업데이트 {fm.updated.slice(5).replace("-", ".")}</span>}
+            {fm.updated && <span className="shrink-0 text-muted-foreground" title={t("내용을 바꿔 다시 게시한 날 (게시할 때 저절로 정해요)")}>· {t("업데이트 {date}", { date: fm.updated.slice(5).replace("-", ".") })}</span>}
             {sync && sync !== "new" && (
               <span
                 data-testid="review-sync"
-                title={sync === "same" ? "핸디 리뷰 저장소의 원본과 같아요" : "핸디 리뷰 저장소의 원본과 달라요"}
+                title={sync === "same" ? t("핸디 리뷰 저장소의 원본과 같아요") : t("핸디 리뷰 저장소의 원본과 달라요")}
                 className={cn("ml-auto inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5", sync === "same" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300")}
               >
-                {sync === "same" ? <><BadgeCheck className="size-3" />원본과 같음</> : <><RefreshCw className="size-3" />다시 게시 필요</>}
+                {sync === "same" ? <><BadgeCheck className="size-3" />{t("원본과 같음")}</> : <><RefreshCw className="size-3" />{t("다시 게시 필요")}</>}
               </span>
             )}
           </div>
@@ -499,19 +510,19 @@ export function ReviewSection() {
       <div className="grid grid-cols-2 gap-2">
         <Field label="분류">
           <select className={input} value={fm.category} onChange={(e) => patch({ category: e.target.value as ReviewCategory })}>
-            {REVIEW_CATEGORIES.map((c) => <option key={c} value={c}>{REVIEW_CATEGORY_LABEL[c]}</option>)}
+            {REVIEW_CATEGORIES.map((c) => <option key={c} value={c}>{t(REVIEW_CATEGORY_LABEL[c])}</option>)}
           </select>
         </Field>
-        <Field label="가격"><input className={input} value={fm.price ?? ""} placeholder="선택" onChange={(e) => patch({ price: e.target.value })} /></Field>
+        <Field label="가격"><input className={input} value={fm.price ?? ""} placeholder={t("선택::optional")} onChange={(e) => patch({ price: e.target.value })} /></Field>
       </div>
       <Field label="별점" group><RatingInput value={fm.rating} onChange={(rating) => patch({ rating })} /></Field>
-      <Field label="한 줄 결론"><input className={input} value={fm.verdict} placeholder="한 손으로 접히는 휴대성이 전부다." onChange={(e) => patch({ verdict: e.target.value })} /></Field>
+      <Field label="한 줄 결론"><input className={input} value={fm.verdict} placeholder={t("한 손으로 접히는 휴대성이 전부다.")} onChange={(e) => patch({ verdict: e.target.value })} /></Field>
       <Field label="한줄평" hint={fm.category === "book" && fm.bookType === "소설" ? "소설은 필수 · 목록 카드 인용구" : "선택 · 목록 카드 인용구"}>
-        <input className={input} value={fm.oneLiner ?? ""} placeholder="복수하러 돌아왔는데, 사람을 얻었다" onChange={(e) => patch({ oneLiner: e.target.value })} />
+        <input className={input} value={fm.oneLiner ?? ""} placeholder={t("복수하러 돌아왔는데, 사람을 얻었다")} onChange={(e) => patch({ oneLiner: e.target.value })} />
       </Field>
-      <Field label="추천 대상"><input className={input} value={fm.target} placeholder="대중교통이 잦은 부모" onChange={(e) => patch({ target: e.target.value })} /></Field>
-      <LinesInput label="좋은 점" items={fm.pros} placeholder={"좋았던 점\n또 좋았던 점"} onChange={(pros) => patch({ pros })} />
-      <LinesInput label="아쉬운 점" items={fm.cons} placeholder="아쉬웠던 점" onChange={(cons) => patch({ cons })} />
+      <Field label="추천 대상"><input className={input} value={fm.target} placeholder={t("대중교통이 잦은 부모")} onChange={(e) => patch({ target: e.target.value })} /></Field>
+      <LinesInput label="좋은 점" items={fm.pros} placeholder={`${t("좋았던 점")}\n${t("또 좋았던 점")}`} onChange={(pros) => patch({ pros })} />
+      <LinesInput label="아쉬운 점" items={fm.cons} placeholder={t("아쉬웠던 점")} onChange={(cons) => patch({ cons })} />
       <LinksInput links={fm.links} onChange={(links) => patch({ links })} />
       <Field label="커버 이미지" hint="첨부 이름 또는 https 주소">
         <div className="flex items-center gap-2">
@@ -521,7 +532,7 @@ export function ReviewSection() {
             list="review-cover-images"
             value={fm.cover ?? ""}
             // 비워 두면 플랫폼별 표지 첫 장을 사이트가 커버로 쓴다.
-            placeholder={fm.covers?.length ? `비워 두면 플랫폼별 표지 1번(${fm.covers[0]!.platform ?? "표지"})을 써요` : images[0] ?? "없으면 비워 두기"}
+            placeholder={fm.covers?.length ? t("비워 두면 플랫폼별 표지 1번({platform})을 써요", { platform: fm.covers[0]!.platform ?? t("표지") }) : images[0] ?? t("없으면 비워 두기")}
             onChange={(e) => patch({ cover: e.target.value })}
           />
         </div>
@@ -539,12 +550,12 @@ export function ReviewSection() {
         <div className="space-y-2 rounded-md border p-2.5">
           <div className="grid grid-cols-2 gap-2">
             <Field label="작가" hint="주소·묶음에 써요"><input className={input} value={fm.author ?? ""} placeholder="낙락장송" onChange={(e) => patch({ author: e.target.value })} /></Field>
-            <Field label="출판사"><input className={input} value={fm.publisher ?? ""} placeholder="선택" onChange={(e) => patch({ publisher: e.target.value })} /></Field>
+            <Field label="출판사"><input className={input} value={fm.publisher ?? ""} placeholder={t("선택::optional")} onChange={(e) => patch({ publisher: e.target.value })} /></Field>
           </div>
           <Field label="책 종류" hint="필수">
             <select className={input} value={fm.bookType ?? ""} onChange={(e) => patch({ bookType: (e.target.value || undefined) as BookType | undefined })}>
-              <option value="">고르기</option>
-              {BOOK_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+              <option value="">{t("고르기")}</option>
+              {BOOK_TYPES.map((bt) => <option key={bt} value={bt}>{t(bt)}</option>)}
             </select>
           </Field>
           {fm.bookType === "소설" && (
@@ -552,14 +563,14 @@ export function ReviewSection() {
               <div className="grid grid-cols-2 gap-2">
                 <Field label="장르">
                   <select className={input} value={fm.genre ?? ""} onChange={(e) => patch({ genre: (e.target.value || undefined) as NovelGenre | undefined })}>
-                    <option value="">고르기</option>
-                    {NOVEL_GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
+                    <option value="">{t("고르기")}</option>
+                    {NOVEL_GENRES.map((g) => <option key={g} value={g}>{t(g)}</option>)}
                   </select>
                 </Field>
                 <Field label="연재 상태">
                   <select className={input} value={fm.status ?? ""} onChange={(e) => patch({ status: (e.target.value || undefined) as NovelStatus | undefined })}>
-                    <option value="">고르기</option>
-                    {NOVEL_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+                    <option value="">{t("고르기")}</option>
+                    {NOVEL_STATUSES.map((st) => <option key={st} value={st}>{t(st)}</option>)}
                   </select>
                 </Field>
               </div>
@@ -580,31 +591,31 @@ export function ReviewSection() {
                 </Field>
                 <Field label="분량">
                   <select className={input} value={fm.length ?? ""} onChange={(e) => patch({ length: (e.target.value || undefined) as NovelLength | undefined })}>
-                    <option value="">고르기</option>
-                    {NOVEL_LENGTHS.map((l) => <option key={l} value={l}>{l}</option>)}
+                    <option value="">{t("고르기")}</option>
+                    {NOVEL_LENGTHS.map((l) => <option key={l} value={l}>{t(l)}</option>)}
                   </select>
                 </Field>
               </div>
-              <p className="text-xs text-muted-foreground">분량·상태·장르는 태그로 달지 않아요. 단편 100화 미만 · 중편 100~299화 · 장편 300화 이상.</p>
+              <p className="text-xs text-muted-foreground">{t("분량·상태·장르는 태그로 달지 않아요. 단편 100화 미만 · 중편 100~299화 · 장편 300화 이상.")}</p>
             </>
           )}
           {fm.factions?.length ? (
-            <p className="text-xs text-muted-foreground">세력 구도 {fm.factions.length}개 — 속성(frontmatter)에서 고치고, 게시할 때 그대로 올라가요.</p>
+            <p className="text-xs text-muted-foreground">{t("세력 구도 {count}개 — 속성(frontmatter)에서 고치고, 게시할 때 그대로 올라가요.", { count: fm.factions.length })}</p>
           ) : null}
         </div>
       )}
       {fm.category === "video" && <Field label="유튜브 영상 ID"><input className={input} value={fm.youtubeId ?? ""} placeholder="dQw4w9WgXcQ" onChange={(e) => patch({ youtubeId: e.target.value })} /></Field>}
       <SeriesInput meta={fm} path={activePath} name={title} onChange={patch} />
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!fm.featured} onChange={(e) => patch({ featured: e.target.checked })} /> 첫 화면 추천 리뷰</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!fm.featured} onChange={(e) => patch({ featured: e.target.checked })} /> {t("첫 화면 추천 리뷰")}</label>
 
       <details className="rounded-md border px-2.5 py-1.5 text-sm" open={!fm.published ? undefined : false}>
-        <summary className="cursor-pointer text-xs font-medium text-muted-foreground">주소와 날짜</summary>
+        <summary className="cursor-pointer text-xs font-medium text-muted-foreground">{t("주소와 날짜")}</summary>
         <div className="mt-2 space-y-2">
           <Field label="주소(slug)" hint={fm.published ? "바꾸면 예전 주소는 사라져요" : "비우면 글 이름으로"}>
             <input className={input} value={fm.slug ?? ""} placeholder={slug} onChange={(e) => patch({ slug: e.target.value })} />
           </Field>
           <Field label="리뷰 날짜" hint="비우면 게시한 날"><input className={input} type="date" value={fm.date ?? ""} onChange={(e) => patch({ date: e.target.value })} /></Field>
-          <p className="text-xs text-muted-foreground">제목은 글 이름, 태그는 이 글의 태그를 그대로 써요.</p>
+          <p className="text-xs text-muted-foreground">{t("제목은 글 이름, 태그는 이 글의 태그를 그대로 써요.")}</p>
         </div>
       </details>
 
@@ -612,12 +623,12 @@ export function ReviewSection() {
         type="button"
         className="text-xs text-muted-foreground underline-offset-2 hover:text-destructive hover:underline"
         onClick={() => {
-          if (!window.confirm(fm.published ? "이 글의 리뷰 정보를 지울까요? 이미 게시한 사이트 글은 그대로 남아요." : "이 글의 리뷰 정보를 지울까요?")) return;
+          if (!window.confirm(fm.published ? t("이 글의 리뷰 정보를 지울까요? 이미 게시한 사이트 글은 그대로 남아요.") : t("이 글의 리뷰 정보를 지울까요?"))) return;
           setDraft(null);
           commit(null);
         }}
       >
-        리뷰 정보 지우기
+        {t("리뷰 정보 지우기")}
       </button>
       {config?.repo && <RepoReviews />}
       {preview && <PublishDialog preview={preview} blocked={problems} busy={busy === "publish"} onConfirm={() => void publish()} onClose={() => setPreview(null)} />}

@@ -4,6 +4,7 @@ import { create } from "zustand";
 
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { api } from "@/shared/api/handy-api";
+import { t } from "@/shared/i18n/locale-store";
 
 const REFRESH_DELAY_MS = 1200;
 
@@ -98,7 +99,7 @@ export const useGitStore = create<GitState>((set, get) => {
       try {
         set({ settings: await api.git.setSettings(next) });
       } catch (error) {
-        toast.error(`설정을 저장하지 못했어요: ${errorText(error)}`);
+        toast.error(t("설정을 저장하지 못했어요: {error}", { error: errorText(error) }));
       }
     },
 
@@ -108,7 +109,7 @@ export const useGitStore = create<GitState>((set, get) => {
       set({ busy: "init" });
       try {
         setStatus(await api.git.init());
-        toast.success("git 저장소를 만들었어요.");
+        toast.success(t("git 저장소를 만들었어요."));
       } catch (error) {
         toast.error(errorText(error));
       } finally {
@@ -120,7 +121,7 @@ export const useGitStore = create<GitState>((set, get) => {
       set({ busy: "remote" });
       try {
         setStatus(await api.git.setRemote(url));
-        toast.success("원격 저장소를 연결했어요.");
+        toast.success(t("원격 저장소를 연결했어요."));
         return true;
       } catch (error) {
         toast.error(errorText(error));

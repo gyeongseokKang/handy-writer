@@ -1,0 +1,61 @@
+import { DEFAULT_LOCALE, detectLocale, isLocale, LOCALES, type Locale } from "@shared/i18n/locales";
+import { translate, type TranslateParams } from "@shared/i18n/translate";
+import { create } from "zustand";
+
+const KEY = "handy-writer:locale";
+
+function initialLocale(): Locale {
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (isLocale(saved)) return saved;
+  } catch {
+    // 저장소를 못 읽어도 시스템 언어로 시작한다.
+  }
+  return detectLocale(typeof navigator === "undefined" ? [] : navigator.languages?.length ? navigator.languages : [navigator.language]);
+}
+
+function applyHtmlLang(locale: Locale) {
+  if (typeof document !== "undefined") document.documentElement.lang = LOCALES.find((l) => l.id === locale)?.html ?? DEFAULT_LOCALE;
+}
+
+interface LocaleState {
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+}
+
+export const useLocaleStore = create<LocaleState>((set) => {
+  const locale = initialLocale();
+  applyHtmlLang(locale);
+  return {
+    locale,
+    setLocale: (next) => {
+      try {
+        localStorage.setItem(KEY, next);
+      } catch {
+        // 기억하지 못해도 이번 실행에는 바뀐 언어로 보여 준다.
+      }
+      applyHtmlLang(next);
+      set({ locale: next });
+    },
+  };
+});
+
+/**
+ * 한국어 원문을 지금 언어로 바꾼다. 컴포넌트 안에서는 useT()를 써야 언어를 바꿀 때 화면이 다시 그려진다.
+ * 스토어·이벤트 처리기처럼 그 시점의 언어로 한 번 만들면 되는 곳에서만 이 함수를 쓴다.
+ */
+export function t(source: string, params?: TranslateParams): string {
+  return translate(useLocaleStore.getState().locale, source, params);
+}
+
+/** 컴포넌트용 번역 함수. 언어가 바뀌면 이 훅을 쓰는 컴포넌트가 다시 그려진다. */
+export function useT() {
+  const locale = useLocaleStore((s) => s.locale);
+  return (source: string, params?: TranslateParams) => translate(locale, source, params);
+}
+
+/** 날짜·숫자를 지금 언어로 꾸밀 때 Intl에 넘기는 언어 태그 (예: "ko-KR"). toLocaleString("ko-KR") 같은 곳에 쓴다. */
+export function intlLocale(): string {
+  const locale = useLocaleStore.getState().locale;
+  return LOCALES.find((l) => l.id === locale)?.intl ?? "en-US";
+}

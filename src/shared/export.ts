@@ -215,6 +215,10 @@ export async function inlineAssets(html: string, load: (path: string) => Promise
 
 /** 저장 창에 처음 보여 줄 파일 이름 (글 제목에서 파일 이름에 못 쓰는 글자를 뺀다). */
 export function exportFileName(name: string, format: ExportFormat) {
-  const stem = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().replace(/\.+$/, "") || "제목 없음";
-  return `${stem}.${EXPORT_FORMATS[format].extension}`;
+  return `${fileStem(name)}.${EXPORT_FORMATS[format].extension}`;
+}
+
+/** 파일 이름에 못 쓰는 글자를 뺀 이름 (확장자 앞부분) */
+export function fileStem(name: string) {
+  return name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().replace(/\.+$/, "") || "제목 없음";
 }

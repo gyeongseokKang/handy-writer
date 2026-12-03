@@ -2,6 +2,7 @@ import { mergeAttributes, Node, type Editor } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import { t } from "@/shared/i18n/locale-store";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -152,7 +153,7 @@ export const FootnoteRef = Node.create({
             Decoration.node(pos, pos + node.nodeSize, {
               "data-number": String(info.number),
               style: `--fn: "${info.number}"`,
-              title: info.text === null ? "내용이 없는 각주예요" : info.text || "(빈 각주)",
+              title: info.text === null ? t("내용이 없는 각주예요") : info.text || t("(빈 각주)"),
               class: info.text === null ? "footnote-missing" : "",
             }),
           );
@@ -213,7 +214,7 @@ export const FootnoteDef = Node.create({
     return [
       "div",
       mergeAttributes(HTMLAttributes, { class: "footnote-def", "data-footnote-def": "", "data-footnote": label }),
-      ["span", { class: "footnote-label", contenteditable: "false", title: "본문의 각주 자리로 가기" }, ["span", { class: "footnote-text" }, label]],
+      ["span", { class: "footnote-label", contenteditable: "false", title: t("본문의 각주 자리로 가기") }, ["span", { class: "footnote-text" }, label]],
       ["span", { class: "footnote-body" }, 0],
     ];
   },

@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n/locale-store";
 import { Folder, FolderRoot } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -10,6 +11,7 @@ const ROOT_LABEL = "맨 위";
 
 /** 글을 옮길 폴더를 고르는 창. 위아래 화살표와 Enter로도 고른다. */
 export function MoveDialog() {
+  const t = useT();
   const note = useTreeUi((s) => s.moving);
   const setMoving = useTreeUi((s) => s.setMoving);
   const folders = useWorkspaceStore((s) => s.folders);
@@ -18,7 +20,7 @@ export function MoveDialog() {
 
   const choices = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return ["", ...folders].filter((folder) => folder !== note?.folder && (!needle || (folder || ROOT_LABEL).toLowerCase().includes(needle)));
+    return ["", ...folders].filter((folder) => folder !== note?.folder && (!needle || (folder || t(ROOT_LABEL)).toLowerCase().includes(needle)));
   }, [folders, note, query]);
 
   if (!note) return null;
@@ -53,21 +55,21 @@ export function MoveDialog() {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="옮길 폴더 고르기"
+        aria-label={t("옮길 폴더 고르기")}
         className="w-full max-w-md overflow-hidden rounded-xl border bg-card shadow-2xl"
         onMouseDown={(event) => event.stopPropagation()}
         onKeyDown={onKeyDown}
       >
         <div className="border-b px-4 py-3">
           <p className="mb-2 truncate text-sm">
-            <span className="text-muted-foreground">옮길 글 </span>
+            <span className="text-muted-foreground">{t("옮길 글 ")}</span>
             {note.name}
           </p>
           <input
             autoFocus
             value={query}
-            aria-label="폴더 찾기"
-            placeholder="폴더 이름으로 찾기"
+            aria-label={t("폴더 찾기")}
+            placeholder={t("폴더 이름으로 찾기")}
             onChange={(event) => {
               setQuery(event.target.value);
               setIndex(0);
@@ -75,9 +77,9 @@ export function MoveDialog() {
             className="h-8 w-full rounded-md border bg-background px-2.5 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           />
         </div>
-        <ul role="listbox" aria-label="폴더" className="max-h-72 overflow-y-auto p-1">
+        <ul role="listbox" aria-label={t("폴더")} className="max-h-72 overflow-y-auto p-1">
           {choices.length === 0 ? (
-            <li className="px-3 py-4 text-center text-sm text-muted-foreground">맞는 폴더가 없어요</li>
+            <li className="px-3 py-4 text-center text-sm text-muted-foreground">{t("맞는 폴더가 없어요")}</li>
           ) : (
             choices.map((folder, i) => (
               <li key={folder || "/"}>
@@ -90,7 +92,7 @@ export function MoveDialog() {
                   className={cn("flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm", i === index && "bg-accent")}
                 >
                   {folder ? <Folder className="size-4 shrink-0 text-muted-foreground" /> : <FolderRoot className="size-4 shrink-0 text-muted-foreground" />}
-                  <span className="truncate">{folder || ROOT_LABEL}</span>
+                  <span className="truncate">{folder || t(ROOT_LABEL)}</span>
                 </button>
               </li>
             ))

@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n/locale-store";
 import { CircleHelp, Download, Network, PenLine, Plus, Search } from "lucide-react";
 
 import { UpdateRow } from "./update-row";
@@ -13,6 +14,7 @@ import { useTreeUi } from "../model/use-tree-ui";
 import { ReviewSection } from "@/features/review/ui/review-section";
 
 export function Sidebar() {
+  const t = useT();
   const query = useWorkspaceStore((state) => state.query);
   const setQuery = useWorkspaceStore((state) => state.setQuery);
   const createNote = useWorkspaceStore((state) => state.createNote);
@@ -35,8 +37,8 @@ export function Sidebar() {
             size="icon"
             variant="ghost"
             className={cn("size-7", view === "graph" && "bg-accent")}
-            title="그래프 보기"
-            aria-label="그래프 보기"
+            title={t("그래프 보기")}
+            aria-label={t("그래프 보기")}
             aria-pressed={view === "graph"}
             onClick={() => setView(view === "graph" ? "editor" : "graph")}
           >
@@ -46,8 +48,8 @@ export function Sidebar() {
             size="icon"
             variant="ghost"
             className="size-7"
-            title="도움말 — 기능 안내 (F1)"
-            aria-label="도움말"
+            title={t("도움말 — 기능 안내 (F1)")}
+            aria-label={t("도움말")}
             onClick={() => useUiStore.getState().setHelpOpen(true)}
           >
             <CircleHelp />
@@ -55,7 +57,7 @@ export function Sidebar() {
         </div>
       </div>
 
-      <div role="tablist" aria-label="사이드바 보기" className="mx-3 mb-2 grid grid-cols-2 rounded-md bg-muted p-0.5 text-sm">
+      <div role="tablist" aria-label={t("사이드바 보기")} className="mx-3 mb-2 grid grid-cols-2 rounded-md bg-muted p-0.5 text-sm">
         {(["notes", "tags"] as const).map((tab) => (
           <button
             key={tab}
@@ -68,7 +70,7 @@ export function Sidebar() {
               sidebarView === tab && "bg-background font-medium text-foreground shadow-sm",
             )}
           >
-            {tab === "notes" ? "글" : "태그"}
+            {tab === "notes" ? t("글") : t("태그")}
           </button>
         ))}
       </div>
@@ -79,18 +81,18 @@ export function Sidebar() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder={sidebarView === "notes" ? "글 검색" : "태그 검색"}
-            aria-label="글 검색"
+            placeholder={sidebarView === "notes" ? t("글 검색") : t("태그 검색")}
+            aria-label={t("글 검색")}
             className="h-8 w-full rounded-md border bg-background pr-2 pl-8 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           />
         </label>
-        <Button size="icon" variant="outline" className="size-8" title="전체 검색 (Ctrl/Cmd+K)" aria-label="전체 검색" onClick={() => useUiStore.getState().setPaletteOpen(true)}>
+        <Button size="icon" variant="outline" className="size-8" title={t("전체 검색 (Ctrl/Cmd+K)")} aria-label={t("전체 검색")} onClick={() => useUiStore.getState().setPaletteOpen(true)}>
           <Search />
         </Button>
-        <Button size="icon" variant="outline" className="size-8" title="링크에서 글 가져오기" aria-label="링크에서 글 가져오기" onClick={() => useUiStore.getState().setExtract({ mode: "new" })}>
+        <Button size="icon" variant="outline" className="size-8" title={t("링크에서 글 가져오기")} aria-label={t("링크에서 글 가져오기")} onClick={() => useUiStore.getState().setExtract({ mode: "new" })}>
           <Download />
         </Button>
-        <Button size="icon" variant="outline" className="size-8" title="새 글" aria-label="새 글" onClick={() => void createNote()}>
+        <Button size="icon" variant="outline" className="size-8" title={t("새 글")} aria-label={t("새 글")} onClick={() => void createNote()}>
           <Plus />
         </Button>
       </div>

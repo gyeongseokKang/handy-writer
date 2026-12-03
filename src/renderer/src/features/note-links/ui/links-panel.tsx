@@ -5,6 +5,7 @@ import { backlinksOf, outgoingOf } from "@/entities/note-index/lib/derive";
 import { useNoteIndexStore } from "@/entities/note-index/model/use-note-index-store";
 import { useUiStore } from "@/entities/note/model/use-ui-store";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
+import { useT } from "@/shared/i18n/locale-store";
 
 import { useEditorBridge } from "@/entities/note/model/use-editor-bridge";
 import { TagAdder } from "@/entities/note/ui/tag-adder";
@@ -24,6 +25,7 @@ function Section({ title, count, children }: { title: string; count?: number; ch
 const rowClass = "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent/70";
 
 export function LinksPanel() {
+  const t = useT();
   const entries = useNoteIndexStore((state) => state.entries);
   const activePath = useWorkspaceStore((state) => state.activePath);
   const openNote = useWorkspaceStore((state) => state.openNote);
@@ -35,11 +37,11 @@ export function LinksPanel() {
   const outgoing = useMemo(() => (entry ? outgoingOf(entries, entry) : []), [entries, entry]);
   const nameByPath = useMemo(() => new Map(entries.map((e) => [e.path, e.name])), [entries]);
 
-  if (!activePath) return <p className="p-4 text-sm text-muted-foreground">글을 선택하면 태그와 링크가 보여요.</p>;
+  if (!activePath) return <p className="p-4 text-sm text-muted-foreground">{t("글을 선택하면 태그와 링크가 보여요.")}</p>;
 
   return (
-    <div aria-label="연결 정보" role="region" className="flex flex-col divide-y">
-      <Section title="태그" count={entry?.tags.length ?? 0}>
+    <div aria-label={t("연결 정보")} role="region" className="flex flex-col divide-y">
+      <Section title={t("태그")} count={entry?.tags.length ?? 0}>
         <div className="flex flex-wrap items-center gap-1.5">
           {(entry?.tags ?? []).map((tag) => (
             <button
@@ -52,7 +54,7 @@ export function LinksPanel() {
               {tag}
             </button>
           ))}
-          {entry && entry.tags.length === 0 && <span className="text-sm text-muted-foreground">이 글에는 태그가 없어요</span>}
+          {entry && entry.tags.length === 0 && <span className="text-sm text-muted-foreground">{t("이 글에는 태그가 없어요")}</span>}
           <TagAdder
             path={activePath}
             currentTags={entry?.tags ?? []}
@@ -62,9 +64,9 @@ export function LinksPanel() {
         </div>
       </Section>
 
-      <Section title="백링크" count={backlinks.length}>
+      <Section title={t("백링크")} count={backlinks.length}>
         {backlinks.length > 0 ? (
-          <ul aria-label="백링크">
+          <ul aria-label={t("백링크")}>
             {backlinks.map((link) => (
               <li key={link.path}>
                 <button type="button" className={rowClass} onClick={() => void openNote(link.path)}>
@@ -75,13 +77,13 @@ export function LinksPanel() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">이 글을 가리키는 글이 없어요</p>
+          <p className="text-sm text-muted-foreground">{t("이 글을 가리키는 글이 없어요")}</p>
         )}
       </Section>
 
-      <Section title="나가는 링크" count={outgoing.length}>
+      <Section title={t("나가는 링크")} count={outgoing.length}>
         {outgoing.length > 0 ? (
-          <ul aria-label="나가는 링크">
+          <ul aria-label={t("나가는 링크")}>
             {outgoing.map(({ target, path }) => (
               <li key={target}>
                 {path ? (
@@ -93,7 +95,7 @@ export function LinksPanel() {
                   <button
                     type="button"
                     className={`${rowClass} text-muted-foreground`}
-                    title="아직 없는 글이에요. 눌러서 만들기"
+                    title={t("아직 없는 글이에요. 눌러서 만들기")}
                     onClick={() => void createNote("", target)}
                   >
                     <FilePlus2 className="size-4 shrink-0" />
@@ -104,7 +106,7 @@ export function LinksPanel() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">연결한 글이 없어요</p>
+          <p className="text-sm text-muted-foreground">{t("연결한 글이 없어요")}</p>
         )}
       </Section>
     </div>

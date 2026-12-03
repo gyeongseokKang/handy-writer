@@ -30,7 +30,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const app = await electron.launch({
     executablePath: electronPath,
     env: { ...process.env, GIT_AUTHOR_NAME: "테스터", GIT_AUTHOR_EMAIL: "t@example.com", GIT_COMMITTER_NAME: "테스터", GIT_COMMITTER_EMAIL: "t@example.com", HANDY_WRITER_CLAUDE_PATH: path.join(ROOT, "e2e", "fake-claude.mjs"), FAKE_CLAUDE_LOG: aiLog },
-    args: [ROOT, "--no-sandbox", "--disable-gpu", `--user-data-dir=${ud}`],
+    args: [ROOT, "--no-sandbox", "--disable-gpu", "--lang=ko-KR", `--user-data-dir=${ud}`],
   });
   const logs = [];
   const page = await app.firstWindow();

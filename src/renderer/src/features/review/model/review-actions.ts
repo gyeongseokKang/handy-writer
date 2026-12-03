@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useEditorBridge } from "@/entities/note/model/use-editor-bridge";
 import { useUiStore } from "@/entities/note/model/use-ui-store";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
+import { t } from "@/shared/i18n/locale-store";
 
 /** 리뷰 설정이 있는 연결 탭을 열고 그 자리로 스크롤한다. */
 export function showReviewSettings() {
@@ -14,7 +15,7 @@ export function showReviewSettings() {
 /** 지금 글의 속성에 `review`를 더한다 (이미 있으면 설정만 연다). */
 export function makeCurrentNoteReview() {
   const bridge = useEditorBridge.getState().bridge;
-  if (!bridge) return toast.error("먼저 글을 열어 주세요.");
+  if (!bridge) return toast.error(t("먼저 글을 열어 주세요."));
   const current = bridge.getFrontmatter();
   if (!readReviewMeta(current)) {
     try {

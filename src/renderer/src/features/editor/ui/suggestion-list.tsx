@@ -4,6 +4,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { Search } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
+import { useT } from "@/shared/i18n/locale-store";
 
 import type { SuggestionItem } from "../lib/suggestion-render";
 
@@ -33,6 +34,7 @@ export function SuggestionList<T>({
   query,
   ref,
 }: SuggestionProps<SuggestionItem<T>, SuggestionItem<T>> & { ref?: Ref<SuggestionListHandle> }) {
+  const t = useT();
   const [selected, setSelected] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
   const byKeyboard = useRef(false);
@@ -91,7 +93,7 @@ export function SuggestionList<T>({
   if (items.length === 0) {
     return (
       <div className="w-64 rounded-lg border bg-card p-3 text-sm text-muted-foreground shadow-lg">
-        일치하는 항목이 없어요
+        {t("일치하는 항목이 없어요")}
       </div>
     );
   }
@@ -100,8 +102,8 @@ export function SuggestionList<T>({
     <div className="w-64 overflow-hidden rounded-lg border bg-card shadow-lg">
       <div className="flex items-center gap-1.5 border-b px-3 py-1.5 text-xs text-muted-foreground">
         <Search className="size-3.5 shrink-0" />
-        <span className="truncate">{query ? query : "입력해서 찾기"}</span>
-        <span className="ml-auto shrink-0">{items.length}개</span>
+        <span className="truncate">{query ? query : t("입력해서 찾기")}</span>
+        <span className="ml-auto shrink-0">{t("{count}개", { count: items.length })}</span>
       </div>
       <div ref={listRef} className="relative max-h-72 overflow-y-auto p-1" role="listbox">
         {items.map((item, index) => (

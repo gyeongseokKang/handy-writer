@@ -1,3 +1,4 @@
+import { t } from "@/shared/i18n/locale-store";
 import type { Template } from "@shared/templates";
 import { toast } from "sonner";
 import { create } from "zustand";
@@ -26,7 +27,7 @@ export const useTemplateStore = create<TemplateState>((set, get) => ({
     try {
       set({ templates: await api.templates.list() });
     } catch (error) {
-      toast.error(`템플릿을 읽지 못했어요: ${errorText(error)}`);
+      toast.error(t("템플릿을 읽지 못했어요: {error}", { error: errorText(error) }));
     }
   },
 

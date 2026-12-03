@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
+import { useT } from "@/shared/i18n/locale-store";
 
 interface NoteTitleProps {
   path: string;
@@ -11,6 +12,7 @@ interface NoteTitleProps {
 
 /** 글 제목은 곧 파일 이름이다. 입력을 마치면 파일 이름을 바꾼다. */
 export function NoteTitle({ path, name, onEnter }: NoteTitleProps) {
+  const t = useT();
   const renameNote = useWorkspaceStore((state) => state.renameNote);
   const [value, setValue] = useState(name);
 
@@ -56,8 +58,8 @@ export function NoteTitle({ path, name, onEnter }: NoteTitleProps) {
           onEnter();
         }
       }}
-      placeholder="제목 없음"
-      aria-label="글 제목"
+      placeholder={t("제목 없음")}
+      aria-label={t("글 제목")}
       className="block w-full resize-none overflow-hidden bg-transparent text-4xl leading-tight font-bold tracking-tight [overflow-wrap:anywhere] outline-none placeholder:text-muted-foreground/50"
     />
   );

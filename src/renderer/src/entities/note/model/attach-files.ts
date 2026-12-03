@@ -1,3 +1,4 @@
+import { t } from "@/shared/i18n/locale-store";
 import { extensionOf, kindOfPath, resolveAttachment, type AttachmentMeta } from "@shared/attachments";
 import { toast } from "sonner";
 
@@ -23,10 +24,10 @@ async function insert(metas: AttachmentMeta[], pos?: number) {
 export async function attachFromDialog() {
   try {
     const { imported, skipped } = await api.attachments.pick();
-    if (skipped.length > 0) toast.warning(`지원하지 않는 형식이라 건너뛰었어요: ${skipped.join(", ")}`);
+    if (skipped.length > 0) toast.warning(t("지원하지 않는 형식이라 건너뛰었어요: {files}", { files: skipped.join(", ") }));
     await insert(imported);
   } catch (error) {
-    toast.error(`첨부하지 못했어요: ${error instanceof Error ? error.message : String(error)}`);
+    toast.error(t("첨부하지 못했어요: {error}", { error: error instanceof Error ? error.message : String(error) }));
   }
 }
 
@@ -56,7 +57,7 @@ export async function saveFilesAndInsert(files: File[], pos?: number) {
       const data = new Uint8Array(await file.arrayBuffer());
       saved.push(await api.attachments.save(nameForFile(file), data));
     } catch (error) {
-      toast.error(`${file.name || "파일"}: ${error instanceof Error ? error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "") : String(error)}`);
+      toast.error(`${file.name || t("파일")}: ${error instanceof Error ? error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "") : String(error)}`);
     }
   }
   await insert(saved, pos);

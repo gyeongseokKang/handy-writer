@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n/locale-store";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ForceGraph2D from "react-force-graph-2d";
 
@@ -50,6 +51,7 @@ const LABEL_ZOOM = 1.1;
 const nodeRadius = (degree: number) => Math.min(2.5 + 1.1 * Math.sqrt(degree), 9);
 
 export function GraphView() {
+  const t = useT();
   const entries = useNoteIndexStore((state) => state.entries);
   const activePath = useWorkspaceStore((state) => state.activePath);
   const openNote = useWorkspaceStore((state) => state.openNote);
@@ -99,26 +101,26 @@ export function GraphView() {
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="그래프에서 글 찾기"
-          aria-label="그래프에서 글 찾기"
+          placeholder={t("그래프에서 글 찾기")}
+          aria-label={t("그래프에서 글 찾기")}
           className="h-8 w-52 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         />
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={hideOrphans} onChange={(e) => setHideOrphans(e.target.checked)} />
-          고립된 글 숨기기
+          {t("고립된 글 숨기기")}
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={showMissing} onChange={(e) => setShowMissing(e.target.checked)} />
-          아직 없는 글 보기
+          {t("아직 없는 글 보기")}
         </label>
         <p className="text-xs text-muted-foreground">
-          글 {data.nodes.filter((n) => n.path).length}개 · 링크 {data.links.length}개
+          {t("글 {notes}개 · 링크 {links}개", { notes: data.nodes.filter((n) => n.path).length, links: data.links.length })}
         </p>
       </div>
 
       {data.nodes.length === 0 ? (
         <p className="flex h-full items-center justify-center text-sm text-muted-foreground">
-          표시할 글이 없어요. 글 안에서 [[로 다른 글을 연결해 보세요.
+          {t("표시할 글이 없어요. 글 안에서 [[로 다른 글을 연결해 보세요.")}
         </p>
       ) : (
         size.width > 0 && (

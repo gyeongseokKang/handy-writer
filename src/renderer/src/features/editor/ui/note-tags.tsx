@@ -4,6 +4,7 @@ import { useMemo, type ReactNode } from "react";
 import { useNoteIndexStore } from "@/entities/note-index/model/use-note-index-store";
 import { useUiStore } from "@/entities/note/model/use-ui-store";
 import { TagAdder } from "@/entities/note/ui/tag-adder";
+import { useT } from "@/shared/i18n/locale-store";
 import { parseNote } from "@shared/note-parser";
 
 interface NoteTagsProps {
@@ -18,6 +19,7 @@ interface NoteTagsProps {
 
 /** 제목 바로 아래의 태그 줄. 누르면 태그 목록으로, `+ 태그`는 기존 태그에서 추천한다. */
 export function NoteTags({ path, frontmatter, getText, onAdd, children }: NoteTagsProps) {
+  const t = useT();
   const indexed = useNoteIndexStore((s) => s.entries.find((e) => e.path === path)?.tags);
   const tags = useMemo(() => {
     const all = [...parseNote(frontmatter).tags, ...(indexed ?? [])];
@@ -26,7 +28,7 @@ export function NoteTags({ path, frontmatter, getText, onAdd, children }: NoteTa
   }, [frontmatter, indexed]);
 
   return (
-    <div aria-label="이 글의 태그" role="group" className="mt-2 flex flex-wrap items-center gap-1.5">
+    <div aria-label={t("이 글의 태그")} role="group" className="mt-2 flex flex-wrap items-center gap-1.5">
       {tags.map((tag) => (
         <button
           key={tag}

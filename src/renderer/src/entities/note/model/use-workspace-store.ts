@@ -1,3 +1,4 @@
+import { t } from "@/shared/i18n/locale-store";
 import { isAttachmentPath, type AttachmentMeta } from "@shared/attachments";
 import type { NoteMeta, NotesChangedEvent } from "@shared/types";
 import { syncTitleHeading } from "@shared/title-heading";
@@ -286,7 +287,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         return set({ splitPaths: [] });
       }
       if (path === activePath) {
-        toast.info("가운데에 열린 글이라 옆에 같이 띄울 수 없어요. 다른 글을 골라 주세요.");
+        toast.info(t("가운데에 열린 글이라 옆에 같이 띄울 수 없어요. 다른 글을 골라 주세요."));
         return;
       }
       await flushPath(path);
@@ -341,7 +342,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         } catch {
           // 제목 줄을 못 고쳐도 이름 바꾸기 자체는 성공이다.
         }
-        if (updatedNotes > 0) toast.success(`${updatedNotes}개 글의 링크를 새 이름으로 고쳤어요.`);
+        if (updatedNotes > 0) toast.success(t("{count}개 글의 링크를 새 이름으로 고쳤어요.", { count: updatedNotes }));
         remap((p) => (p === path ? meta.path : p));
         if (get().activePath === null) activate(meta.path);
         await get().refresh();

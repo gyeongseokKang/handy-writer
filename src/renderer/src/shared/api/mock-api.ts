@@ -284,6 +284,9 @@ export function createMockApi(): HandyApi {
       crop: async () => {
         throw new Error("브라우저 미리보기에서는 그림을 자를 수 없어요");
       },
+      exportZip: async () => {
+        throw new Error("브라우저 미리보기에서는 zip으로 받을 수 없어요");
+      },
       reveal: async () => {},
       copyImage: async () => {
         throw new Error("브라우저 미리보기에서는 그림을 복사할 수 없어요");

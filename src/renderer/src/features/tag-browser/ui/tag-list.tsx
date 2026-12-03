@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n/locale-store";
 import { ChevronRight, FileText, Hash } from "lucide-react";
 import { useMemo } from "react";
 
@@ -8,6 +9,7 @@ import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { cn } from "@/shared/lib/utils";
 
 export function TagList() {
+  const t = useT();
   const entries = useNoteIndexStore((state) => state.entries);
   const query = useWorkspaceStore((state) => state.query);
   const activePath = useWorkspaceStore((state) => state.activePath);
@@ -25,13 +27,13 @@ export function TagList() {
   if (tags.length === 0) {
     return (
       <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-        {query.trim() ? "검색 결과가 없어요" : "아직 태그가 없어요. 글에 #태그를 써 보세요."}
+        {query.trim() ? t("검색 결과가 없어요") : t("아직 태그가 없어요. 글에 #태그를 써 보세요.")}
       </p>
     );
   }
 
   return (
-    <ul aria-label="태그 목록" className="flex flex-col gap-px px-2 pb-4">
+    <ul aria-label={t("태그 목록")} className="flex flex-col gap-px px-2 pb-4">
       {tags.map(({ tag, paths }) => {
         const open = selectedTag?.toLowerCase() === tag.toLowerCase();
         return (

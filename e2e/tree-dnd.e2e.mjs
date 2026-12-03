@@ -48,6 +48,7 @@ assert(await waitFor(() => fs.existsSync(path.join(ws, "자료/첫글.md")) && f
 // 폴더 → 폴더 (안의 글과 하위 폴더도 함께)
 await folder("자료/하위").dragTo(folder("보관"));
 assert(await waitFor(() => exists("보관/하위/깊은글.md") && !exists("자료/하위")), "폴더를 다른 폴더 위로 끌어다 놓으면 안의 글과 함께 옮겨진다");
+await folder("보관/하위").waitFor({ timeout: 5000 }).catch(() => {});
 assert(await folder("보관/하위").isVisible(), "들어간 폴더는 펼쳐져서 옮겨진 것이 보인다");
 
 // 폴더를 자기 안으로는 옮기지 않는다.

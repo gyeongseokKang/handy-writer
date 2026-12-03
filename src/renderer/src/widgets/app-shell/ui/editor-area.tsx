@@ -1,6 +1,7 @@
 import { ArrowLeftRight, Columns2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { useT } from "@/shared/i18n/locale-store";
 import { useUiStore } from "@/entities/note/model/use-ui-store";
 import { MAX_SPLITS, useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { NoteEditor } from "@/features/editor/ui/note-editor";
@@ -41,18 +42,19 @@ function saveFractions(fractions: number[]) {
 
 /** 나란히 띄운 글. 편집·저장은 가운데와 같고, 머리줄에서 가운데와 자리 바꾸기와 닫기를 한다. */
 function SidePane({ path, name }: { path: string; name: string }) {
+  const t = useT();
   useEffect(() => () => {
     if (useUiStore.getState().focusedPane === path) useUiStore.getState().setFocusedPane("main");
   }, [path]);
   const ws = useWorkspaceStore.getState();
   return (
-    <section aria-label={`옆에 연 글: ${name}`} className="flex h-full min-w-0 flex-col">
+    <section aria-label={t("옆에 연 글: {name}", { name })} className="flex h-full min-w-0 flex-col">
       <div className="flex h-8 shrink-0 items-center gap-1 border-b bg-muted/30 pr-1 pl-3 text-xs text-muted-foreground">
         <span className="min-w-0 flex-1 truncate">{name}</span>
-        <button type="button" title="가운데 글과 자리 바꾸기" aria-label="자리 바꾸기" onClick={() => void ws.swapSplit(path)} className="rounded p-1 hover:bg-accent">
+        <button type="button" title={t("가운데 글과 자리 바꾸기")} aria-label={t("자리 바꾸기")} onClick={() => void ws.swapSplit(path)} className="rounded p-1 hover:bg-accent">
           <ArrowLeftRight className="size-3.5" />
         </button>
-        <button type="button" title="이 분할 화면 닫기" aria-label="분할 화면 닫기" onClick={() => void ws.closeSplit(path)} className="rounded p-1 hover:bg-accent">
+        <button type="button" title={t("이 분할 화면 닫기")} aria-label={t("분할 화면 닫기")} onClick={() => void ws.closeSplit(path)} className="rounded p-1 hover:bg-accent">
           <X className="size-3.5" />
         </button>
       </div>
@@ -91,6 +93,7 @@ function useNoteDragging() {
  * 탭이나 글 목록의 글을 이 영역으로 끌면 놓을 자리가 보이고, 놓으면 그 자리에 나란히 띄운다.
  */
 export function EditorArea({ main }: { main: React.ReactNode }) {
+  const t = useT();
   const splitPaths = useWorkspaceStore((s) => s.splitPaths);
   const notes = useWorkspaceStore((s) => s.notes);
   const sides = splitPaths.flatMap((path) => {
@@ -193,10 +196,10 @@ export function EditorArea({ main }: { main: React.ReactNode }) {
             <div
               role="separator"
               aria-orientation="vertical"
-              aria-label="분할 경계 (끌어서 너비 조절)"
+              aria-label={t("분할 경계 (끌어서 너비 조절)")}
               aria-valuenow={Math.round(widths[index - 1]! * 100)}
               tabIndex={0}
-              title="끌어서 너비 조절 · 두 번 누르면 똑같이 나누기"
+              title={t("끌어서 너비 조절 · 두 번 누르면 똑같이 나누기")}
               onPointerDown={startResize(index - 1)}
               onDoubleClick={resetWidths}
               onKeyDown={(event) => {
@@ -226,7 +229,7 @@ export function EditorArea({ main }: { main: React.ReactNode }) {
         </div>
       ))}
       {dragging && (
-        <div aria-label="여기에 놓아 나란히 띄우기" className="absolute inset-0 z-30" onDragOver={onDragOver} onDragLeave={(e) => { if (e.currentTarget === e.target) setDrop(null); }} onDrop={onDrop}>
+        <div aria-label={t("여기에 놓아 나란히 띄우기")} className="absolute inset-0 z-30" onDragOver={onDragOver} onDragLeave={(e) => { if (e.currentTarget === e.target) setDrop(null); }} onDrop={onDrop}>
           {drop && <DropPlaceholder target={drop} rect={paneRect(paneRefs.current[drop.pane], containerRef.current)} />}
         </div>
       )}
@@ -242,6 +245,7 @@ function paneRect(pane: HTMLDivElement | null | undefined, container: HTMLDivEle
 }
 
 function DropPlaceholder({ target, rect }: { target: DropTarget; rect: { left: number; width: number } | null }) {
+  const t = useT();
   if (!rect) return null;
   const half = target.side !== "replace";
   const left = target.side === "right" ? rect.left + rect.width / 2 : rect.left;
@@ -254,7 +258,7 @@ function DropPlaceholder({ target, rect }: { target: DropTarget; rect: { left: n
     >
       <span className="flex items-center gap-1.5 rounded-md bg-background/90 px-2.5 py-1 shadow-sm">
         <Columns2 className="size-4" />
-        {half ? "여기에 나란히 띄우기" : "이 자리의 글 바꾸기 (최대 3분할)"}
+        {half ? t("여기에 나란히 띄우기") : t("이 자리의 글 바꾸기 (최대 3분할)")}
       </span>
     </div>
   );

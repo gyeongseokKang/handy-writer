@@ -7,6 +7,7 @@ import { useSpellStore } from "@/entities/note/model/use-spell-store";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
+import { useT } from "@/shared/i18n/locale-store";
 
 const sameRange = (a: SpellRange | null, b: SpellRange) => a?.from === b.from && a.to === b.to;
 
@@ -15,6 +16,7 @@ const sameRange = (a: SpellRange | null, b: SpellRange) => a?.from === b.from &&
  * 항목을 고르면 그 낱말을 강조하고 그 위치로 스크롤한다. 고치거나 건너뛰면 다음 항목으로 넘어간다.
  */
 export function SpellPanel() {
+  const t = useT();
   const items = useSpellStore((s) => s.items);
   const enabled = useSpellStore((s) => s.enabled || s.style);
   const activePath = useWorkspaceStore((s) => s.activePath);
@@ -44,13 +46,13 @@ export function SpellPanel() {
   // 탭을 떠나면 강조를 지운다.
   useEffect(() => () => useEditorBridge.getState().bridge?.revealSpell(null), []);
 
-  if (!activePath) return <p className="p-4 text-sm text-muted-foreground">글을 선택하면 맞춤법 항목이 보여요.</p>;
+  if (!activePath) return <p className="p-4 text-sm text-muted-foreground">{t("글을 선택하면 맞춤법 항목이 보여요.")}</p>;
   if (!enabled) {
     return (
       <div className="space-y-3 p-4 text-sm text-muted-foreground">
-        <p>맞춤법 표시가 꺼져 있어요.</p>
+        <p>{t("맞춤법 표시가 꺼져 있어요.")}</p>
         <Button size="sm" variant="outline" onClick={() => useSpellStore.getState().setEnabled(true)}>
-          맞춤법 표시 켜기
+          {t("맞춤법 표시 켜기")}
         </Button>
       </div>
     );
@@ -68,14 +70,14 @@ export function SpellPanel() {
   const ignore = (index: number, item: SpellItem) => act(index, () => useSpellStore.getState().ignore(issueKey(item.issue)));
 
   return (
-    <section aria-label="맞춤법 목록" className="flex flex-col">
+    <section aria-label={t("맞춤법 목록")} className="flex flex-col">
       <div className="border-b px-4 py-3">
         <h2 className="flex items-center justify-between text-sm font-semibold">
-          이 글의 맞춤법
+          {t("이 글의 맞춤법")}
           <span className="text-xs font-normal text-muted-foreground">{items.length}</span>
         </h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          {items.length > 0 ? "항목을 누르면 글에서 그 자리로 이동해요. 고치거나 건너뛰면 다음 항목으로 넘어가요." : "고칠 곳이 없어요."}
+          {items.length > 0 ? t("항목을 누르면 글에서 그 자리로 이동해요. 고치거나 건너뛰면 다음 항목으로 넘어가요.") : t("고칠 곳이 없어요.")}
         </p>
       </div>
       <ol ref={listRef} className="divide-y">
@@ -87,17 +89,17 @@ export function SpellPanel() {
               <button
                 type="button"
                 className="block w-full text-left"
-                aria-label={item.issue.noFix ? `다듬기: ${item.issue.hint}` : `${item.issue.text} → ${item.issue.replacement}`}
+                aria-label={item.issue.noFix ? t("다듬기: {hint}", { hint: item.issue.hint }) : `${item.issue.text} → ${item.issue.replacement}`}
                 onClick={() => reveal(item)}
               >
                 {item.issue.noFix ? (
                   <p className="text-sm">
-                    <span className="mr-1.5 rounded bg-sky-500/15 px-1 text-xs text-sky-700 dark:text-sky-300">다듬기</span>
+                    <span className="mr-1.5 rounded bg-sky-500/15 px-1 text-xs text-sky-700 dark:text-sky-300">{t("다듬기")}</span>
                     {item.issue.hint}
                   </p>
                 ) : (
                   <p className="text-sm">
-                    {item.issue.source === "style" && <span className="mr-1.5 rounded bg-sky-500/15 px-1 text-xs text-sky-700 dark:text-sky-300">다듬기</span>}
+                    {item.issue.source === "style" && <span className="mr-1.5 rounded bg-sky-500/15 px-1 text-xs text-sky-700 dark:text-sky-300">{t("다듬기")}</span>}
                     <span className="text-muted-foreground line-through decoration-red-500/70">{item.issue.text.trim() || "␣␣"}</span>
                     <span className="mx-1.5 text-muted-foreground">→</span>
                     <span className="font-semibold">{item.issue.replacement.trim() || "␣"}</span>
@@ -115,7 +117,7 @@ export function SpellPanel() {
                 <div className="mt-1.5 space-y-1.5">
                   {!item.issue.noFix && <p className="text-xs text-muted-foreground">{item.issue.hint}</p>}
                   {others.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5" aria-label="다른 제안">
+                    <div className="flex flex-wrap gap-1.5" aria-label={t("다른 제안")}>
                       {others.map((suggestion) => (
                         <Button key={suggestion} size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={() => fix(index, item, suggestion)}>
                           {suggestion}
@@ -129,20 +131,20 @@ export function SpellPanel() {
                 {!item.issue.noFix && (
                   <Button size="sm" className="h-7 gap-1 px-2 text-xs" onClick={() => fix(index, item)}>
                     <Check className="size-3.5" />
-                    고치기
+                    {t("고치기")}
                   </Button>
                 )}
                 <Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs" onClick={() => skip(index, item)}>
                   <SkipForward className="size-3.5" />
-                  건너뛰기
+                  {t("건너뛰기")}
                 </Button>
                 <button
                   type="button"
-                  title="같은 낱말을 앞으로 모든 글에서 표시하지 않아요"
+                  title={t("같은 낱말을 앞으로 모든 글에서 표시하지 않아요")}
                   className="ml-auto text-xs text-muted-foreground hover:text-foreground"
                   onClick={() => ignore(index, item)}
                 >
-                  항상 무시
+                  {t("항상 무시")}
                 </button>
               </div>
             </li>

@@ -8,6 +8,8 @@ import {
   kindOfPath,
   type AttachmentMeta,
 } from "../shared/attachments";
+import { createZip } from "../shared/zip";
+import { uniqueZipNames } from "../shared/zip-names";
 import { croppedFileName, isCroppablePath, normalizeRect, type CropRect } from "../shared/crop";
 import { resolveInside, sanitizeNoteName, toPosix } from "./notes-fs";
 
@@ -163,4 +165,23 @@ export async function cropAttachment(root: string, relPath: string, rect: CropRe
   const cropped = image.crop(area);
   const data = /\.jpe?g$/i.test(name) ? cropped.toJPEG(92) : cropped.toPNG();
   return saveAttachment(root, name, new Uint8Array(data));
+}
+
+/** zip 하나로 묶을 수 있는 파일 크기의 합 (메모리에 한꺼번에 올리므로 제한한다) */
+export const MAX_ZIP_BYTES = 500 * 1024 * 1024;
+
+/**
+ * 작업 폴더의 첨부 파일들을 zip으로 묶는다. 압축 없이 담는다 (이미지·영상·PDF는 이미 압축된 형식이다).
+ * 작업 폴더 밖이나 첨부 형식이 아닌 경로는 거부한다.
+ */
+export async function zipAttachments(root: string, relPaths: string[]): Promise<{ data: Uint8Array; count: number }> {
+  const unique = [...new Set(relPaths)];
+  const abs = unique.map((rel) => resolveAssetFile(root, rel));
+  if (abs.length === 0) throw new Error("묶을 첨부 파일이 없어요.");
+  const sizes = await Promise.all(abs.map(async (file) => (await stat(file)).size));
+  if (sizes.reduce((sum, size) => sum + size, 0) > MAX_ZIP_BYTES) throw new Error("파일이 너무 커서 한 번에 묶을 수 없어요 (500MB 이하).");
+  const names = uniqueZipNames(abs.map((file) => basename(file)));
+  // 담는 순서는 글에 나온 순서를 따른다.
+  const entries = await Promise.all(abs.map(async (file, i) => ({ name: names[i]!, data: new Uint8Array(await readFile(file)), mtime: new Date((await stat(file)).mtimeMs) })));
+  return { data: createZip(entries), count: abs.length };
 }

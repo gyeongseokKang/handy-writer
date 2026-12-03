@@ -9,6 +9,7 @@ import { collectReferences } from "@/entities/note/model/use-reference-store";
 import { useEditorBridge, type EditorContext } from "@/entities/note/model/use-editor-bridge";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { api } from "@/shared/api/handy-api";
+import { t } from "@/shared/i18n/locale-store";
 
 import { addHistory, loadHistory, saveHistory, type AiHistoryItem } from "./ai-history";
 
@@ -161,7 +162,7 @@ export const useAiStore = create<AiState>((set, get) => ({
     const item = get().history.find((i) => i.id === id);
     const bridge = useEditorBridge.getState().bridge;
     if (!item) return;
-    if (!bridge) return void toast.error("먼저 글을 열어 주세요.");
+    if (!bridge) return void toast.error(t("먼저 글을 열어 주세요."));
     bridge.insertBelowCursor(item.output);
   },
 
@@ -178,7 +179,7 @@ export const useAiStore = create<AiState>((set, get) => ({
       const [rules, reviseRules] = await Promise.all([api.rules.get(), api.rules.getRevise()]);
       set({ rules, rulesSaved: rules, reviseRules, reviseRulesSaved: reviseRules });
     } catch (error) {
-      toast.error(`글쓰기 룰을 읽지 못했어요: ${errorText(error)}`);
+      toast.error(t("글쓰기 룰을 읽지 못했어요: {error}", { error: errorText(error) }));
     }
   },
 
@@ -189,9 +190,9 @@ export const useAiStore = create<AiState>((set, get) => ({
     try {
       await api.rules.setRevise(get().reviseRules);
       set({ reviseRulesSaved: get().reviseRules });
-      toast.success("퇴고 룰을 저장했어요.");
+      toast.success(t("퇴고 룰을 저장했어요."));
     } catch (error) {
-      toast.error(`퇴고 룰을 저장하지 못했어요: ${errorText(error)}`);
+      toast.error(t("퇴고 룰을 저장하지 못했어요: {error}", { error: errorText(error) }));
     }
   },
 
@@ -199,9 +200,9 @@ export const useAiStore = create<AiState>((set, get) => ({
     try {
       await api.rules.set(get().rules);
       set({ rulesSaved: get().rules });
-      toast.success("글쓰기 룰을 저장했어요.");
+      toast.success(t("글쓰기 룰을 저장했어요."));
     } catch (error) {
-      toast.error(`글쓰기 룰을 저장하지 못했어요: ${errorText(error)}`);
+      toast.error(t("글쓰기 룰을 저장하지 못했어요: {error}", { error: errorText(error) }));
     }
   },
 
@@ -213,7 +214,7 @@ export const useAiStore = create<AiState>((set, get) => ({
     if (!bridge) return;
     const context = bridge.getContext();
     if (context.hasSelection) return void get().start(task);
-    if (!context.text.trim()) return void toast.error("퇴고할 글이 비어 있어요.");
+    if (!context.text.trim()) return void toast.error(t("퇴고할 글이 비어 있어요."));
     set({ run: { ...IDLE_RUN, task, phase: "setup", context, notePath: useWorkspaceStore.getState().activePath } });
   },
 
@@ -228,8 +229,8 @@ export const useAiStore = create<AiState>((set, get) => ({
     const context = setup ?? bridge.getContext();
     const ranges = task === "revise" && picked?.length ? mergeRanges(context.text, picked) : null;
 
-    if (task === "custom" && !instruction.trim()) return void toast.error("어떻게 처리할지 지시를 입력해 주세요.");
-    if (task !== "continue" && !context.text.trim()) return void toast.error(task === "revise" ? "퇴고할 글이 비어 있어요." : "다듬거나 교정할 글이 비어 있어요.");
+    if (task === "custom" && !instruction.trim()) return void toast.error(t("어떻게 처리할지 지시를 입력해 주세요."));
+    if (task !== "continue" && !context.text.trim()) return void toast.error(task === "revise" ? t("퇴고할 글이 비어 있어요.") : t("다듬거나 교정할 글이 비어 있어요."));
 
     const id = crypto.randomUUID();
     set({
@@ -270,16 +271,16 @@ export const useAiStore = create<AiState>((set, get) => ({
     const output = text ?? run.output;
     if (run.phase !== "done" || !run.context || !bridge) return;
     if (run.notePath !== useWorkspaceStore.getState().activePath) {
-      return void toast.error("다른 글로 옮겨가서 적용할 수 없어요. 결과를 복사해서 붙여넣어 주세요.");
+      return void toast.error(t("다른 글로 옮겨가서 적용할 수 없어요. 결과를 복사해서 붙여넣어 주세요."));
     }
     if (mode === "cursor") {
       if (bridge.appendAtCursor(run.context, output) === "changed") {
-        return void toast.error("요청한 뒤에 커서 앞의 글이 바뀌어서 붙이지 않았어요. 결과를 복사하거나 아래에 삽입해 주세요.");
+        return void toast.error(t("요청한 뒤에 커서 앞의 글이 바뀌어서 붙이지 않았어요. 결과를 복사하거나 아래에 삽입해 주세요."));
       }
     } else if (mode === "below") {
       bridge.insertBelowCursor(output);
     } else if (bridge.replace(run.context, output) === "changed") {
-      return void toast.error("요청한 뒤에 그 부분이 바뀌어서 적용하지 않았어요. 결과를 복사하거나 아래에 삽입해 주세요.");
+      return void toast.error(t("요청한 뒤에 그 부분이 바뀌어서 적용하지 않았어요. 결과를 복사하거나 아래에 삽입해 주세요."));
     }
     set({ run: IDLE_RUN });
   },
@@ -305,7 +306,7 @@ function handleEvent(event: AiEvent) {
     if (revision && run.ranges && run.context) {
       const parts = parseParts(revision.revised, run.ranges.length);
       if (!parts) {
-        useAiStore.setState({ run: { ...run, phase: "error", error: "고른 부분마다 고친 글을 나눠 받지 못했어요. 다시 해 보거나 범위를 줄여 주세요." } });
+        useAiStore.setState({ run: { ...run, phase: "error", error: t("고른 부분마다 고친 글을 나눠 받지 못했어요. 다시 해 보거나 범위를 줄여 주세요.") } });
         return;
       }
       revision.revised = spliceParts(run.context.text, run.ranges, parts);

@@ -6,6 +6,7 @@ import { useUiStore } from "@/entities/note/model/use-ui-store";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { api } from "@/shared/api/handy-api";
 import { cn } from "@/shared/lib/utils";
+import { useT } from "@/shared/i18n/locale-store";
 import { EXPORT_FORMATS, type ExportFormat, type PageOptions } from "@shared/export";
 import { serializeNote } from "@shared/frontmatter";
 
@@ -29,6 +30,7 @@ const folderOf = (path: string) => useWorkspaceStore.getState().notes.find((note
 
 /** 아래 막대의 "내보내기" 버튼. 지금 글을 마크다운, HTML, PDF, Word 파일로 저장한다. */
 export function ExportMenu({ editor, path, name, getFrontmatter, getMarkdown = () => editor.getMarkdown(), isShortcutTarget = () => true }: ExportMenuProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   // PDF·Word는 쪽 설정을 고르고 미리 보는 창을 거친다.
@@ -57,7 +59,7 @@ export function ExportMenu({ editor, path, name, getFrontmatter, getMarkdown = (
         const html = toExportHtml(editor.getHTML(), await exportContext(editor, folderOf(path), name));
         setDialog({ format, html });
       } catch (error) {
-        toast.error(`내보내지 못했어요: ${error instanceof Error ? error.message : String(error)}`);
+        toast.error(t("내보내지 못했어요: {message}", { message: error instanceof Error ? error.message : String(error) }));
       }
       return;
     }
@@ -67,10 +69,10 @@ export function ExportMenu({ editor, path, name, getFrontmatter, getMarkdown = (
       const content = await exportContent(format, editor, { name, noteFolder: folderOf(path), getMarkdown: () => serializeNote(getFrontmatter(), getMarkdown()) });
       const { path: saved } = await api.export.note({ name, format, content, layout });
       if (saved) {
-        toast.success("내보냈어요.", { description: saved, action: { label: "위치 보기", onClick: () => void api.export.reveal(saved) } });
+        toast.success(t("내보냈어요."), { description: saved, action: { label: t("위치 보기"), onClick: () => void api.export.reveal(saved) } });
       }
     } catch (error) {
-      toast.error(`내보내지 못했어요: ${error instanceof Error ? error.message : String(error)}`);
+      toast.error(t("내보내지 못했어요: {message}", { message: error instanceof Error ? error.message : String(error) }));
     } finally {
       setBusy(false);
     }
@@ -82,9 +84,9 @@ export function ExportMenu({ editor, path, name, getFrontmatter, getMarkdown = (
     try {
       const html = toExportHtml(editor.getHTML(), await exportContext(editor, folderOf(path)));
       await api.export.copy(withPasteStyles(html), editor.getText({ blockSeparator: "\n\n" }));
-      toast.success("서식 있는 글로 복사했어요. 블로그나 메일에 붙여 넣으세요.");
+      toast.success(t("서식 있는 글로 복사했어요. 블로그나 메일에 붙여 넣으세요."));
     } catch (error) {
-      toast.error(`복사하지 못했어요: ${error instanceof Error ? error.message : String(error)}`);
+      toast.error(t("복사하지 못했어요: {message}", { message: error instanceof Error ? error.message : String(error) }));
     }
   };
 
@@ -122,15 +124,15 @@ export function ExportMenu({ editor, path, name, getFrontmatter, getMarkdown = (
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="내보내기"
+        aria-label={t("내보내기")}
         disabled={busy}
         onClick={() => setOpen((v) => !v)}
         className={cn("rounded px-1.5 py-0.5 hover:bg-accent disabled:opacity-50", open && "bg-accent")}
       >
-        {busy ? "내보내는 중…" : "내보내기"}
+        {busy ? t("내보내는 중…") : t("내보내기")}
       </button>
       {open && (
-        <div role="menu" aria-label="내보내기" className="absolute right-0 bottom-full z-40 mb-2 w-48 rounded-lg border bg-card p-1 text-sm text-foreground shadow-lg">
+        <div role="menu" aria-label={t("내보내기")} className="absolute right-0 bottom-full z-40 mb-2 w-48 rounded-lg border bg-card p-1 text-sm text-foreground shadow-lg">
           {(Object.keys(EXPORT_FORMATS) as ExportFormat[]).map((format) => (
             <button
               key={format}
@@ -139,18 +141,18 @@ export function ExportMenu({ editor, path, name, getFrontmatter, getMarkdown = (
               onClick={() => void run(format)}
               className="flex w-full items-center rounded-md px-2 py-1.5 text-left hover:bg-accent focus-visible:bg-accent"
             >
-              {EXPORT_FORMATS[format].label}
+              {t(EXPORT_FORMATS[format].label)}
             </button>
           ))}
           <div role="separator" className="-mx-1 my-1 h-px bg-border" />
           <button
             type="button"
             role="menuitem"
-            title="블로그·메일 편집기에 붙여 넣을 수 있게 복사해요 (Ctrl/Cmd+Shift+C)"
+            title={t("블로그·메일 편집기에 붙여 넣을 수 있게 복사해요 (Ctrl/Cmd+Shift+C)")}
             onClick={() => void copyRich()}
             className="flex w-full items-center rounded-md px-2 py-1.5 text-left hover:bg-accent focus-visible:bg-accent"
           >
-            서식 있는 글로 복사
+            {t("서식 있는 글로 복사")}
           </button>
         </div>
       )}

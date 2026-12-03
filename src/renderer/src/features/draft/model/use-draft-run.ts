@@ -6,6 +6,7 @@ import { create } from "zustand";
 
 import { collectReferences } from "@/entities/note/model/use-reference-store";
 import { api } from "@/shared/api/handy-api";
+import { t } from "@/shared/i18n/locale-store";
 
 export type DraftStep = "brief" | "outline" | "draft";
 type Phase = "idle" | "running" | "done" | "error";
@@ -67,7 +68,7 @@ export const useDraftRun = create<DraftState>((set, get) => ({
 
   addYoutube: async (url) => {
     const id = youtubeVideoId(url);
-    if (!id) return void toast.error("유튜브 영상 주소가 아니에요.");
+    if (!id) return void toast.error(t("유튜브 영상 주소가 아니에요."));
     const { sources, loading } = get();
     if (sources.some((source) => source.kind === "youtube" && source.videoId === id) || loading.includes(id)) return;
     set({ loading: [...loading, id] });
@@ -77,7 +78,7 @@ export const useDraftRun = create<DraftState>((set, get) => ({
         sources: s.sources.some((source) => sourceKey(source) === sourceKey(video)) ? s.sources : [...s.sources, video],
         brief: s.brief.topic.trim() ? s.brief : { ...s.brief, topic: video.title },
       }));
-      if (!video.transcript) toast.info("자막이 없는 영상이라 제목과 설명만 참고해요.");
+      if (!video.transcript) toast.info(t("자막이 없는 영상이라 제목과 설명만 참고해요."));
     } catch (error) {
       toast.error(errorText(error));
     } finally {

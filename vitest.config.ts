@@ -3,5 +3,5 @@ import { resolve } from "node:path";
 
 export default defineConfig({
   resolve: { alias: { "@": resolve("src/renderer/src"), "@shared": resolve("src/shared") } },
-  test: { include: ["src/**/*.test.ts"], define: { __APP_VERSION__: JSON.stringify("test") } },
+  test: { include: ["src/**/*.test.ts"], setupFiles: ["src/test-setup.ts"], define: { __APP_VERSION__: JSON.stringify("test") } },
 });

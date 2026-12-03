@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useT } from "@/shared/i18n/locale-store";
 
 const CARD_WIDTH = 320;
 const CARD_BODY_HEIGHT = 210;
@@ -22,6 +23,7 @@ interface Peek {
  * 그 자리의 블록들을 복사해 줄여서 그리고, 가장 가까운 앞 제목과 위치(%)를 함께 보여 준다.
  */
 export function ScrollPeek({ columnRef }: { columnRef: React.RefObject<HTMLDivElement | null> }) {
+  const t = useT();
   const [peek, setPeek] = useState<Peek | null>(null);
   /** 스크롤바 위에 까는 투명한 레일 (누르면 그 자리로 바로 가고, 끌면 따라간다) */
   const [rail, setRail] = useState<HTMLDivElement | null>(null);
@@ -196,7 +198,7 @@ export function ScrollPeek({ columnRef }: { columnRef: React.RefObject<HTMLDivEl
           ref={setRail}
           aria-hidden
           data-testid="scroll-rail"
-          title="누르면 그 위치로 가요 · 끌어서 이동"
+          title={t("누르면 그 위치로 가요 · 끌어서 이동")}
           style={railBox}
           className="fixed z-20 cursor-pointer"
         />
@@ -204,12 +206,12 @@ export function ScrollPeek({ columnRef }: { columnRef: React.RefObject<HTMLDivEl
       {peek && (
     <div
       role="tooltip"
-      aria-label="이 위치 미리보기"
+      aria-label={t("이 위치 미리보기")}
       style={{ top: peek.y, right: peek.right, width: CARD_WIDTH }}
       className="pointer-events-none fixed z-50 overflow-hidden rounded-lg border bg-card text-card-foreground shadow-xl"
     >
       <div className="flex items-center gap-2 border-b px-3 py-1.5 text-[11px] text-muted-foreground">
-        <span className="min-w-0 flex-1 truncate font-medium text-foreground">{peek.heading || "글 처음"}</span>
+        <span className="min-w-0 flex-1 truncate font-medium text-foreground">{peek.heading || t("글 처음")}</span>
         <span className="shrink-0 tabular-nums">{peek.percent}%</span>
       </div>
       <div className="overflow-hidden px-3 pt-2 [mask-image:linear-gradient(to_bottom,black_85%,transparent)]" style={{ height: CARD_BODY_HEIGHT }}>

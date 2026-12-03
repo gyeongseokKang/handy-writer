@@ -1,4 +1,5 @@
 import { mergeAttributes, Node } from "@tiptap/core";
+import { t } from "@/shared/i18n/locale-store";
 
 export const CALLOUT_LABELS: Record<string, string> = {
   note: "노트",
@@ -51,7 +52,7 @@ export const Callout = Node.create({
         "data-callout": calloutType,
         "data-title": title,
       }),
-      ["div", { class: "callout-title", contenteditable: "false" }, title || CALLOUT_LABELS[calloutType] || calloutType],
+      ["div", { class: "callout-title", contenteditable: "false" }, title || (CALLOUT_LABELS[calloutType] ? t(CALLOUT_LABELS[calloutType]) : calloutType)],
       ["div", { class: "callout-body" }, 0],
     ];
   },
