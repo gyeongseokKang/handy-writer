@@ -59,6 +59,7 @@ const api: HandyApi = {
     list: () => ipcRenderer.invoke(IPC.attachmentsList),
     pick: () => ipcRenderer.invoke(IPC.attachmentsPick),
     save: (name, data) => ipcRenderer.invoke(IPC.attachmentsSave, name, data),
+    crop: (path, rect) => ipcRenderer.invoke(IPC.attachmentsCrop, path, rect),
     reveal: (path) => ipcRenderer.invoke(IPC.attachmentsReveal, path),
     copyImage: (path) => ipcRenderer.invoke(IPC.attachmentsCopyImage, path),
   },

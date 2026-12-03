@@ -26,7 +26,7 @@ export interface EmbedItem {
   syntax: "wiki" | "markdown";
 }
 
-export type EmbedPatch = Partial<Pick<EmbedItem, "label" | "width" | "height">>;
+export type EmbedPatch = Partial<Pick<EmbedItem, "label" | "width" | "height" | "target">>;
 
 /** 템플릿 블록의 속성 (글에는 콜아웃 + 메타데이터 주석으로 저장된다) */
 export interface TemplateBlockAttrs {

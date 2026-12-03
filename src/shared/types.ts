@@ -2,6 +2,7 @@ import type { DeployProviderInfo, DeployStatus, ReviewDashboard, ReviewPostSumma
 import type { ReviewNotePreview, ReviewNotePublishResult, ReviewSeriesEntry } from "./review-note";
 import type { AiEvent, AiLoginEvent, AiLoginKind, AiRequest, AiStatus } from "./ai";
 import type { AttachmentMeta } from "./attachments";
+import type { CropRect } from "./crop";
 import type { ProjectSource, YoutubeSource } from "./draft-sources";
 import type { OnlineSpellResult } from "./online-spell";
 import type { UpdateState } from "./update";
@@ -131,6 +132,8 @@ export interface HandyApi {
     pick: () => Promise<AttachmentImportResult>;
     /** 붙여넣거나 끌어다 놓은 파일의 내용을 attachments/ 에 저장한다. */
     save: (name: string, data: Uint8Array) => Promise<AttachmentMeta>;
+    /** 작업 폴더의 그림 일부를 잘라 새 파일로 저장한다 (원본은 그대로). 길이는 그림의 픽셀 기준 */
+    crop: (path: string, rect: CropRect) => Promise<AttachmentMeta>;
     /** 작업 폴더의 그림 파일을 찾아 그림(PNG)으로 클립보드에 넣는다. */
     copyImage: (path: string) => Promise<void>;
     reveal: (path: string) => Promise<void>;
@@ -308,6 +311,7 @@ export const IPC = {
   attachmentsPick: "attachments:pick",
   attachmentsSave: "attachments:save",
   attachmentsReveal: "attachments:reveal",
+  attachmentsCrop: "attachments:crop",
   attachmentsCopyImage: "attachments:copy-image",
   rulesGet: "rules:get",
   rulesSet: "rules:set",

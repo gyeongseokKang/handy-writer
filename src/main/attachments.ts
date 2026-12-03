@@ -1,4 +1,5 @@
-import { copyFile, mkdir, readdir, stat, writeFile } from "node:fs/promises";
+import { nativeImage } from "electron";
+import { copyFile, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, resolve } from "node:path";
 
 import {
@@ -7,6 +8,7 @@ import {
   kindOfPath,
   type AttachmentMeta,
 } from "../shared/attachments";
+import { croppedFileName, isCroppablePath, normalizeRect, type CropRect } from "../shared/crop";
 import { resolveInside, sanitizeNoteName, toPosix } from "./notes-fs";
 
 /** 붙여넣거나 끌어다 놓은 파일 한 개의 최대 크기 (IPC로 통째로 넘어오므로 제한한다) */
@@ -143,4 +145,22 @@ export function parseRange(header: string | null, size: number): ByteRange | "in
   }
   if (start > end || start >= size) return "invalid";
   return { start, end };
+}
+
+/**
+ * 작업 폴더의 그림을 잘라 새 파일(`이름-crop.png`)로 저장한다. 원본은 그대로 두므로 다른 글에는 영향이 없다.
+ * 사진(jpg)은 jpg로, 나머지는 png로 저장한다.
+ */
+export async function cropAttachment(root: string, relPath: string, rect: CropRect): Promise<AttachmentMeta> {
+  const source = resolveAssetFile(root, relPath);
+  if (!isCroppablePath(source)) throw new Error("이 형식의 그림은 자를 수 없어요 (png, jpg, webp, bmp, avif만 돼요).");
+  const image = nativeImage.createFromBuffer(await readFile(source));
+  if (image.isEmpty()) throw new Error("그림을 읽지 못했어요.");
+  const size = image.getSize();
+  const area = normalizeRect(rect, size);
+  if (!area) throw new Error("자를 영역이 너무 작아요.");
+  const name = croppedFileName(basename(source));
+  const cropped = image.crop(area);
+  const data = /\.jpe?g$/i.test(name) ? cropped.toJPEG(92) : cropped.toPNG();
+  return saveAttachment(root, name, new Uint8Array(data));
 }

@@ -12,7 +12,8 @@ import { scanProject } from "./project-context";
 import { fetchYoutube } from "./youtube";
 import { ATTACHMENT_EXTENSIONS } from "../shared/attachments";
 import type { ProjectSource } from "../shared/draft-sources";
-import { importFiles, listAttachments, resolveAssetFile, saveAttachment } from "./attachments";
+import type { CropRect } from "../shared/crop";
+import { cropAttachment, importFiles, listAttachments, resolveAssetFile, saveAttachment } from "./attachments";
 import { copyNote, exportNote } from "./export";
 import { readStyleDictionary, writeStyleDictionary } from "./style-dictionary";
 import { readManuscripts, remapManuscriptFile, setManuscript } from "./manuscripts";
@@ -162,6 +163,11 @@ export async function registerIpc() {
     return importFiles(requireRoot(), picked.filePaths);
   });
   ipcMain.handle(IPC.attachmentsSave, (_e, name: string, data: Uint8Array) => saveAttachment(requireRoot(), String(name), data));
+  ipcMain.handle(IPC.attachmentsCrop, (_e, path: unknown, rect: unknown) => {
+    const r = (rect ?? {}) as Partial<CropRect>;
+    const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+    return cropAttachment(requireRoot(), String(path ?? ""), { x: num(r.x), y: num(r.y), width: num(r.width), height: num(r.height) });
+  });
   ipcMain.handle(IPC.attachmentsReveal, (_e, path: string) => {
     shell.showItemInFolder(resolveInside(requireRoot(), String(path)));
   });
