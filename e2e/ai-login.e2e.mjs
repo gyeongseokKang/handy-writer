@@ -17,7 +17,7 @@ assert((await alert.getByRole("button", { name: "다시 확인" }).count()) === 
 await alert.getByText("터미널에서 직접 로그인하려면").click();
 const text = await alert.innerText();
 assert(text.includes("/login") && text.includes("claude"), "터미널 방법(claude 실행 후 /login)은 접어서 안내한다");
-assert(await page.getByRole("button", { name: "맞춤법 교정" }).isDisabled(), "로그인 전에는 AI 버튼이 꺼져 있다");
+assert(await page.getByRole("button", { name: "맞춤법 교정", exact: true }).isDisabled(), "로그인 전에는 AI 버튼이 꺼져 있다");
 
 // 버튼을 누르면 claude auth login을 실행하고, 주소를 보여 주고, 끝나면 AI를 쓸 수 있다.
 await alert.getByRole("button", { name: "Claude 계정으로 로그인" }).click();
@@ -26,8 +26,8 @@ await alert.getByText("https://claude.ai/oauth/authorize?code=fake-login").waitF
 assert(true, "로그인하는 동안 안내와 로그인 주소(복사·열기)가 보인다");
 assert((await alert.getByRole("button", { name: "취소" }).count()) === 1, "로그인 중에는 취소할 수 있다");
 await alert.waitFor({ state: "detached" });
-for (let i = 0; i < 20 && (await page.getByRole("button", { name: "맞춤법 교정" }).isDisabled()); i++) await sleep(200);
-assert(!(await page.getByRole("button", { name: "맞춤법 교정" }).isDisabled()), "로그인이 끝나면 안내가 사라지고 AI 버튼이 켜진다");
+for (let i = 0; i < 20 && (await page.getByRole("button", { name: "맞춤법 교정", exact: true }).isDisabled()); i++) await sleep(200);
+assert(!(await page.getByRole("button", { name: "맞춤법 교정", exact: true }).isDisabled()), "로그인이 끝나면 안내가 사라지고 AI 버튼이 켜진다");
 const login = aiCalls().find((call) => call.args[0] === "auth" && call.args[1] === "login");
 assert(login && login.args.includes("--claudeai") && !login.args.includes("--console"), `claude auth login --claudeai로 실행한다 (${login?.args.join(" ")})`);
 ok("로그인 버튼 확인");

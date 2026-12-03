@@ -8,9 +8,9 @@ import { IPC } from "../../shared/types";
 import { logEntry } from "../app-log";
 import { projectSection, scanProject } from "../project-context";
 import { claudeStatus, findClaude, loginClaude, runClaude } from "./claude-cli";
-import { readRules, writeRules } from "./rules";
+import { readRules, writeRules, readReviseRules, writeReviseRules } from "./rules";
 
-const TASKS: AiTask[] = ["polish", "proofread", "continue", "custom", "template", "outline", "draft"];
+const TASKS: AiTask[] = ["polish", "proofread", "revise", "continue", "custom", "template", "outline", "draft"];
 
 /** 렌더러에서 온 값을 믿지 않고 모양을 확인한다. */
 function parseRequest(value: unknown): AiRequest {
@@ -26,6 +26,7 @@ function parseRequest(value: unknown): AiRequest {
     text: str(v.text),
     before: str(v.before),
     ...(v.task === "continue" ? { after: str(v.after) } : {}),
+    ...(v.task === "revise" ? { noteReviseRules: str(v.noteReviseRules).slice(0, 8000), partial: v.partial === true } : {}),
     instruction: str(v.instruction),
     templatePrompt: str(v.templatePrompt),
     // 웹 검색은 템플릿 작업에서만, 참고 글 기반 모드가 아닐 때만 켠다.
@@ -49,6 +50,8 @@ export function registerAiIpc(requireRoot: () => string, isPickedProject: (path:
 
   ipcMain.handle(IPC.rulesGet, () => readRules(requireRoot()));
   ipcMain.handle(IPC.rulesSet, (_e, content: string) => writeRules(requireRoot(), String(content)));
+  ipcMain.handle(IPC.reviseRulesGet, () => readReviseRules(requireRoot()));
+  ipcMain.handle(IPC.reviseRulesSet, (_e, content: string) => writeReviseRules(requireRoot(), String(content)));
 
   ipcMain.handle(IPC.aiStatus, () => claudeStatus());
 
@@ -60,6 +63,9 @@ export function registerAiIpc(requireRoot: () => string, isPickedProject: (path:
 
     const projects = (request.sources ?? []).filter((source): source is ProjectSource => source.kind === "project" && isPickedProject(source.path));
     const projectSections = await Promise.all(projects.map(async (project) => projectSection(project.path, await scanProject(project.path))));
+
+    // 퇴고 룰은 렌더러가 보낸 값이 아니라 작업 폴더의 파일에서 읽는다.
+    if (request.task === "revise") request.reviseRules = await readReviseRules(root);
 
     const runId = request.runId;
     const controller = new AbortController();
@@ -76,7 +82,8 @@ export function registerAiIpc(requireRoot: () => string, isPickedProject: (path:
       signal: controller.signal,
       web: request.web,
       // 긴 초안은 글을 쓰는 데만 몇 분이 걸린다.
-      long: request.task === "draft",
+      // 퇴고는 고친 글 전체와 고친 점을 함께 써서 긴 글이면 몇 분이 걸린다.
+      long: request.task === "draft" || request.task === "revise",
       onDelta: (text) => send({ runId, type: "delta", text }),
       onStatus: (text) => send({ runId, type: "status", text }),
       onReset: () => send({ runId, type: "reset" }),

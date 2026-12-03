@@ -8,7 +8,7 @@ import { parseNote } from "@shared/note-parser";
 import { searchNotes } from "@shared/search";
 import { suggestTags } from "@shared/tag-suggest";
 import { BUILTIN_TEMPLATES } from "@shared/templates";
-import { decideDeployState, reviewTemplate, type ReviewPost } from "@shared/review";
+import { decideDeployState } from "@shared/review";
 import { splitFrontmatter } from "@shared/frontmatter";
 import type { HandyApi, NoteMeta, NotesChangedEvent } from "@shared/types";
 
@@ -63,6 +63,7 @@ export function createMockApi(): HandyApi {
   const emptyFolders = new Set<string>();
   const logListeners = new Set<(entry: LogEntry) => void>();
   let rules = "";
+  let reviseRules = "";
   const gitListeners = new Set<(event: GitEvent) => void>();
   let gitSettings: GitSettings = { ...DEFAULT_GIT_SETTINGS };
   let gitStatus: GitStatus = {
@@ -86,19 +87,40 @@ export function createMockApi(): HandyApi {
   return {
     platform: "mock",
     review: (() => {
-      const posts = new Map<string, ReviewPost>();
       let config: { repo: string | null; deploy: { kind: "vercel-version-json" | "cloudflare-version-json"; siteUrl: string } | null } = { repo: "/mock/handy-review", deploy: null };
       return {
         getConfig: async () => config,
         chooseRepo: async () => config,
         setDeploy: async (deploy) => (config = { ...config, deploy }),
-        list: async () => [...posts.values()].map((p) => ({ path: p.path, title: p.frontmatter.title, category: p.frontmatter.category, date: p.frontmatter.date })),
-        create: async (category, title) => { const p = reviewTemplate(category, title); posts.set(p.path, p); return p; },
-        read: async (path) => posts.get(path)!,
-        write: async (post) => { posts.set(post.path, post); },
-        saveImage: async (_postPath, name) => `./mock/${name}`,
-        publish: async () => ({ committed: true, sha: "mock000" }),
+        list: async () => [],
+        previewNote: async (notePath) => ({ path: `src/content/reviews/etc/2026-01-01-${notePath.replace(/\.md$/, "")}.md`, slug: "mock", date: "2026-01-01", markdown: "---\ntitle: mock\n---\n", warnings: [], replaces: null, current: null, changed: true }),
+        publishNote: async () => { throw new Error("미리보기 화면에서는 게시할 수 없어요."); },
+        publishNoteAndRecord: async () => { throw new Error("미리보기 화면에서는 게시할 수 없어요."); },
+        dashboard: async () => {
+          const now = Date.now();
+          const ago = (min: number) => new Date(now - min * 60_000).toISOString();
+          const status = { ...decideDeployState({ deployedSha: "a".repeat(40), remoteSha: "b".repeat(40), localSha: "b".repeat(40), behindBy: 1, localAhead: 0 }), deployedAt: ago(90), checkedAt: ago(0) };
+          return {
+            status,
+            siteUrl: "https://review.handykang.com",
+            buildCheck: "gh" as const,
+            commits: [
+              { sha: "b".repeat(40), subject: "리뷰: 화산귀환", date: ago(30), deployed: false, build: "failure" as const, buildUrl: "https://example.com/build" },
+              { sha: "a".repeat(40), subject: "리뷰: 전지적 독자 시점", date: ago(95), deployed: true, build: "success" as const, buildUrl: null },
+            ],
+            posts: [
+              { title: "화산귀환", category: "book" as const, notePath: "리뷰/화산귀환.md", postPath: "src/content/reviews/book/2026-01-02-화산귀환-비가.md", slug: "화산귀환-비가", state: "pending" as const, problems: [], commitSha: "b".repeat(40), commitDate: ago(30) },
+              { title: "전지적 독자 시점", category: "book" as const, notePath: "리뷰/전지적 독자 시점.md", postPath: "src/content/reviews/book/2026-01-01-전지적-독자-시점.md", slug: "전지적-독자-시점", state: "changed" as const, problems: [], commitSha: "a".repeat(40), commitDate: ago(95) },
+              { title: "새 리뷰", category: "etc" as const, notePath: "리뷰/새 리뷰.md", postPath: null, slug: null, state: "blocked" as const, problems: ["한줄평을 적어 주세요."], commitSha: null, commitDate: null },
+              { title: "유모차 비교", category: "baby" as const, notePath: null, postPath: "src/content/reviews/baby/2025-12-01-stroller.md", slug: "stroller", state: "live" as const, problems: [], commitSha: "a".repeat(40), commitDate: ago(400) },
+            ],
+          };
+        },
+        importPost: async (postPath) => ({ path: postPath, created: false }),
+        listSeries: async () => [],
         deployStatus: async () => ({ ...decideDeployState({ deployedSha: "aaaaaaa", remoteSha: "bbbbbbb", localSha: "bbbbbbb", behindBy: 1 }), checkedAt: new Date().toISOString() }),
+        repoStatus: async () => (config.repo ? { repo: config.repo, name: "handy-review", branch: "main", ahead: 0, behind: 0, changes: 0 } : null),
+        pull: async () => ({ repo: "/mock/handy-review", name: "handy-review", branch: "main", ahead: 0, behind: 0, changes: 0 }),
         reveal: async () => {},
       };
     })(),
@@ -244,12 +266,25 @@ export function createMockApi(): HandyApi {
       copy: async (html, text) => {
         await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) })]);
       },
+      capture: async () => {
+        throw new Error("브라우저 미리보기에서는 화면을 찍을 수 없어요");
+      },
+      saveImage: async (dataUrl, name) => {
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = name;
+        link.click();
+        return { path: name };
+      },
     },
     attachments: {
       list: async () => [],
       pick: async () => ({ imported: [], skipped: [] }),
       save: async (name) => ({ path: `attachments/${name}`, name, kind: "image", size: 0, mtime: Date.now() }),
       reveal: async () => {},
+      copyImage: async () => {
+        throw new Error("브라우저 미리보기에서는 그림을 복사할 수 없어요");
+      },
     },
     search: {
       query: async (query) =>
@@ -297,6 +332,10 @@ export function createMockApi(): HandyApi {
       set: async (content) => {
         rules = content;
       },
+      getRevise: async () => reviseRules,
+      setRevise: async (content) => {
+        reviseRules = content;
+      },
     },
     git: {
       // 브라우저 미리보기용: 지금 글에서 문단을 하나씩 뺀 가짜 버전을 만든다.
@@ -326,6 +365,13 @@ export function createMockApi(): HandyApi {
         gitStatus = { ...gitStatus, changes: [], ahead: nothing ? gitStatus.ahead : gitStatus.ahead + 1 };
         emitGit();
         return nothing ? { outcome: "nothing-to-commit", message: "커밋할 변경이 없어요." } : { outcome: "committed", message: "변경을 커밋했어요." };
+      },
+      commitPaths: async (paths) => {
+        const hit = gitStatus.changes.filter((change) => paths.includes(change.path));
+        if (hit.length === 0) return { outcome: "nothing-to-commit", message: "커밋할 변경이 없어요." };
+        gitStatus = { ...gitStatus, changes: gitStatus.changes.filter((change) => !paths.includes(change.path)), ahead: gitStatus.ahead + 1 };
+        emitGit();
+        return { outcome: "committed", message: "변경을 커밋했어요.", hash: "abc1234" };
       },
       pull: async () => ({ outcome: "up-to-date", message: "이미 최신이에요." }),
       push: async () => {

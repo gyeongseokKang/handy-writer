@@ -45,6 +45,7 @@ process.stdin.on("end", async () => {
   if (process.env.FAKE_CLAUDE_LOG) appendFileSync(process.env.FAKE_CLAUDE_LOG, JSON.stringify({ args, input }) + "\n");
 
   const out = (obj) => process.stdout.write(JSON.stringify(obj) + "\n");
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const delta = (text) => out({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text } } });
 
   if (input.includes("SLOW")) await new Promise((resolve) => setTimeout(resolve, 60_000));
@@ -89,14 +90,32 @@ process.stdin.on("end", async () => {
   }
 
   const text = input.match(/<text>\n([\s\S]*?)\n<\/text>/)?.[1];
+  // 퇴고: 실제 모델처럼 태그 밖에 생각을 쓰고, 고친 글과 고친 점을 태그로 나눠 답한다. 받은 퇴고 기준의 첫 줄을 고친 점에 드러낸다.
+  if (text !== undefined && input.includes("<revise_rules>")) {
+    const rule = input.match(/<revise_rules>\n([^\n]*)/)?.[1] ?? "";
+    const revised = text.replace(/정말 /g, "").replace(/사실 /g, "").replace(/^## 둘째$/m, "## 둘째: 매일 쓰는 이유");
+    const answer = `글을 읽어 보니 군더더기가 있다.\n<revised>\n${revised}</revised>\n<notes>\n- 정말 글쓰기가 → 글쓰기가 / 군더더기 '정말'을 뺌\n- 사실 매일 → 매일 / 군더더기 '사실'을 뺌, 기준: ${rule.replace(/^[-*]\s*/, "")}\n</notes>\n<suggestions>\n- 둘째 절이 짧으니 첫 절과 합치기 / 2문단 이하라서\n</suggestions>`;
+    // 실제 모델처럼 먼저 생각하고(진행 단계 표시를 시험할 수 있게 잠깐 멈춘다), 고친 글을 조금씩 쓴다.
+    out({ type: "stream_event", event: { type: "content_block_start", content_block: { type: "thinking" } } });
+    await pause(1500);
+    const cut = answer.indexOf("<revised>") + 12;
+    delta(answer.slice(0, cut));
+    await pause(1000);
+    delta(answer.slice(cut));
+    return out({ type: "result", subtype: "success", is_error: false, result: answer });
+  }
   const result =
     text !== undefined
       ? text.replace(/않계/g, "안 계").replace(/되돌아 왔다/g, "되돌아왔다")
       : "이어서 쓴 문장입니다. 자세한 내용은 [[글쓰기 규칙]]을 참고하세요.";
 
-  const mid = Math.ceil(result.length / 2);
-  delta(result.slice(0, mid));
-  delta(result.slice(mid));
-  out({ type: "result", subtype: "success", is_error: false, result });
+  // 이어쓰기는 실제 모델처럼 태그 밖에 생각을 늘어놓고 <continuation> 안에 답을 쓴다 (앱이 태그 안만 쓰는지 시험).
+  const answer = text === undefined && input.includes("<continuation>")
+    ? `이 문단은 소제목 아래에 있고 after와 이어져야 한다.\n<continuation>\n${result}</continuation>\n그러니 이렇게 쓰면 된다.`
+    : result;
+  const mid = Math.ceil(answer.length / 2);
+  delta(answer.slice(0, mid));
+  delta(answer.slice(mid));
+  out({ type: "result", subtype: "success", is_error: false, result: answer });
 });
 }

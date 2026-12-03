@@ -1,6 +1,7 @@
 import type { EmbedAttrs } from "@shared/attachments";
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
-import { ExternalLink, FileQuestion, FileText } from "lucide-react";
+import { Check, Copy, ExternalLink, FileQuestion, FileText } from "lucide-react";
+import { toast } from "sonner";
 import { useEffect, useState } from "react";
 
 import { useEmbedSource } from "@/entities/note/model/use-embed-source";
@@ -9,6 +10,8 @@ import { api } from "@/shared/api/handy-api";
 import { cn } from "@/shared/lib/utils";
 
 import { loadNoteEmbed, type NoteEmbedResult } from "../lib/note-embed";
+import { useEmbedStore } from "@/entities/note/model/use-embed-store";
+import { useUiStore } from "@/entities/note/model/use-ui-store";
 
 /** 다른 글(또는 그 글의 한 절)을 읽기 전용으로 펼쳐 보여 준다. 그 글이 저장되면 다시 읽는다. */
 function NoteEmbed({ target }: { target: string }) {
@@ -55,6 +58,33 @@ function NoteEmbed({ target }: { target: string }) {
   );
 }
 
+/** 그림 오른쪽 위의 복사 버튼: 그림 파일을 찾아 그림 그대로 클립보드에 넣는다. */
+function ImageCopyButton({ path }: { path: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  return (
+    <button
+      type="button"
+      className="embed-copy"
+      aria-label="그림 복사"
+      title="그림 복사 (다른 앱에 바로 붙여 넣을 수 있어요)"
+      // 그림이 선택되거나 첨부 설정이 열리지 않게 한다.
+      onMouseDown={(event) => { event.preventDefault(); event.stopPropagation(); }}
+      onClick={(event) => {
+        event.stopPropagation();
+        api.attachments.copyImage(path).then(() => setCopied(true), (error: unknown) => toast.error(`그림을 복사하지 못했어요: ${error instanceof Error ? error.message : String(error)}`));
+      }}
+    >
+      {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+      {copied ? "복사됨" : "복사"}
+    </button>
+  );
+}
+
 export function EmbedView({ node, selected }: ReactNodeViewProps) {
   const { target, label, width, height } = node.attrs as EmbedAttrs;
   const source = useEmbedSource(target);
@@ -89,15 +119,25 @@ export function EmbedView({ node, selected }: ReactNodeViewProps) {
     );
   }
 
+  // 이미지·영상을 누르면 오른쪽 첨부 탭에서 그 항목의 설정(라벨·크기)을 연다. 가운데 글의 첨부만 (분할 화면 글은 목록에 없다).
+  const uid = node.attrs["uid"] as string | null;
+  const revealSettings = () => {
+    if (!uid || source.type === "note" || source.type === "missing" || !useEmbedStore.getState().items.some((item) => item.uid === uid)) return;
+    useUiStore.getState().setRightTab("files");
+    useEmbedStore.getState().reveal(uid);
+  };
+
   return (
     <NodeViewWrapper
       as="span"
       className={cn("embed", selected && "embed-selected")}
+      onClick={revealSettings}
       style={source.type === "note" || (width === null && (source.kind === "image" || source.kind === "video")) ? { display: "block", width: "100%" } : undefined}
       data-embed-view={source.kind}
       contentEditable={false}
     >
       {body}
+      {source.type !== "note" && source.type !== "missing" && source.kind === "image" && source.meta && <ImageCopyButton path={source.meta.path} />}
       {label && source.type !== "note" && source.type !== "missing" && <span className="embed-caption">{label}</span>}
     </NodeViewWrapper>
   );

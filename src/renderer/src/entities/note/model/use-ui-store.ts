@@ -17,7 +17,42 @@ function readEditorWidth() {
   }
 }
 
+const SIDEBAR_WIDTH_KEY = "handy-writer:sidebar-width";
+/** 왼쪽 사이드바 너비(px). 오른쪽 가장자리를 끌어 바꾸고 이 컴퓨터에 기억한다. */
+export const DEFAULT_SIDEBAR_WIDTH = 256;
+export const MIN_SIDEBAR_WIDTH = 200;
+export const MAX_SIDEBAR_WIDTH = 480;
+
+const clampSidebarWidth = (width: number) => Math.round(Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, width)));
+
+const RIGHT_PANEL_WIDTH_KEY = "handy-writer:right-panel-width";
+/** 오른쪽 패널(연결·첨부·AI·맞춤법·Git) 너비(px). 왼쪽 가장자리를 끌어 바꾸고 이 컴퓨터에 기억한다. */
+export const DEFAULT_RIGHT_PANEL_WIDTH = 320;
+export const MIN_RIGHT_PANEL_WIDTH = 260;
+export const MAX_RIGHT_PANEL_WIDTH = 640;
+
+const clampRightPanelWidth = (width: number) => Math.round(Math.min(MAX_RIGHT_PANEL_WIDTH, Math.max(MIN_RIGHT_PANEL_WIDTH, width)));
+
+function readRightPanelWidth() {
+  try {
+    const value = Number(localStorage.getItem(RIGHT_PANEL_WIDTH_KEY));
+    return value > 0 ? clampRightPanelWidth(value) : DEFAULT_RIGHT_PANEL_WIDTH;
+  } catch {
+    return DEFAULT_RIGHT_PANEL_WIDTH;
+  }
+}
+
+function readSidebarWidth() {
+  try {
+    const value = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY));
+    return value > 0 ? clampSidebarWidth(value) : DEFAULT_SIDEBAR_WIDTH;
+  } catch {
+    return DEFAULT_SIDEBAR_WIDTH;
+  }
+}
+
 const OUTLINE_PINNED_KEY = "handy-writer:outline-pinned";
+const SIDEBAR_OPEN_KEY = "handy-writer:sidebar-open";
 const TAB_PER_CLICK_KEY = "handy-writer:tab-per-click";
 const FOCUS_DIM_KEY = "handy-writer:focus-dim";
 const TYPEWRITER_KEY = "handy-writer:typewriter";
@@ -52,6 +87,8 @@ interface UiState {
   sidebarView: SidebarView;
   selectedTag: string | null;
   rightPanelOpen: boolean;
+  /** 왼쪽 사이드바를 펼쳤는지 (이 컴퓨터에 기억) */
+  sidebarOpen: boolean;
   /** 창이 좁아서 오른쪽 패널을 저절로 접었는지. 다시 넓어지면 펼친다. 손으로 열고 닫으면 풀린다. */
   rightPanelAutoClosed: boolean;
   /** 지금 에디터에 보내는 요청 (명령 팔레트 등에서). seq가 바뀌면 단축키 대상 에디터가 처리한다. */
@@ -59,7 +96,6 @@ interface UiState {
   /** 설정 창, 단축키 안내, 문장 다듬기 설정, 시작 안내 */
   settingsOpen: boolean;
   shortcutsOpen: boolean;
-  reviewOpen: boolean;
   styleSettingsOpen: boolean;
   onboardingOpen: boolean;
   /** 원고 창에 띄운 폴더 (""은 작업 폴더 전체, null이면 닫힘) */
@@ -94,12 +130,15 @@ interface UiState {
   pendingFind: string | null;
   /** 글 칸의 최대 너비(px). 양쪽 손잡이로 조절하고 이 컴퓨터에 기억한다. */
   editorWidth: number;
+  /** 왼쪽 사이드바 너비(px). 오른쪽 가장자리 손잡이로 조절하고 이 컴퓨터에 기억한다. */
+  sidebarWidth: number;
+  rightPanelWidth: number;
   /** 변경 기록 화면에서 보고 있는 글 */
   historyTarget: { path: string; name: string } | null;
   /** 링크에서 글 가져오기 창. new: 새 글로, insert: 지금 글의 커서 아래에 넣는 것을 먼저 권한다. */
   extract: { mode: "new" | "insert" } | null;
-  /** 단축키(찾기, 복사 등)가 향할 에디터. 분할 화면이면 마지막으로 포커스한 쪽 */
-  focusedPane: "main" | "side";
+  /** 단축키(찾기, 복사 등)가 향할 에디터: "main" 또는 분할 화면 글의 경로 (마지막으로 포커스한 쪽) */
+  focusedPane: string;
 
   setView: (view: MainView) => void;
   setSidebarView: (view: SidebarView) => void;
@@ -107,12 +146,12 @@ interface UiState {
   /** 태그 목록에서 해당 태그를 펼쳐 보여준다. */
   showTag: (tag: string) => void;
   toggleRightPanel: () => void;
+  toggleSidebar: () => void;
   /** 창 너비가 바뀔 때 부른다. 좁으면 오른쪽 패널을 접고, 다시 넓어지면 저절로 접었던 것만 펼친다. */
   setNarrow: (narrow: boolean) => void;
   requestEditor: (kind: EditorRequestKind) => void;
   setSettingsOpen: (open: boolean) => void;
   setShortcutsOpen: (open: boolean) => void;
-  setReviewOpen: (open: boolean) => void;
   setStyleSettingsOpen: (open: boolean) => void;
   setOnboardingOpen: (open: boolean) => void;
   setManuscriptFolder: (folder: string | null) => void;
@@ -132,8 +171,12 @@ interface UiState {
   setPaletteOpen: (open: boolean, initial?: string) => void;
   setPendingFind: (term: string | null) => void;
   setEditorWidth: (width: number) => void;
+  /** persist가 false면 화면에만 반영한다(끄는 동안). 끝날 때 한 번 저장한다. */
+  setSidebarWidth: (width: number, persist?: boolean) => void;
+  /** persist가 false면 화면에만 반영한다(끄는 동안). 끝날 때 한 번 저장한다. */
+  setRightPanelWidth: (width: number, persist?: boolean) => void;
   setHistoryTarget: (target: { path: string; name: string } | null) => void;
-  setFocusedPane: (pane: "main" | "side") => void;
+  setFocusedPane: (pane: string) => void;
   setExtract: (extract: { mode: "new" | "insert" } | null) => void;
 }
 
@@ -142,11 +185,11 @@ export const useUiStore = create<UiState>((set) => ({
   sidebarView: "notes",
   selectedTag: null,
   rightPanelOpen: true,
+  sidebarOpen: readFlag(SIDEBAR_OPEN_KEY),
   rightPanelAutoClosed: false,
   editorRequest: null,
   settingsOpen: false,
   shortcutsOpen: false,
-  reviewOpen: false,
   styleSettingsOpen: false,
   onboardingOpen: false,
   manuscriptFolder: null,
@@ -170,6 +213,8 @@ export const useUiStore = create<UiState>((set) => ({
   paletteInitial: "",
   pendingFind: null,
   editorWidth: readEditorWidth(),
+  sidebarWidth: readSidebarWidth(),
+  rightPanelWidth: readRightPanelWidth(),
   historyTarget: null,
   focusedPane: "main",
   extract: null,
@@ -179,6 +224,10 @@ export const useUiStore = create<UiState>((set) => ({
   selectTag: (selectedTag) => set({ selectedTag }),
   showTag: (tag) => set({ sidebarView: "tags", selectedTag: tag, view: "editor" }),
   toggleRightPanel: () => set((state) => ({ rightPanelOpen: !state.rightPanelOpen, rightPanelAutoClosed: false })),
+  toggleSidebar: () => set((state) => {
+    saveFlag(SIDEBAR_OPEN_KEY, !state.sidebarOpen);
+    return { sidebarOpen: !state.sidebarOpen };
+  }),
   setNarrow: (narrow) =>
     set((state) => {
       if (narrow && state.rightPanelOpen) return { rightPanelOpen: false, rightPanelAutoClosed: true };
@@ -188,7 +237,6 @@ export const useUiStore = create<UiState>((set) => ({
   requestEditor: (kind) => set((state) => ({ editorRequest: { kind, seq: (state.editorRequest?.seq ?? 0) + 1 } })),
   setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
   setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
-  setReviewOpen: (reviewOpen) => set({ reviewOpen }),
   setStyleSettingsOpen: (styleSettingsOpen) => set({ styleSettingsOpen }),
   setOnboardingOpen: (onboardingOpen) => set({ onboardingOpen }),
   setManuscriptFolder: (manuscriptFolder) => set({ manuscriptFolder }),
@@ -220,6 +268,26 @@ export const useUiStore = create<UiState>((set) => ({
     set({ editorWidth });
     try {
       localStorage.setItem(EDITOR_WIDTH_KEY, String(editorWidth));
+    } catch {
+      // 저장소를 못 써도 이번 실행에서는 적용된다.
+    }
+  },
+  setSidebarWidth: (width, persist = true) => {
+    const sidebarWidth = clampSidebarWidth(width);
+    set({ sidebarWidth });
+    if (!persist) return;
+    try {
+      localStorage.setItem(SIDEBAR_WIDTH_KEY, String(sidebarWidth));
+    } catch {
+      // 저장소를 못 써도 이번 실행에서는 적용된다.
+    }
+  },
+  setRightPanelWidth: (width, persist = true) => {
+    const rightPanelWidth = clampRightPanelWidth(width);
+    set({ rightPanelWidth });
+    if (!persist) return;
+    try {
+      localStorage.setItem(RIGHT_PANEL_WIDTH_KEY, String(rightPanelWidth));
     } catch {
       // 저장소를 못 써도 이번 실행에서는 적용된다.
     }

@@ -12,7 +12,7 @@ import { useOutlineStore } from "@/entities/note/model/use-outline-store";
 import { useSpellStore } from "@/entities/note/model/use-spell-store";
 import { useNoteIndexStore } from "@/entities/note-index/model/use-note-index-store";
 import { useUiStore } from "@/entities/note/model/use-ui-store";
-import { linkTargetToName, useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
+import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { api } from "@/shared/api/handy-api";
 import { serializeNote, splitFrontmatter } from "@shared/frontmatter";
 import { addFrontmatterTags } from "@shared/frontmatter-tags";
@@ -21,6 +21,9 @@ import { issueKey } from "@shared/spellcheck";
 import { registerFlusher } from "@/shared/lib/pending-saves";
 import { cn } from "@/shared/lib/utils";
 import { WritingToday } from "@/features/writing-stats/ui/writing-today";
+import { ContinueCard } from "@/features/ai/ui/continue-card";
+import { useReadAloudEditor } from "@/features/read-aloud/model/use-read-aloud";
+import { ReadAloudBar } from "@/features/read-aloud/ui/read-aloud";
 
 import { createExtensions } from "../lib/create-extensions";
 import { createEditorBridge } from "../lib/editor-bridge";
@@ -31,6 +34,8 @@ import { SPELL_REFRESH, type SpellTarget } from "../lib/spell-check";
 import { ContextMenu } from "@/shared/ui/context-menu";
 import { BlockMenu, selectBlock, type BlockTarget } from "./block-menu";
 import { BubbleToolbar } from "./bubble-toolbar";
+import { ImageRowBar } from "./image-row-bar";
+import { ScrollPeek } from "./scroll-peek";
 import { EditorWidthHandles } from "./editor-width-handles";
 import { ConflictBar } from "./conflict-bar";
 import { FindBar } from "./find-bar";
@@ -156,6 +161,7 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
       timerRef.current = window.setTimeout(() => void flushRef.current(), SAVE_DELAY_MS);
     },
   });
+  useReadAloudEditor(editor, isMain);
 
   // 저장 실패와 바깥 변경 충돌. 둘 다 디스크에 쓰지 못한 내용이 남아 있다는 뜻이다.
   const statusRef = useRef<SaveStatus>("loading");
@@ -270,7 +276,12 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
   // AI 패널이 선택한 글을 읽고 결과를 적용할 수 있게 에디터를 등록
   useEffect(() => {
     if (!editor || !isMain) return;
-    const bridge = createEditorBridge(editor, () => nameRef.current, { addTags: (tags) => addTagsRef.current(tags) });
+    const bridge = createEditorBridge(editor, () => nameRef.current, {
+      addTags: (tags) => addTagsRef.current(tags),
+      getFrontmatter: () => frontmatterRef.current,
+      setFrontmatter: (next) => changeFrontmatterRef.current(next),
+      flush: () => flushRef.current(),
+    });
     useEditorBridge.getState().setBridge(bridge);
     // 첨부 패널이 보여줄 임베드 목록과 목차를 글이 바뀔 때마다 갱신한다.
     const syncEmbeds = () => {
@@ -291,6 +302,7 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
       editor.off("selectionUpdate", syncActiveHeading);
       if (useEditorBridge.getState().bridge === bridge) {
         useEditorBridge.getState().setBridge(null);
+        useEditorBridge.getState().setFrontmatter("");
         useEmbedStore.getState().setItems([]);
         useOutlineStore.getState().setHeadings([]);
         useOutlineStore.getState().setActivePos(null);
@@ -316,14 +328,14 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
   // 분할 화면에서 단축키가 마지막으로 만진 에디터로 가게 한다.
   useEffect(() => {
     if (!editor) return;
-    const onFocus = () => useUiStore.getState().setFocusedPane(pane);
+    const onFocus = () => useUiStore.getState().setFocusedPane(isMain ? "main" : path);
     editor.on("focus", onFocus);
     return () => {
       editor.off("focus", onFocus);
     };
-  }, [editor, pane]);
+  }, [editor, pane, path]);
   // 분할 화면이 없으면 가운데 에디터가 언제나 단축키를 받는다.
-  const isShortcutTarget = () => (isMain && !useWorkspaceStore.getState().splitPath) || useUiStore.getState().focusedPane === pane;
+  const isShortcutTarget = () => (isMain && useWorkspaceStore.getState().splitPaths.length === 0) || useUiStore.getState().focusedPane === (isMain ? "main" : path);
 
   // 오른쪽 패널의 태그 추가: frontmatter의 tags에 더하고 바로 저장한다.
   const addTagsRef = useRef<(tags: string[]) => void>(() => {});
@@ -346,11 +358,18 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
   const pages = usePageEstimate(editor, path, name);
   const [pageBreaksShown, togglePageBreaks] = usePageBreaksShown();
   const changeFrontmatter = (next: string) => {
+    if (next === frontmatterRef.current) return;
     frontmatterRef.current = next;
     setFrontmatter(next);
     dirtyRef.current = true;
     void flushRef.current();
   };
+  const changeFrontmatterRef = useRef(changeFrontmatter);
+  changeFrontmatterRef.current = changeFrontmatter;
+  // 오른쪽 리뷰 패널이 지금 글의 frontmatter를 따라 그리도록 알린다.
+  useEffect(() => {
+    if (isMain) useEditorBridge.getState().setFrontmatter(frontmatter);
+  }, [frontmatter, isMain]);
 
   const changeGoal = (goal: WritingGoal | null) => {
     const next = setFrontmatterLine(frontmatterRef.current, "goal", goal ? formatGoal(goal) : null);
@@ -577,7 +596,9 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
           </div>
         </div>
       </div>
-      <BubbleToolbar editor={editor} />
+      <BubbleToolbar editor={editor} ai={isMain} />
+      <ImageRowBar editor={editor} />
+      <ScrollPeek columnRef={columnRef} />
       {imageMenu && (
         <ContextMenu
           x={imageMenu.x}
@@ -589,6 +610,8 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
       )}
       {blockMenu && <BlockMenu editor={editor} target={blockMenu.target} x={blockMenu.x} y={blockMenu.y} onClose={() => setBlockMenu(null)} />}
       <TableMenu editor={editor} />
+      {isMain && editor && <ContinueCard editor={editor} path={path} />}
+      {isMain && <ReadAloudBar />}
       {spellTarget && (
         <SpellPopover
           target={spellTarget}
@@ -608,7 +631,6 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
       {/* 떠 있는 목차와 겹치지 않게 아래 막대 바로 위에 띄운다. */}
       {conflict && <ConflictBar mine={serializeNote(frontmatterRef.current, toMarkdown())} theirs={conflict.theirs} onResolve={resolveConflict} />}
       <footer className={cn("flex min-w-0 items-center gap-3 border-t px-6 py-1.5 text-xs whitespace-nowrap text-muted-foreground transition-opacity @max-[28rem]:gap-1.5 @max-[28rem]:px-3 [&>*]:shrink-0", focusMode && "opacity-25 focus-within:opacity-100 hover:opacity-100")}>
-        <span className="min-w-0 !shrink truncate @max-[28rem]:hidden">{linkTargetToName(name)}</span>
         <TextCount editor={editor} goal={parseGoal(frontmatter)} onGoalChange={changeGoal} />
         <PageCount estimate={pages} shown={pageBreaksShown} onToggle={togglePageBreaks} />
         {isMain && <WritingToday />}

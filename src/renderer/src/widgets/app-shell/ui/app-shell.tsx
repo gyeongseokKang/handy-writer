@@ -1,4 +1,4 @@
-import { Download, FilePlus2, FolderOpen, Minimize2, PenLine, Sparkles, Star } from "lucide-react";
+import { Download, FilePlus2, FolderOpen, Minimize2, PanelLeft, PenLine, Sparkles, Star } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
@@ -9,6 +9,7 @@ import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { useLogStore } from "@/entities/log/model/use-log-store";
 import { api } from "@/shared/api/handy-api";
 import { flushAll, unsavedPaths } from "@/shared/lib/pending-saves";
+import { saveAndCommit } from "../model/save-commit";
 import { shortcutLabel } from "@/shared/lib/shortcut";
 import { DraftDialog } from "@/features/draft/ui/draft-dialog";
 import { LogPanel } from "@/features/log/ui/log-panel";
@@ -16,6 +17,7 @@ import { NoteEditor } from "@/features/editor/ui/note-editor";
 import { ExtractDialog } from "@/features/editor/ui/extract-dialog";
 import { StyleSettings } from "@/features/editor/ui/style-settings";
 import { HistoryView } from "@/features/history/ui/history-view";
+import { RevisionView } from "@/features/ai/ui/revision-view";
 import { GraphView } from "@/features/graph/ui/graph-view";
 import { Sidebar } from "@/features/note-list/ui/sidebar";
 import { OutlinePanel } from "@/features/outline/ui/outline-panel";
@@ -33,7 +35,7 @@ import { RightPanel } from "./right-panel";
 import { HelpDialog } from "./help-dialog";
 import { SettingsDialog } from "./settings-dialog";
 import { ShortcutsDialog } from "./shortcuts-dialog";
-import { ReviewDialog } from "@/features/review/ui/review-dialog";
+import { createReviewNote } from "@/features/review/model/review-actions";
 
 /** 글을 붙여넣을 수 있는 자리인지 (입력 칸이나 에디터) */
 function isEditable(el: Element | null) {
@@ -83,7 +85,7 @@ function EmptyEditor() {
         <Button variant="outline" size="sm" onClick={() => useUiStore.getState().setExtract({ mode: "new" })}>
           <Download /> 링크에서 가져오기
         </Button>
-        <Button variant="outline" size="sm" onClick={() => useUiStore.getState().setReviewOpen(true)}>
+        <Button variant="outline" size="sm" onClick={() => void createReviewNote()}>
           <Star /> 리뷰 쓰기
         </Button>
       </div>
@@ -103,12 +105,12 @@ export function AppShell() {
   const extract = useUiStore((state) => state.extract);
   const settingsOpen = useUiStore((state) => state.settingsOpen);
   const shortcutsOpen = useUiStore((state) => state.shortcutsOpen);
-  const reviewOpen = useUiStore((state) => state.reviewOpen);
   const styleSettingsOpen = useUiStore((state) => state.styleSettingsOpen);
   const onboardingOpen = useUiStore((state) => state.onboardingOpen);
   const manuscriptFolder = useUiStore((state) => state.manuscriptFolder);
   const helpOpen = useUiStore((state) => state.helpOpen);
   const focusMode = useUiStore((state) => state.focusMode && state.view === "editor");
+  const sidebarOpen = useUiStore((state) => state.sidebarOpen);
   const logOpen = useLogStore((state) => state.open);
   const activeName = useWorkspaceStore((state) => state.notes.find((note) => note.path === state.activePath)?.name);
 
@@ -116,9 +118,10 @@ export function AppShell() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || !event.shiftKey || event.altKey || event.key.toLowerCase() !== "h") return;
-      const { activePath, splitPath, notes } = useWorkspaceStore.getState();
+      const { activePath, splitPaths, notes } = useWorkspaceStore.getState();
       // 분할 화면이면 마지막으로 만진 쪽 글의 기록을 연다.
-      const target = splitPath && useUiStore.getState().focusedPane === "side" ? splitPath : activePath;
+      const focused = useUiStore.getState().focusedPane;
+      const target = splitPaths.includes(focused) ? focused : activePath;
       const note = notes.find((n) => n.path === target);
       if (!note) return;
       event.preventDefault();
@@ -139,8 +142,19 @@ export function AppShell() {
         void ws.cycleTab(event.shiftKey ? -1 : 1);
         return;
       }
+      // Cmd/Ctrl+Alt+[ 왼쪽 사이드바, Cmd/Ctrl+Alt+] 오른쪽 패널 접기·펴기 (Alt를 누르면 글자가 바뀌어서 키 자리로 본다)
+      if ((event.metaKey || event.ctrlKey) && event.altKey && !event.shiftKey && (event.code === "BracketLeft" || event.code === "BracketRight")) {
+        event.preventDefault();
+        if (event.code === "BracketLeft") useUiStore.getState().toggleSidebar();
+        else useUiStore.getState().toggleRightPanel();
+        return;
+      }
       if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
-      if (event.key === "\\") {
+      if (event.key.toLowerCase() === "s") {
+        // 저장은 늘 저절로 된다. Cmd/Ctrl+S는 지금 글을 커밋해 '여기까지'를 기록에 남긴다.
+        event.preventDefault();
+        void saveAndCommit();
+      } else if (event.key === "\\") {
         event.preventDefault();
         toggleSplit();
       } else if (/^[1-9]$/.test(event.key) && ws.tabs.length > 0) {
@@ -249,7 +263,7 @@ export function AppShell() {
 
   return (
     <div className="flex h-screen">
-      {!focusMode && <Sidebar />}
+      {!focusMode && (sidebarOpen ? <Sidebar /> : <SidebarRail />)}
       <main className="relative flex min-w-0 flex-1 flex-col">
         {focusMode && (
           <button
@@ -286,12 +300,29 @@ export function AppShell() {
       {extract && <ExtractDialog mode={extract.mode} />}
       {settingsOpen && <SettingsDialog />}
       {shortcutsOpen && <ShortcutsDialog />}
-      {reviewOpen && <ReviewDialog />}
       {styleSettingsOpen && <StyleSettings onClose={() => useUiStore.getState().setStyleSettingsOpen(false)} />}
       {onboardingOpen && <OnboardingDialog />}
       {helpOpen && <HelpDialog />}
       {manuscriptFolder !== null && <ManuscriptDialog key={manuscriptFolder} folder={manuscriptFolder} />}
+      <RevisionView />
       {historyTarget && <HistoryView key={historyTarget.path} path={historyTarget.path} name={historyTarget.name} />}
+    </div>
+  );
+}
+
+/** 사이드바를 접었을 때 왼쪽에 남는 좁은 줄. 누르면 다시 펼친다. */
+function SidebarRail() {
+  return (
+    <div className="flex h-full w-10 shrink-0 flex-col items-center border-r bg-muted/40 pt-3">
+      <button
+        type="button"
+        aria-label="사이드바 열기"
+        title={`사이드바 열기 (${shortcutLabel("Mod+Alt+[")})`}
+        onClick={() => useUiStore.getState().toggleSidebar()}
+        className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+      >
+        <PanelLeft className="size-4" />
+      </button>
     </div>
   );
 }

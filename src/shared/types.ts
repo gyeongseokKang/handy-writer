@@ -1,4 +1,5 @@
-import type { DeployProviderInfo, DeployStatus, ReviewCategory, ReviewPost, ReviewPostSummary } from "./review";
+import type { DeployProviderInfo, DeployStatus, ReviewDashboard, ReviewPostSummary, ReviewRepoStatus } from "./review";
+import type { ReviewNotePreview, ReviewNotePublishResult, ReviewSeriesEntry } from "./review-note";
 import type { AiEvent, AiLoginEvent, AiLoginKind, AiRequest, AiStatus } from "./ai";
 import type { AttachmentMeta } from "./attachments";
 import type { ProjectSource, YoutubeSource } from "./draft-sources";
@@ -63,12 +64,23 @@ export interface HandyApi {
     chooseRepo: () => Promise<ReviewConfig>;
     setDeploy: (deploy: DeployProviderInfo | null) => Promise<ReviewConfig>;
     list: () => Promise<ReviewPostSummary[]>;
-    create: (category: ReviewCategory, title: string) => Promise<ReviewPost>;
-    read: (path: string) => Promise<ReviewPost>;
-    write: (post: ReviewPost) => Promise<void>;
-    saveImage: (postPath: string, name: string, data: Uint8Array) => Promise<string>;
-    publish: (postPath: string) => Promise<{ committed: boolean; sha: string }>;
+    /** 작업 폴더 글을 리뷰 글로 바꾼 모습 (아무것도 쓰지 않는다) */
+    previewNote: (notePath: string) => Promise<ReviewNotePreview>;
+    /** 작업 폴더 글을 리뷰 글로 바꿔 저장소에 쓰고 커밋·푸시한다 */
+    publishNote: (notePath: string) => Promise<ReviewNotePublishResult>;
+    /** 게시하고 결과(slug·date·published)를 글 파일 frontmatter에도 적는다 (대시보드에서 한꺼번에 게시할 때) */
+    publishNoteAndRecord: (notePath: string) => Promise<ReviewNotePublishResult>;
+    /** 배포 대시보드: 사이트 배포 버전, 최근 커밋과 빌드 결과, 글마다 반영 상태 */
+    dashboard: () => Promise<ReviewDashboard>;
+    /** 저장소의 리뷰 글을 작업 폴더의 글로 가져온다 */
+    importPost: (postPath: string) => Promise<{ path: string; created: boolean }>;
+    /** 작업 폴더에서 시리즈를 적은 리뷰 글들 */
+    listSeries: () => Promise<ReviewSeriesEntry[]>;
     deployStatus: () => Promise<DeployStatus>;
+    /** 리뷰 저장소의 브랜치와 올릴·받을 커밋 수. 저장소를 안 골랐으면 null */
+    repoStatus: () => Promise<ReviewRepoStatus | null>;
+    /** 리뷰 저장소에서 원격의 새 커밋을 받는다(빨리 감기만) */
+    pull: () => Promise<ReviewRepoStatus>;
     reveal: (path: string) => Promise<void>;
   };
   workspace: {
@@ -105,6 +117,10 @@ export interface HandyApi {
     reveal: (path: string) => Promise<void>;
     /** 글을 서식 있는 HTML과 일반 글로 클립보드에 넣는다. 작업 폴더 이미지는 HTML 안에 넣는다. */
     copy: (html: string, text: string) => Promise<void>;
+    /** 창의 화면 기준 사각형을 보이는 그대로 찍어 PNG data URL로 돌려준다. */
+    capture: (rect: { x: number; y: number; width: number; height: number }) => Promise<string>;
+    /** PNG(data URL)를 저장 위치를 물어 저장하고 클립보드에도 넣는다. 취소하면 path가 null */
+    saveImage: (dataUrl: string, name: string) => Promise<ExportResult>;
   };
   index: {
     get: () => Promise<NoteIndexEntry[]>;
@@ -115,6 +131,8 @@ export interface HandyApi {
     pick: () => Promise<AttachmentImportResult>;
     /** 붙여넣거나 끌어다 놓은 파일의 내용을 attachments/ 에 저장한다. */
     save: (name: string, data: Uint8Array) => Promise<AttachmentMeta>;
+    /** 작업 폴더의 그림 파일을 찾아 그림(PNG)으로 클립보드에 넣는다. */
+    copyImage: (path: string) => Promise<void>;
     reveal: (path: string) => Promise<void>;
   };
   search: {
@@ -142,6 +160,9 @@ export interface HandyApi {
   rules: {
     get: () => Promise<string>;
     set: (content: string) => Promise<void>;
+    /** 퇴고 룰 (`.handy-writer/revise-rules.md`) */
+    getRevise: () => Promise<string>;
+    setRevise: (content: string) => Promise<void>;
   };
   extract: {
     /** 웹 페이지의 본문(유튜브면 설명·자막)을 뽑는다. */
@@ -173,6 +194,8 @@ export interface HandyApi {
     init: () => Promise<GitStatus>;
     setRemote: (url: string) => Promise<GitStatus>;
     commit: (message: string) => Promise<GitOpResult>;
+    /** 정한 파일만 커밋한다(푸시 안 함). 커밋했으면 짧은 해시를 돌려준다 */
+    commitPaths: (paths: string[], message: string) => Promise<GitOpResult & { hash?: string }>;
     pull: () => Promise<GitOpResult>;
     push: () => Promise<GitOpResult>;
     /** 내 변경을 백업 브랜치에 남기고 원격과 똑같이 맞춘다 */
@@ -234,12 +257,15 @@ export const IPC = {
   reviewChooseRepo: "review:choose-repo",
   reviewSetDeploy: "review:set-deploy",
   reviewList: "review:list",
-  reviewCreate: "review:create",
-  reviewRead: "review:read",
-  reviewWrite: "review:write",
-  reviewSaveImage: "review:save-image",
-  reviewPublish: "review:publish",
+  reviewPreviewNote: "review:preview-note",
+  reviewPublishNote: "review:publish-note",
+  reviewPublishNoteAndRecord: "review:publish-note-and-record",
+  reviewDashboard: "review:dashboard",
+  reviewImport: "review:import",
+  reviewListSeries: "review:list-series",
   reviewDeployStatus: "review:deploy-status",
+  reviewRepoStatus: "review:repo-status",
+  reviewPull: "review:pull",
   reviewReveal: "review:reveal",
   workspaceGet: "workspace:get",
   workspaceChoose: "workspace:choose",
@@ -261,6 +287,8 @@ export const IPC = {
   exportNote: "export:note",
   exportReveal: "export:reveal",
   exportCopy: "export:copy",
+  exportCapture: "export:capture",
+  exportSaveImage: "export:save-image",
   indexGet: "index:get",
   searchQuery: "search:query",
   spellCheck: "spell:check",
@@ -280,8 +308,11 @@ export const IPC = {
   attachmentsPick: "attachments:pick",
   attachmentsSave: "attachments:save",
   attachmentsReveal: "attachments:reveal",
+  attachmentsCopyImage: "attachments:copy-image",
   rulesGet: "rules:get",
   rulesSet: "rules:set",
+  reviseRulesGet: "rules:get-revise",
+  reviseRulesSet: "rules:set-revise",
   extractFromUrl: "extract:from-url",
   tagsSuggest: "tags:suggest",
   writingStatsGet: "writing-stats:get",
@@ -294,6 +325,7 @@ export const IPC = {
   gitInit: "git:init",
   gitSetRemote: "git:set-remote",
   gitCommit: "git:commit",
+  gitCommitPaths: "git:commit-paths",
   gitPull: "git:pull",
   gitPush: "git:push",
   gitForcePull: "git:force-pull",
