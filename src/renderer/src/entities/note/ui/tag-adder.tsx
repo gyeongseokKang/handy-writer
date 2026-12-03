@@ -72,7 +72,7 @@ export function TagAdder({ path, currentTags, getText, onAdd, variant = "chip" }
           variant === "chip" ? "border border-dashed" : "opacity-70 hover:opacity-100",
         )}
       >
-        <Plus className="size-3" /> {t("태그")}
+        <Plus className="size-3" /> {t("태그::add")}
       </button>
     );
   }

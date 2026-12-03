@@ -513,7 +513,7 @@ export function ReviewSection() {
             {REVIEW_CATEGORIES.map((c) => <option key={c} value={c}>{t(REVIEW_CATEGORY_LABEL[c])}</option>)}
           </select>
         </Field>
-        <Field label="가격"><input className={input} value={fm.price ?? ""} placeholder={t("선택")} onChange={(e) => patch({ price: e.target.value })} /></Field>
+        <Field label="가격"><input className={input} value={fm.price ?? ""} placeholder={t("선택::optional")} onChange={(e) => patch({ price: e.target.value })} /></Field>
       </div>
       <Field label="별점" group><RatingInput value={fm.rating} onChange={(rating) => patch({ rating })} /></Field>
       <Field label="한 줄 결론"><input className={input} value={fm.verdict} placeholder={t("한 손으로 접히는 휴대성이 전부다.")} onChange={(e) => patch({ verdict: e.target.value })} /></Field>
@@ -550,7 +550,7 @@ export function ReviewSection() {
         <div className="space-y-2 rounded-md border p-2.5">
           <div className="grid grid-cols-2 gap-2">
             <Field label="작가" hint="주소·묶음에 써요"><input className={input} value={fm.author ?? ""} placeholder="낙락장송" onChange={(e) => patch({ author: e.target.value })} /></Field>
-            <Field label="출판사"><input className={input} value={fm.publisher ?? ""} placeholder={t("선택")} onChange={(e) => patch({ publisher: e.target.value })} /></Field>
+            <Field label="출판사"><input className={input} value={fm.publisher ?? ""} placeholder={t("선택::optional")} onChange={(e) => patch({ publisher: e.target.value })} /></Field>
           </div>
           <Field label="책 종류" hint="필수">
             <select className={input} value={fm.bookType ?? ""} onChange={(e) => patch({ bookType: (e.target.value || undefined) as BookType | undefined })}>

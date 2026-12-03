@@ -254,7 +254,7 @@ function RevisionSide({ notes, suggestions, before, after, pieces, rejected, set
                         on ? "border-primary bg-primary text-primary-foreground" : partly ? "border-primary/50 text-primary" : "text-muted-foreground hover:bg-accent",
                       )}
                     >
-                      {on ? t("적용") : partly ? t("일부") : t("제외")}
+                      {on ? t("적용::state") : partly ? t("일부") : t("제외")}
                     </button>
                   )}
                 </li>

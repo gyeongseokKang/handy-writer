@@ -3,6 +3,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { MESSAGES } from "../shared/i18n/messages";
+import { common } from "../shared/i18n/messages/common";
+import { ai } from "../shared/i18n/messages/ai";
+import { editor } from "../shared/i18n/messages/editor";
+import { misc } from "../shared/i18n/messages/misc";
+import { shell } from "../shared/i18n/messages/shell";
 
 /** 번역 키(한국어 원문)가 코드와 번역 파일 사이에서 어긋나지 않는지 검사한다. */
 
@@ -64,5 +69,21 @@ describe("번역 키", () => {
     const forms = (key: string) => [key, key.replace(/\n/g, "\\n"), key.replace(/"/g, '\\"'), key.replace(/\n/g, "\\n").replace(/"/g, '\\"'), key.replace(/::\w+$/, "")];
     const stale = Object.keys(MESSAGES.en).filter((key) => !forms(key).some((form) => all.includes(form)));
     expect(stale).toEqual([]);
+  });
+
+  it("같은 한국어를 여러 번역 파일이 다르게 번역하지 않는다 (뜻이 다르면 `키::문맥`으로 나눈다)", () => {
+    const groups = { common, shell, editor, ai, misc } as const;
+    const conflicts: string[] = [];
+    for (const lang of LANGS) {
+      const seen = new Map<string, { value: string; group: string }>();
+      for (const [name, group] of Object.entries(groups)) {
+        for (const [key, value] of Object.entries(group[lang])) {
+          const before = seen.get(key);
+          if (before && before.value !== value) conflicts.push(`${lang}: ${key} — ${before.group}: ${before.value} / ${name}: ${value}`);
+          else seen.set(key, { value, group: name });
+        }
+      }
+    }
+    expect(conflicts).toEqual([]);
   });
 });

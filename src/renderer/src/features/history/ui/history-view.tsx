@@ -276,7 +276,7 @@ export function HistoryView({ path: targetPath, name: targetName }: { path: stri
               </span>
               <span className="ml-auto flex items-center gap-3">
                 <span className="flex items-center gap-1"><span className="history-legend added" /> {t("추가")}</span>
-                <span className="flex items-center gap-1"><span className="history-legend removed" /> {t("삭제")}</span>
+                <span className="flex items-center gap-1"><span className="history-legend removed" /> {t("삭제::deleted")}</span>
                 {hasLaterVersions && (
                   <Button size="sm" variant="outline" onClick={() => void restore()}>
                     <RotateCcw /> {t("이 버전으로 되돌리기")}

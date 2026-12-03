@@ -8,10 +8,10 @@ import { useT } from "@/shared/i18n/locale-store";
 import { Button } from "@/shared/ui/button";
 
 const KIND_LABEL: Record<GitChangeKind, { label: string; className: string }> = {
-  modified: { label: "수정", className: "text-amber-600" },
+  modified: { label: "수정::modified", className: "text-amber-600" },
   added: { label: "추가", className: "text-emerald-600" },
   untracked: { label: "새 파일", className: "text-emerald-600" },
-  deleted: { label: "삭제", className: "text-red-600" },
+  deleted: { label: "삭제::deleted", className: "text-red-600" },
   renamed: { label: "이름 변경", className: "text-sky-600" },
   conflicted: { label: "충돌", className: "text-red-600" },
 };
@@ -45,7 +45,7 @@ function RemoteForm() {
       <p className="text-xs text-muted-foreground">{t("GitHub 등에서 빈 저장소를 만들고 주소를 붙여 넣으세요. (예: git@github.com:이름/vault.git)")}</p>
       <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t("원격 저장소 주소")} aria-label={t("원격 저장소 주소")} className={fieldClass} />
       <Button size="sm" disabled={!url.trim() || busy !== null} onClick={() => void setRemote(url).then((ok) => ok && setUrl(""))}>
-        {t("연결")}
+        {t("연결::git")}
       </Button>
     </section>
   );
@@ -266,7 +266,7 @@ export function GitPanel() {
             {busy === "sync" ? <Loader2 className="animate-spin" /> : <RefreshCw />} {t("동기화")}
           </Button>
           <Button size="sm" variant="outline" disabled={isBusy || !status.hasRemote} onClick={() => void pull()}>
-            {busy === "pull" ? <Loader2 className="animate-spin" /> : <ArrowDown />} {t("가져오기")}
+            {busy === "pull" ? <Loader2 className="animate-spin" /> : <ArrowDown />} {t("가져오기::pull")}
           </Button>
           <Button size="sm" variant="outline" disabled={isBusy || !status.hasRemote || !status.lastCommit} onClick={() => void push()}>
             {busy === "push" ? <Loader2 className="animate-spin" /> : <ArrowUp />} {t("푸시")}

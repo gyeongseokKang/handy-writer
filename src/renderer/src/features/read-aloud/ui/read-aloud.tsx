@@ -82,7 +82,7 @@ export function ReadAloudBar() {
     >
       <SoundBars playing={!paused} className="text-sky-600" />
       <span className="mr-1 text-xs whitespace-nowrap text-muted-foreground tabular-nums" aria-label={t("읽는 문장")}>
-        {paused ? t("멈춤") : selection ? t("선택 부분 읽는 중") : t("읽는 중")} · {index + 1}/{total}
+        {paused ? t("멈춤::paused") : selection ? t("선택 부분 읽는 중") : t("읽는 중")} · {index + 1}/{total}
       </span>
       <button type="button" aria-label={t("앞 문장")} title={t("앞 문장")} className={iconButton} disabled={index === 0} onClick={() => controller.step(-1)}>
         <SkipBack className="size-3.5" />
