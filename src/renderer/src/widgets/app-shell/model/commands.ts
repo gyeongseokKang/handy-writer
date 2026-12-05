@@ -6,7 +6,7 @@ import { useFavoritesStore } from "@/entities/note/model/use-favorites-store";
 import { useUiStore } from "@/entities/note/model/use-ui-store";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { toggleSplit } from "@/features/note-tabs/ui/tab-bar";
-import { t } from "@/shared/i18n/locale-store";
+import { koreanToolsOn, t } from "@/shared/i18n/locale-store";
 import { saveAndCommit } from "./save-commit";
 
 const ui = () => useUiStore.getState();
@@ -100,7 +100,7 @@ export function buildCommands(): Command[] {
 
     // 앱
     { id: "app.settings", group: "앱", title: "설정", shortcut: "Mod+,", keywords: ["settings", "환경", "preferences"], run: () => ui().setSettingsOpen(true) },
-    { id: "app.style", group: "앱", title: "문장 다듬기 설정·내 표기 사전", keywords: ["style", "사전", "dictionary", "polish"], run: () => ui().setStyleSettingsOpen(true) },
+    { id: "app.style", group: "앱", title: "문장 다듬기 설정·내 표기 사전", keywords: ["style", "사전", "dictionary", "polish"], enabled: koreanToolsOn, run: () => ui().setStyleSettingsOpen(true) },
     { id: "app.help", group: "앱", title: "도움말 (기능 안내)", shortcut: "F1", keywords: ["help", "도움말", "기능", "설명", "사용법", "feature", "guide", "how to"], run: () => ui().setHelpOpen(true) },
     { id: "app.shortcuts", group: "앱", title: "단축키 보기", shortcut: "Mod+/", keywords: ["shortcut", "키", "keyboard"], run: () => ui().setShortcutsOpen(true) },
     { id: "app.commands", group: "앱", title: "명령 실행", shortcut: "Mod+Shift+P", keywords: ["command"], run: () => ui().setPaletteOpen(true, ">") },

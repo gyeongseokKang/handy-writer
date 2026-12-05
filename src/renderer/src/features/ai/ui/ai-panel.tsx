@@ -7,7 +7,7 @@ import { useNoteIndexStore } from "@/entities/note-index/model/use-note-index-st
 import { useReferenceStore } from "@/entities/note/model/use-reference-store";
 import { useUiStore } from "@/entities/note/model/use-ui-store";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
-import { intlLocale, useT } from "@/shared/i18n/locale-store";
+import { intlLocale, useKoreanTools, useT } from "@/shared/i18n/locale-store";
 import { rich } from "@/shared/i18n/rich";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -465,6 +465,7 @@ function HistoryList() {
 
 export function AiPanel() {
   const t = useT();
+  const koreanTools = useKoreanTools();
   const status = useAiStore((s) => s.status);
   const running = useAiStore((s) => s.run.phase === "running");
   const instruction = useAiStore((s) => s.instruction);
@@ -487,12 +488,16 @@ export function AiPanel() {
       <section className="space-y-3 px-4 py-3">
         <p className="text-xs text-muted-foreground">{t("글을 선택하면 선택한 부분만, 선택이 없으면 본문 전체를 대상으로 해요.")}</p>
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="outline" size="sm" disabled={disabled} onClick={() => void start("proofread")}>
-            <SpellCheck /> {t("맞춤법 교정")}
-          </Button>
-          <Button variant="outline" size="sm" disabled={disabled} onClick={() => void start("polish")}>
-            <Sparkles /> {t("다듬기")}
-          </Button>
+          {koreanTools && (
+            <>
+              <Button variant="outline" size="sm" disabled={disabled} onClick={() => void start("proofread")}>
+                <SpellCheck /> {t("맞춤법 교정")}
+              </Button>
+              <Button variant="outline" size="sm" disabled={disabled} onClick={() => void start("polish")}>
+                <Sparkles /> {t("다듬기")}
+              </Button>
+            </>
+          )}
           <ReviseButton disabled={disabled} />
           <Button variant="outline" size="sm" disabled={disabled} onClick={() => void start("continue")}>
             <TextCursorInput /> {t("이어쓰기")}

@@ -32,7 +32,7 @@ import { FOCUS_REFRESH } from "../lib/focus-mode";
 import { titleEchoSize } from "../lib/title-echo";
 import { SPELL_REFRESH, type SpellTarget } from "../lib/spell-check";
 import { ContextMenu } from "@/shared/ui/context-menu";
-import { useT } from "@/shared/i18n/locale-store";
+import { koreanToolsOn, useKoreanTools, useT } from "@/shared/i18n/locale-store";
 import { BlockMenu, selectBlock, type BlockTarget } from "./block-menu";
 import { BubbleToolbar } from "./bubble-toolbar";
 import { ImageRowBar } from "./image-row-bar";
@@ -119,8 +119,8 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
     () =>
       createExtensions({
         spell: !isMain ? undefined : {
-          isEnabled: () => useSpellStore.getState().enabled,
-          isStyleEnabled: () => useSpellStore.getState().style,
+          isEnabled: () => koreanToolsOn() && useSpellStore.getState().enabled,
+          isStyleEnabled: () => koreanToolsOn() && useSpellStore.getState().style,
           getStyleOptions: () => {
             const { longSentence, styleOff, dictionary } = useSpellStore.getState();
             return { longSentence, off: styleOff, dictionary };
@@ -313,6 +313,7 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
   }, [editor]);
 
   // 맞춤법 표시를 켜고 끄거나 낱말을 무시하면 밑줄을 다시 계산
+  const koreanTools = useKoreanTools();
   const spellEnabled = useSpellStore((state) => state.enabled);
   const spellIgnored = useSpellStore((state) => state.ignored);
   const spellOnline = useSpellStore((state) => state.online);
@@ -322,7 +323,7 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
   const styleDictionary = useSpellStore((state) => state.dictionary);
   useEffect(() => {
     if (editor && !editor.isDestroyed) editor.view.dispatch(editor.state.tr.setMeta(SPELL_REFRESH, true));
-  }, [editor, spellEnabled, spellIgnored, spellOnline, spellStyle, styleLong, styleOff, styleDictionary]);
+  }, [editor, koreanTools, spellEnabled, spellIgnored, spellOnline, spellStyle, styleLong, styleOff, styleDictionary]);
   useEffect(() => () => {
     if (isMain) useSpellStore.getState().setItems([]);
   }, []);
@@ -636,7 +637,7 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
         <TextCount editor={editor} goal={parseGoal(frontmatter)} onGoalChange={changeGoal} />
         <PageCount estimate={pages} shown={pageBreaksShown} onToggle={togglePageBreaks} />
         {isMain && <WritingToday />}
-        {isMain ? <SpellMenu /> : <span className="ml-auto" />}
+        {isMain && koreanTools ? <SpellMenu /> : <span className="ml-auto" />}
         <button
           type="button"
           title={t("변경 기록 (Ctrl/Cmd+Shift+H)")}

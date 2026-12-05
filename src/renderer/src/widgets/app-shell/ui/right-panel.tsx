@@ -2,7 +2,7 @@ import { GitBranch, X } from "lucide-react";
 
 import { DEFAULT_RIGHT_PANEL_WIDTH, MAX_RIGHT_PANEL_WIDTH, MIN_RIGHT_PANEL_WIDTH, useUiStore, type RightTab } from "@/entities/note/model/use-ui-store";
 import { PanelResizeHandle } from "@/shared/ui/panel-resize-handle";
-import { useT } from "@/shared/i18n/locale-store";
+import { useKoreanTools, useT } from "@/shared/i18n/locale-store";
 import { useEmbedStore } from "@/entities/note/model/use-embed-store";
 import { useSpellStore } from "@/entities/note/model/use-spell-store";
 import { AiPanel } from "@/features/ai/ui/ai-panel";
@@ -68,7 +68,10 @@ export function RightPanel() {
   const gitOpen = useUiStore((s) => s.gitOpen);
   const setTab = useUiStore((s) => s.setRightTab);
   const embedCount = useEmbedStore((s) => s.items.length);
+  const koreanTools = useKoreanTools();
   const spellCount = useSpellStore((s) => (s.enabled ? s.items.length : 0));
+  const tabs = koreanTools ? TABS : TABS.filter((item) => item.id !== "spell");
+  const shown = tab === "spell" && !koreanTools ? "links" : tab;
   const width = useUiStore((s) => s.rightPanelWidth);
 
   if (gitOpen) return <GitView />;
@@ -76,15 +79,15 @@ export function RightPanel() {
   return (
     <aside aria-label={t("사이드 패널")} style={{ width }} className="relative flex h-full shrink-0 flex-col border-l bg-muted/20">
       <RightPanelResizeHandle />
-      <div role="tablist" aria-label={t("패널 보기")} className="grid shrink-0 grid-cols-4 border-b text-sm">
-        {TABS.map(({ id, label }) => (
+      <div role="tablist" aria-label={t("패널 보기")} style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }} className="grid shrink-0 border-b text-sm">
+        {tabs.map(({ id, label }) => (
           <button
             key={id}
             type="button"
             role="tab"
-            aria-selected={tab === id}
+            aria-selected={shown === id}
             onClick={() => setTab(id)}
-            className={cn("py-2.5 text-muted-foreground", tab === id && "border-b-2 border-primary font-medium text-foreground")}
+            className={cn("py-2.5 text-muted-foreground", shown === id && "border-b-2 border-primary font-medium text-foreground")}
           >
             {t(label)}
             {id === "files" && <Badge count={embedCount} />}
@@ -93,11 +96,11 @@ export function RightPanel() {
         ))}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {tab === "links" ? (
+        {shown === "links" ? (
           <LinksPanel />
-        ) : tab === "files" ? (
+        ) : shown === "files" ? (
           <AttachmentsPanel />
-        ) : tab === "ai" ? (
+        ) : shown === "ai" ? (
           <>
             <AiPanel />
             <TemplateList />
