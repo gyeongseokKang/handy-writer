@@ -67,7 +67,7 @@ export function WorkspaceSection() {
           { hint: true, label: root ?? t("작업 폴더를 골라 주세요"), onSelect: () => {} },
           { label: gitOpen ? t("Git 화면 닫기") : isRepo ? t("Git 화면 열기 (기록·커밋·충돌)") : t("Git 시작하기"), icon: <GitBranch className="size-3.5" />, onSelect: () => useUiStore.getState().toggleGit() },
           ...(isRepo && gitStatus?.hasRemote ? [{ label: t("지금 동기화 (커밋 → 가져오기 → 푸시)"), icon: <RefreshCw className="size-3.5" />, disabled: gitBusy !== null, onSelect: () => void syncGit() }] : []),
-          { label: t("Git 설정 (자동 커밋·푸시)"), icon: <Settings2 className="size-3.5" />, onSelect: () => useUiStore.getState().setSettingsOpen(true) },
+          { label: t("Git 설정 (자동 커밋·푸시)"), icon: <Settings2 className="size-3.5" />, onSelect: () => useUiStore.getState().setSettingsOpen(true, "git") },
           { label: t("작업 폴더 바꾸기"), icon: <FolderOpen className="size-3.5" />, onSelect: () => void chooseFolder() },
         ]}
       />

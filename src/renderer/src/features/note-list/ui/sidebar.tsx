@@ -1,5 +1,7 @@
 import { useT } from "@/shared/i18n/locale-store";
-import { CircleHelp, Download, Network, PenLine, Plus, Search } from "lucide-react";
+import { CircleHelp, Download, Network, PenLine, Plus, Search, Settings } from "lucide-react";
+
+import { shortcutLabel } from "@/shared/lib/shortcut";
 
 import { UpdateRow } from "./update-row";
 import { useUiStore } from "@/entities/note/model/use-ui-store";
@@ -52,6 +54,16 @@ export function Sidebar() {
             onClick={() => useUiStore.getState().setHelpOpen(true)}
           >
             <CircleHelp />
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="size-7"
+            title={t("설정 ({shortcut})", { shortcut: shortcutLabel("Mod+,") })}
+            aria-label={t("설정")}
+            onClick={() => useUiStore.getState().setSettingsOpen(true)}
+          >
+            <Settings />
           </Button>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { Download, FilePlus2, FolderOpen, Minimize2, PanelLeft, PenLine, Sparkles } from "lucide-react";
+import { Download, FilePlus2, FolderOpen, Minimize2, PanelLeft, PenLine, Settings, Sparkles } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
@@ -314,7 +314,7 @@ export function AppShell() {
 function SidebarRail() {
   const t = useT();
   return (
-    <div className="flex h-full w-10 shrink-0 flex-col items-center border-r bg-muted/40 pt-3">
+    <div className="flex h-full w-10 shrink-0 flex-col items-center border-r bg-muted/40 py-3">
       <button
         type="button"
         aria-label={t("사이드바 열기")}
@@ -323,6 +323,15 @@ function SidebarRail() {
         className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
       >
         <PanelLeft className="size-4" />
+      </button>
+      <button
+        type="button"
+        aria-label={t("설정")}
+        title={t("설정 ({shortcut})", { shortcut: shortcutLabel("Mod+,") })}
+        onClick={() => useUiStore.getState().setSettingsOpen(true)}
+        className="mt-auto flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+      >
+        <Settings className="size-4" />
       </button>
     </div>
   );

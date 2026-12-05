@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, nativeImage, net, shell } from "electron";
+import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, nativeImage, nativeTheme, net, shell } from "electron";
 import type { FSWatcher } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -245,6 +245,9 @@ export async function registerIpc() {
   ipcMain.handle(IPC.notesDuplicate, (_e, path: string) => duplicateNote(requireRoot(), String(path)));
   // Electron의 기본 메뉴에는 Ctrl/Cmd+Shift+V가 없어서(브라우저와 달리) 키가 사라지므로, 렌더러가 대신 요청한다.
   ipcMain.handle(IPC.appPasteAsPlainText, (event) => event.sender.pasteAndMatchStyle());
+  ipcMain.handle(IPC.appSetTheme, (_event, theme: unknown) => {
+    if (theme === "system" || theme === "light" || theme === "dark") nativeTheme.themeSource = theme;
+  });
   ipcMain.handle(IPC.notesReveal, (_e, path: string) => {
     shell.showItemInFolder(resolveInside(requireRoot(), String(path)));
   });

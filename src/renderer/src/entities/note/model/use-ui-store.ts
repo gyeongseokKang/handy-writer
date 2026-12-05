@@ -95,6 +95,8 @@ interface UiState {
   editorRequest: { kind: EditorRequestKind; seq: number } | null;
   /** 설정 창, 단축키 안내, 문장 다듬기 설정, 시작 안내 */
   settingsOpen: boolean;
+  /** 설정창을 열 때 바로 보여 줄 칸 (예: "git", "ai"). 없으면 맨 위 */
+  settingsSection: string | null;
   shortcutsOpen: boolean;
   styleSettingsOpen: boolean;
   onboardingOpen: boolean;
@@ -150,7 +152,7 @@ interface UiState {
   /** 창 너비가 바뀔 때 부른다. 좁으면 오른쪽 패널을 접고, 다시 넓어지면 저절로 접었던 것만 펼친다. */
   setNarrow: (narrow: boolean) => void;
   requestEditor: (kind: EditorRequestKind) => void;
-  setSettingsOpen: (open: boolean) => void;
+  setSettingsOpen: (open: boolean, section?: string) => void;
   setShortcutsOpen: (open: boolean) => void;
   setStyleSettingsOpen: (open: boolean) => void;
   setOnboardingOpen: (open: boolean) => void;
@@ -189,6 +191,7 @@ export const useUiStore = create<UiState>((set) => ({
   rightPanelAutoClosed: false,
   editorRequest: null,
   settingsOpen: false,
+  settingsSection: null,
   shortcutsOpen: false,
   styleSettingsOpen: false,
   onboardingOpen: false,
@@ -235,7 +238,7 @@ export const useUiStore = create<UiState>((set) => ({
       return {};
     }),
   requestEditor: (kind) => set((state) => ({ editorRequest: { kind, seq: (state.editorRequest?.seq ?? 0) + 1 } })),
-  setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
+  setSettingsOpen: (settingsOpen, section) => set({ settingsOpen, settingsSection: section ?? null }),
   setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
   setStyleSettingsOpen: (styleSettingsOpen) => set({ styleSettingsOpen }),
   setOnboardingOpen: (onboardingOpen) => set({ onboardingOpen }),

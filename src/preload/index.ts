@@ -170,6 +170,7 @@ const api: HandyApi = {
     },
     closeReady: (unsavedPaths) => ipcRenderer.send(IPC.appCloseReady, unsavedPaths),
     pasteAsPlainText: () => ipcRenderer.invoke(IPC.appPasteAsPlainText),
+    setTheme: (theme) => ipcRenderer.invoke(IPC.appSetTheme, theme),
   },
 };
 
