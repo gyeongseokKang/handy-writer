@@ -441,7 +441,7 @@ await scene("overview", async () => {
   await page.getByRole("button", { name: /^속성( \d+)?$/ }).click();
   await sleep(500);
   await shot("properties", { x: 256, y: 36, width: 704, height: 300 });
-  await open("2장 한림항의 아침", ["Control"]);
+  await open("2장 한림항의 아침", ["ControlOrMeta"]);
   await open("3장 협재의 바다");
   await page.locator(".note-prose p", { hasText: "마지막 저녁에는" }).click();
   await sleep(200);
