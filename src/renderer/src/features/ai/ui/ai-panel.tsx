@@ -14,6 +14,7 @@ import { Button } from "@/shared/ui/button";
 
 
 import { TASK_LABEL, useAiStore } from "../model/use-ai-store";
+import { AiConnection } from "./ai-connection";
 import { ReviseButton } from "./revise-button";
 
 const RULES_PLACEHOLDER = `예)
@@ -120,6 +121,7 @@ function StatusNotice() {
   return (
     <div role="alert" className="mx-4 mt-3 space-y-3 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
       <p className="font-medium">{status.reason}</p>
+      {status.problem === "setup" && <p className="text-muted-foreground">{t("아래 ‘AI 연결’에서 설정해 주세요.")}</p>}
       {status.problem === "missing" && (
         <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
           <li>
@@ -134,7 +136,12 @@ function StatusNotice() {
       )}
       {status.problem === "login" && <LoginActions />}
       {status.problem === "error" && <p className="text-muted-foreground">{rich(t("터미널에서 {command}이 되는지 확인해 주세요."), { command: <code>claude --version</code> })}</p>}
-      <p className="text-xs text-muted-foreground">{rich(t("API 키는 필요 없어요. AI를 쓰면 요청한 글이 내 컴퓨터의 {command}를 거쳐 Anthropic으로 전송돼요."), { command: <code>claude</code> })}</p>
+      {(status.provider ?? "claude-cli") === "claude-cli" && (
+        <p className="text-xs text-muted-foreground">{rich(t("API 키는 필요 없어요. AI를 쓰면 요청한 글이 내 컴퓨터의 {command}를 거쳐 Anthropic으로 전송돼요."), { command: <code>claude</code> })}</p>
+      )}
+      {status.problem !== "missing" && status.provider && status.provider !== "claude-cli" && (
+        <p className="text-xs text-muted-foreground">{t("AI를 쓰면 요청한 글이 선택한 연결의 서버로 전송돼요.")}</p>
+      )}
       <Button size="sm" variant="outline" onClick={() => void refreshStatus()}>
         {t("다시 확인")}
       </Button>
@@ -484,6 +491,7 @@ export function AiPanel() {
   return (
     <div role="region" aria-label={t("AI 도우미")} className="flex flex-col divide-y">
       <StatusNotice />
+      <AiConnection />
 
       <section className="space-y-3 px-4 py-3">
         <p className="text-xs text-muted-foreground">{t("글을 선택하면 선택한 부분만, 선택이 없으면 본문 전체를 대상으로 해요.")}</p>

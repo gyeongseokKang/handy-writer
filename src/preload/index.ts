@@ -124,6 +124,8 @@ const api: HandyApi = {
   },
   ai: {
     status: () => ipcRenderer.invoke(IPC.aiStatus),
+    getSettings: () => ipcRenderer.invoke(IPC.aiSettingsGet),
+    setSettings: (input) => ipcRenderer.invoke(IPC.aiSettingsSet, input),
     run: (request) => ipcRenderer.invoke(IPC.aiRun, request),
     cancel: (runId) => ipcRenderer.invoke(IPC.aiCancel, runId),
     onEvent: (listener) => {

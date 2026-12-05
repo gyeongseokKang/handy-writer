@@ -45,14 +45,48 @@ export interface AiRequest {
   sources?: DraftSource[];
 }
 
+/** AI를 어디에 연결할지: 컴퓨터의 Claude Code CLI / Anthropic API 키 / OpenAI 호환 주소(Ollama, LM Studio, OpenAI 등) */
+export type AiProvider = "claude-cli" | "anthropic" | "openai";
+
+export const AI_PROVIDERS: AiProvider[] = ["claude-cli", "anthropic", "openai"];
+
+export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5-5";
+/** Ollama의 기본 주소 */
+export const DEFAULT_OPENAI_BASE_URL = "http://localhost:11434/v1";
+
+/** 키를 뺀 연결 설정. 키는 따로 암호화해서 저장하고 화면으로 돌려보내지 않는다. */
+export interface AiSettings {
+  provider: AiProvider;
+  anthropicModel: string;
+  openaiBaseUrl: string;
+  openaiModel: string;
+  /** 저장된 키가 있는지 (값은 알려 주지 않는다) */
+  hasAnthropicKey: boolean;
+  hasOpenaiKey: boolean;
+  /** 키를 안전하게 암호화해 저장할 수 있는 컴퓨터인지 */
+  canStoreKeys: boolean;
+}
+
+/** 저장할 설정. 키는 `undefined`면 그대로 두고, 빈 문자열이면 지운다. */
+export interface AiSettingsInput {
+  provider: AiProvider;
+  anthropicModel: string;
+  openaiBaseUrl: string;
+  openaiModel: string;
+  anthropicKey?: string;
+  openaiKey?: string;
+}
+
 export interface AiStatus {
+  /** 지금 연결된 곳 */
+  provider?: AiProvider;
   available: boolean;
   version?: string;
   path?: string;
   /** 사용할 수 없을 때 이유 */
   reason?: string;
   /** 사용할 수 없는 까닭: 설치되지 않음 / 로그인 안 됨 / 그 밖의 실행 오류 */
-  problem?: "missing" | "login" | "error";
+  problem?: "missing" | "login" | "error" | "setup";
 }
 
 export type AiEvent =
