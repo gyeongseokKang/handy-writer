@@ -1,4 +1,4 @@
-import { Download, FilePlus2, FolderOpen, Minimize2, PanelLeft, PenLine, Sparkles, Star } from "lucide-react";
+import { Download, FilePlus2, FolderOpen, Minimize2, PanelLeft, PenLine, Sparkles } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
@@ -36,7 +36,6 @@ import { RightPanel } from "./right-panel";
 import { HelpDialog } from "./help-dialog";
 import { SettingsDialog } from "./settings-dialog";
 import { ShortcutsDialog } from "./shortcuts-dialog";
-import { createReviewNote } from "@/features/review/model/review-actions";
 
 /** 글을 붙여넣을 수 있는 자리인지 (입력 칸이나 에디터) */
 function isEditable(el: Element | null) {
@@ -87,9 +86,6 @@ function EmptyEditor() {
         </Button>
         <Button variant="outline" size="sm" onClick={() => useUiStore.getState().setExtract({ mode: "new" })}>
           <Download /> {t("링크에서 가져오기")}
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => void createReviewNote()}>
-          <Star /> {t("리뷰 쓰기")}
         </Button>
       </div>
     </div>

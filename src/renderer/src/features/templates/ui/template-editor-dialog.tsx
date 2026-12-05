@@ -89,9 +89,8 @@ export function TemplateEditorDialog({ templateId }: { templateId: string | null
 
   const onDelete = async () => {
     if (!draft.id) return;
-    const message = original?.builtin ? t("기본 템플릿으로 되돌릴까요? 고친 내용은 사라져요.") : t("“{name}” 템플릿을 삭제할까요?", { name: draft.name });
-    if (window.confirm(message) && (await remove(draft.id))) {
-      toast.success(original?.builtin ? t("기본값으로 되돌렸어요.") : t("템플릿을 삭제했어요."));
+    if (window.confirm(t("“{name}” 템플릿을 삭제할까요?", { name: draft.name })) && (await remove(draft.id))) {
+      toast.success(t("템플릿을 삭제했어요."));
       close();
     }
   };
@@ -240,9 +239,9 @@ export function TemplateEditorDialog({ templateId }: { templateId: string | null
 
         <div className="flex items-center justify-between border-t pt-3">
           <div>
-            {draft.id && (!original?.builtin || original.customized) && (
+            {draft.id && (
               <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => void onDelete()}>
-                {original?.builtin ? t("기본값으로 되돌리기") : t("삭제")}
+                {t("삭제")}
               </Button>
             )}
           </div>

@@ -24,6 +24,7 @@ export function TemplateList() {
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">{t("글에서 /를 누르면 템플릿 이름으로 바로 쓸 수 있어요.")}</p>
+      {templates.length === 0 && <p className="rounded-md border border-dashed px-2.5 py-3 text-center text-xs text-muted-foreground">{t("아직 템플릿이 없어요. 새 템플릿으로 자주 쓰는 블록을 만들어 보세요.")}</p>}
       <ul aria-label={t("템플릿 목록")} className="space-y-1">
         {templates.map((template) => (
           <li key={template.id} className="flex items-center gap-2 rounded-md border px-2.5 py-2" data-template-id={template.id}>
@@ -31,7 +32,6 @@ export function TemplateList() {
               <span className="flex items-center gap-1.5 text-sm font-medium">
                 <span className="truncate">{template.name}</span>
                 {template.web && !template.referencesOnly && <Globe className="size-3 shrink-0 text-muted-foreground" aria-label={t("웹 검색")} />}
-                {template.customized && <span className="shrink-0 rounded bg-accent px-1 text-[10px] font-normal">{t("수정됨")}</span>}
               </span>
               {template.description && <span className="block truncate text-xs text-muted-foreground">{template.description}</span>}
             </span>

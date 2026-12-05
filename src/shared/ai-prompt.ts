@@ -53,8 +53,8 @@ const TASK_INSTRUCTIONS = {
   custom: "다음 지시에 따라 <text>의 글을 처리하세요. 결과 글만 출력하세요.",
 } as const;
 
-/** 퇴고 룰이 비어 있을 때 쓰는 기본 퇴고 기준 (퇴고 룰 입력칸의 예시와 같다) */
-export const DEFAULT_REVISE_RULES = [
+/** 예전 버전이 퇴고 룰이 비어 있을 때 쓰던 기본 기준. 이제는 쓰지 않고, 업데이트 전부터 쓰던 작업 폴더로 옮길 때만 쓴다. */
+export const LEGACY_REVISE_RULES = [
   "- 같은 말과 군더더기(사실, 정말, ~하는 것 같다 등)를 뺀다",
   "- 한 문장에는 생각 하나만 담고, 너무 긴 문장은 나눈다",
   "- 주어와 서술어, 앞뒤 문장의 호응을 맞춘다",
@@ -136,7 +136,7 @@ export function buildUserPrompt(request: AiRequest, projectSections: string[] = 
 
   if (request.task === "revise") {
     const own = request.reviseRules?.trim();
-    sections.push(`<revise_rules>\n${own || DEFAULT_REVISE_RULES}\n</revise_rules>\n위 퇴고 기준을 따르세요.${own ? "" : " (글쓴이가 정한 퇴고 룰이 없어 기본 기준이에요.)"}`);
+    if (own) sections.push(`<revise_rules>\n${own}\n</revise_rules>\n위 퇴고 기준을 따르세요.`);
     const note = request.noteReviseRules?.trim();
     if (note) {
       sections.push(`<note_revise_rules>\n${note}\n</note_revise_rules>\n이 글에만 적용하는 퇴고 룰이에요. 위 퇴고 기준과 함께 따르고, 서로 부딪히면 이 글의 룰을 따르세요.`);

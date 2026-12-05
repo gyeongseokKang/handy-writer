@@ -70,7 +70,7 @@ export function ReviseButton({ disabled }: { disabled: boolean }) {
         className="w-full"
         disabled={disabled}
         onClick={() => void useAiStore.getState().prepare("revise")}
-        title={lines ? t("나의 퇴고 룰과 이 글의 퇴고 룰({count}줄)로 글을 다시 보고 빼고 고쳐요. 글 전체나 고른 절만, 선택한 채 누르면 그 부분만 퇴고해요", { count: lines }) : t("나의 퇴고 룰(없으면 기본 기준)로 글을 다시 보고 빼고 고쳐요. 글 전체나 고른 절만, 선택한 채 누르면 그 부분만 퇴고해요")}
+        title={lines ? t("나의 퇴고 룰과 이 글의 퇴고 룰({count}줄)로 글을 다시 보고 빼고 고쳐요. 글 전체나 고른 절만, 선택한 채 누르면 그 부분만 퇴고해요", { count: lines }) : t("나의 퇴고 룰로 글을 다시 보고 빼고 고쳐요. 글 전체나 고른 절만, 선택한 채 누르면 그 부분만 퇴고해요")}
       >
         <ScanText /> {t("퇴고")}
         {lines > 0 && <span className="rounded-full bg-primary/10 px-1.5 text-[10px] font-medium text-primary">+{lines}</span>}

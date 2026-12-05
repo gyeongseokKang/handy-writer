@@ -40,10 +40,11 @@ export function compositionSteps(syllable) {
 }
 
 /** 작업 폴더와 사용자 데이터 폴더를 만들고 앱을 띄운다. `files`는 { 상대경로: 내용 } */
-export async function launchApp({ files = {}, open, env: extraEnv = {}, onboarding = false, setup } = {}) {
+export async function launchApp({ files = {}, open, env: extraEnv = {}, onboarding = false, setup, legacyDefaults = false } = {}) {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "hw-ws-"));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), "hw-ud-"));
-  fs.writeFileSync(path.join(ud, "config.json"), JSON.stringify({ workspaceRoot: ws }));
+  // legacyDefaults: 예전 버전에서 업데이트한 설치처럼 시작해서, 예전 기본 템플릿·퇴고 기준이 작업 폴더로 옮겨지게 한다.
+  fs.writeFileSync(path.join(ud, "config.json"), JSON.stringify(legacyDefaults ? { workspaceRoot: ws } : { workspaceRoot: ws, legacyDefaultsSeeded: true }));
   for (const [rel, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(ws, rel)), { recursive: true });
     fs.writeFileSync(path.join(ws, rel), content);

@@ -11,7 +11,6 @@ import { Button } from "@/shared/ui/button";
 import { SidebarResizeHandle } from "./sidebar-resize-handle";
 import { WorkspaceSection } from "./workspace-section";
 import { useTreeUi } from "../model/use-tree-ui";
-import { ReviewSection } from "@/features/review/ui/review-section";
 
 export function Sidebar() {
   const t = useT();
@@ -108,10 +107,7 @@ export function Sidebar() {
         }}
       >
         {sidebarView === "notes" ? (
-          <>
-            <WorkspaceSection />
-            <ReviewSection />
-          </>
+          <WorkspaceSection />
         ) : <TagList />}
       </div>
 

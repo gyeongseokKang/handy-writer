@@ -171,11 +171,10 @@ describe("extractContinuation", () => {
 
 describe("revise", () => {
   const base: AiRequest = { runId: "r", task: "revise", rules: "", noteName: "글", text: "본문", before: "", instruction: "", templatePrompt: "", web: false, groundedOnly: false, references: [] };
-  it("uses my revise rules, or the default criteria when there are none", () => {
+  it("uses my revise rules, and adds no criteria section when there are none", () => {
     expect(buildUserPrompt({ ...base, reviseRules: "- 문장은 50자 안으로" })).toContain("<revise_rules>\n- 문장은 50자 안으로\n</revise_rules>");
     const fallback = buildUserPrompt({ ...base, reviseRules: "" });
-    expect(fallback).toContain("군더더기");
-    expect(fallback).toContain("기본 기준");
+    expect(fallback).not.toContain("<revise_rules>");
     expect(fallback).toContain("<revised>");
     expect(fallback).toContain("`- 원문 → 수정 / 이유`");
     expect(fallback).toContain("<suggestions>");

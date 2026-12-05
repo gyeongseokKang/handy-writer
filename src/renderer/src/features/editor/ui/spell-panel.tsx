@@ -79,6 +79,7 @@ export function SpellPanel() {
         <p className="mt-1 text-xs text-muted-foreground">
           {items.length > 0 ? t("항목을 누르면 글에서 그 자리로 이동해요. 고치거나 건너뛰면 다음 항목으로 넘어가요.") : t("고칠 곳이 없어요.")}
         </p>
+        <p className="mt-1 text-xs text-muted-foreground">{t("맞춤법·문장 다듬기는 한국어 글에만 맞춰져 있어요.")}</p>
       </div>
       <ol ref={listRef} className="divide-y">
         {items.map((item, index) => {

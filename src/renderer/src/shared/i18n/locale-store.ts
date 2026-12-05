@@ -54,6 +54,17 @@ export function useT() {
   return (source: string, params?: TranslateParams) => translate(locale, source, params);
 }
 
+/** 한국어 글에만 맞춰진 도구(맞춤법·문장 다듬기·AI 맞춤법 교정)를 쓸 수 있는지. 화면 언어가 한국어일 때만 켠다. */
+export const isKoreanTools = (locale: Locale) => locale === "ko";
+
+/** 컴포넌트용: 한국어 글 전용 도구를 보여 줄지 */
+export function useKoreanTools() {
+  return useLocaleStore((s) => isKoreanTools(s.locale));
+}
+
+/** 스토어·이벤트 처리기용 */
+export const koreanToolsOn = () => isKoreanTools(useLocaleStore.getState().locale);
+
 /** 날짜·숫자를 지금 언어로 꾸밀 때 Intl에 넘기는 언어 태그 (예: "ko-KR"). toLocaleString("ko-KR") 같은 곳에 쓴다. */
 export function intlLocale(): string {
   const locale = useLocaleStore.getState().locale;

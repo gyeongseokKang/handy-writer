@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { strFromU8, unzipSync } from "fflate";
 
 import { createReporter, launchApp, sleep } from "./helpers.mjs";
 
@@ -39,12 +40,19 @@ const html = fs.readFileSync(htmlFile, "utf8");
 assert(html.includes("<title>내글</title>") && html.includes("<h1>소제목</h1>"), "HTML에 제목과 본문이 들어간다");
 assert(/<img src="data:image\/png;base64,[A-Za-z0-9+/=]+"[^>]*width="120"/.test(html), "이미지는 파일에 직접 넣고 크기를 지킨다");
 assert(!html.includes("handy-asset://") && !html.includes("contenteditable"), "내부 주소와 편집 속성은 남지 않는다");
-assert(html.includes("<strong>굵게</strong>") && html.includes("다른 글") && html.includes("const a = 1;"), "서식, 링크 이름, 코드가 남는다");
+const plainHtml = html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
+assert(html.includes("<strong>굵게</strong>") && html.includes("다른 글") && plainHtml.includes("const a = 1;"), "서식, 링크 이름, 코드가 남는다");
+assert(html.includes('<span style="color:#d73a49">const</span>'), "코드블록에 문법 색이 들어간다 (키워드 const는 빨강)");
 assert(!html.includes("tags:"), "frontmatter는 HTML에 나오지 않는다");
 
 const pdf = await exportAs("pdf", "PDF");
 const bytes = fs.existsSync(pdf) ? fs.readFileSync(pdf) : Buffer.alloc(0);
 assert(bytes.subarray(0, 5).toString() === "%PDF-" && bytes.length > 2000, `PDF 파일이 만들어진다 (${bytes.length} bytes)`);
+
+// Word에도 코드 색이 들어간다.
+const docx = await exportAs("docx", "Word");
+const docxXml = strFromU8(unzipSync(new Uint8Array(fs.readFileSync(docx)))["word/document.xml"]);
+assert(/w:color w:val="d73a49"/i.test(docxXml), "Word로 내보낸 코드에도 문법 색이 들어간다");
 
 // ── PDF 설정과 미리보기 ──
 const info = (file) => {

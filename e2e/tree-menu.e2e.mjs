@@ -28,7 +28,7 @@ await editorHas("리드미 본문");
 
 // 빈 곳 우클릭 → 새 폴더 → 바로 이름 입력
 const box = await tree.boundingBox();
-// 목록 아래(핸디 리뷰 칸보다도 아래)의 빈 곳
+// 목록 아래의 빈 곳
 await page.mouse.click(box.x + 60, (page.viewportSize()?.height ?? 800) - 60, { button: "right" });
 await menu.waitFor();
 assert((await menu.getAttribute("aria-label")) === "글 목록 메뉴", "빈 곳을 우클릭하면 목록 메뉴가 뜬다");

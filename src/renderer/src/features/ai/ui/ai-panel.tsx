@@ -7,12 +7,11 @@ import { useNoteIndexStore } from "@/entities/note-index/model/use-note-index-st
 import { useReferenceStore } from "@/entities/note/model/use-reference-store";
 import { useUiStore } from "@/entities/note/model/use-ui-store";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
-import { intlLocale, useT } from "@/shared/i18n/locale-store";
+import { intlLocale, useKoreanTools, useT } from "@/shared/i18n/locale-store";
 import { rich } from "@/shared/i18n/rich";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
-import { DEFAULT_REVISE_RULES } from "@shared/ai-prompt";
 
 import { TASK_LABEL, useAiStore } from "../model/use-ai-store";
 import { ReviseButton } from "./revise-button";
@@ -267,7 +266,7 @@ function Rules() {
   );
 }
 
-/** 퇴고 기준. 비어 있으면 기본 퇴고 기준을 쓴다. */
+/** 퇴고 기준. 비어 있으면 퇴고 요청에 기준을 넣지 않는다. */
 function ReviseRules() {
   const t = useT();
   const rules = useAiStore((s) => s.reviseRules);
@@ -275,7 +274,7 @@ function ReviseRules() {
   const { setReviseRules, saveReviseRules } = useAiStore.getState();
   return (
     <RulesEditor icon={<ListChecks className="size-3.5" />} title="나의 퇴고 룰" label="퇴고 룰" value={rules} saved={saved} onChange={setReviseRules} onSave={() => void saveReviseRules()}
-      placeholder={`${t("비워 두면 이 기본 기준으로 퇴고해요")}\n${DEFAULT_REVISE_RULES}`} file=".handy-writer/revise-rules.md" emptyHint="기본 기준 사용" />
+      placeholder={t("예: 한 문장에는 생각 하나만 담는다\n문장은 50자 안으로 쓴다")} file=".handy-writer/revise-rules.md" emptyHint="정한 기준 없음" />
   );
 }
 
@@ -466,6 +465,7 @@ function HistoryList() {
 
 export function AiPanel() {
   const t = useT();
+  const koreanTools = useKoreanTools();
   const status = useAiStore((s) => s.status);
   const running = useAiStore((s) => s.run.phase === "running");
   const instruction = useAiStore((s) => s.instruction);
@@ -488,12 +488,16 @@ export function AiPanel() {
       <section className="space-y-3 px-4 py-3">
         <p className="text-xs text-muted-foreground">{t("글을 선택하면 선택한 부분만, 선택이 없으면 본문 전체를 대상으로 해요.")}</p>
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="outline" size="sm" disabled={disabled} onClick={() => void start("proofread")}>
-            <SpellCheck /> {t("맞춤법 교정")}
-          </Button>
-          <Button variant="outline" size="sm" disabled={disabled} onClick={() => void start("polish")}>
-            <Sparkles /> {t("다듬기")}
-          </Button>
+          {koreanTools && (
+            <>
+              <Button variant="outline" size="sm" disabled={disabled} onClick={() => void start("proofread")}>
+                <SpellCheck /> {t("맞춤법 교정")}
+              </Button>
+              <Button variant="outline" size="sm" disabled={disabled} onClick={() => void start("polish")}>
+                <Sparkles /> {t("다듬기")}
+              </Button>
+            </>
+          )}
           <ReviseButton disabled={disabled} />
           <Button variant="outline" size="sm" disabled={disabled} onClick={() => void start("continue")}>
             <TextCursorInput /> {t("이어쓰기")}

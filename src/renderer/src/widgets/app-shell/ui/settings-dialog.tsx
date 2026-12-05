@@ -6,7 +6,7 @@ import { useSpellStore } from "@/entities/note/model/use-spell-store";
 import { DEFAULT_EDITOR_WIDTH, MAX_EDITOR_WIDTH, MIN_EDITOR_WIDTH, useUiStore } from "@/entities/note/model/use-ui-store";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
 import { api } from "@/shared/api/handy-api";
-import { useLocaleStore, useT } from "@/shared/i18n/locale-store";
+import { useKoreanTools, useLocaleStore, useT } from "@/shared/i18n/locale-store";
 import { shortcutLabel } from "@/shared/lib/shortcut";
 import { Button } from "@/shared/ui/button";
 
@@ -43,6 +43,7 @@ export function SettingsDialog() {
   const activePath = useWorkspaceStore((s) => s.activePath);
   const spell = useSpellStore();
   const t = useT();
+  const koreanTools = useKoreanTools();
   const locale = useLocaleStore((s) => s.locale);
   const setLocale = useLocaleStore((s) => s.setLocale);
 
@@ -132,14 +133,14 @@ export function SettingsDialog() {
           <Check label={t("타자기 스크롤")} checked={ui.typewriter} onChange={ui.setTypewriter} hint={t("쓰는 줄이 늘 화면 가운데쯤에 있게 글이 따라 올라가요.")} />
         </Section>
 
-        <Section title={t("맞춤법·문장 다듬기")}>
+        {koreanTools && <Section title={t("맞춤법·문장 다듬기")}>
           <Check label={t("맞춤법 표시")} checked={spell.enabled} onChange={spell.setEnabled} />
           <Check label={t("온라인 맞춤법 검사 (다음·네이버)")} checked={spell.online} onChange={spell.setOnline} hint={t("켜면 문단 내용이 다음·네이버 서버로 전송돼요.")} />
           <Check label={t("문장 다듬기 표시")} checked={spell.style} onChange={spell.setStyle} />
           <Button size="sm" variant="outline" className="h-7" onClick={go(() => ui.setStyleSettingsOpen(true))}>
             {t("다듬기 규칙·긴 문장 기준·내 표기 사전…")}
           </Button>
-        </Section>
+        </Section>}
 
         <Section title={t("AI·Git")}>
           <div className="flex flex-wrap gap-2">

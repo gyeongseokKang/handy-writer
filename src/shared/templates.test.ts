@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  BUILTIN_TEMPLATES,
+  LEGACY_STARTER_TEMPLATES,
   blockTitle,
   defaultInputs,
   EMPTY_INPUT_NOTE,
@@ -76,10 +76,9 @@ fields:
     expect(parseTemplate("a", "---\nname: [깨짐\n---\n프롬프트").prompt).toBe("프롬프트");
   });
 
-  it("내장 템플릿도 쓰고 읽으면 그대로다", () => {
-    for (const builtin of BUILTIN_TEMPLATES) {
-      const { builtin: _flag, ...rest } = builtin;
-      expect(parseTemplate(builtin.id, serializeTemplate(builtin))).toEqual(rest);
+  it("예전 기본 템플릿도 쓰고 읽으면 그대로다", () => {
+    for (const template of LEGACY_STARTER_TEMPLATES) {
+      expect(parseTemplate(template.id, serializeTemplate(template))).toEqual(template);
     }
   });
 });

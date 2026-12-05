@@ -1,4 +1,4 @@
-// 템플릿 블록(앱 전용 블록)을 실제 앱에서 확인한다. 가짜 claude CLI를 쓰므로 네트워크가 필요 없다.
+// 템플릿 블록(앱 전용 블록)을 실제 앱에서 확인한다. 예전 버전에서 업데이트한 설치처럼 띄워서, 예전 기본 템플릿이 파일로 옮겨지는 것도 함께 본다. 가짜 claude CLI를 쓰므로 네트워크가 필요 없다.
 // 먼저 `pnpm build`가 필요하다. 리눅스에서는 `xvfb-run -a pnpm test:e2e:templates`
 import fs from "node:fs";
 import path from "node:path";
@@ -9,6 +9,7 @@ const { assert, ok } = createReporter();
 
 const env = await launchApp({
   open: "초안",
+  legacyDefaults: true,
   files: {
     "초안.md": "# 제목\n\n도입 문단\n\n## 양자 얽힘\n\n양자 얽힘은 두 입자가 서로 연결되어 있다는 개념입니다.\n\n둘째 문단입니다.\n\n## 다음 절\n\n다음 절 내용\n",
     "참고 자료.md": "참고 자료의 핵심 내용",
@@ -39,7 +40,7 @@ async function placeCursor(text) {
 await page.getByRole("tab", { name: "AI" }).click();
 await page.waitForSelector("ul[aria-label='템플릿 목록'] > li");
 const names = await page.locator("ul[aria-label='템플릿 목록'] > li").evaluateAll((els) => els.map((e) => e.getAttribute("data-template-id")));
-assert(["more-info", "tip", "glossary", "summary", "questions"].every((id) => names.includes(id)), `내장 템플릿 5개가 목록에 있다 (${names.join(", ")})`);
+assert(["more-info", "tip", "glossary", "summary", "questions"].every((id) => names.includes(id)), `예전 기본 템플릿 5개가 파일로 옮겨져 목록에 있다 (${names.join(", ")})`);
 await page.getByRole("tab", { name: "연결" }).click();
 
 // 2) 슬래시 메뉴에서 템플릿을 불러 입력 창을 연다
@@ -222,13 +223,13 @@ await dialog.waitFor();
 await dialog.getByLabel("사전 프롬프트").fill("내가 고친 Tip 지침");
 await dialog.getByRole("button", { name: "저장" }).click();
 await dialog.waitFor({ state: "detached" });
-await page.waitForSelector("[data-template-id='tip']:has-text('수정됨')");
-assert(fs.existsSync(path.join(ws, ".handy-writer", "templates", "tip.md")), "내장 템플릿을 고치면 같은 이름의 파일로 저장되고 '수정됨'이 표시된다");
+await sleep(500);
+assert(fs.readFileSync(path.join(ws, ".handy-writer", "templates", "tip.md"), "utf8").includes("내가 고친 Tip 지침"), "템플릿을 고치면 같은 이름의 파일에 저장된다");
 await page.getByRole("button", { name: "Tip 편집" }).click();
-await dialog.getByRole("button", { name: "기본값으로 되돌리기" }).click();
+await dialog.getByRole("button", { name: "삭제", exact: true }).click();
 await dialog.waitFor({ state: "detached" });
 await sleep(500);
-assert(!fs.existsSync(path.join(ws, ".handy-writer", "templates", "tip.md")), "기본값으로 되돌리면 파일이 지워진다");
+assert(!fs.existsSync(path.join(ws, ".handy-writer", "templates", "tip.md")), "삭제하면 파일이 지워진다");
 
 assert(logs.length === 0, `콘솔 오류/경고 없음 ${logs.length ? JSON.stringify(logs) : ""}`);
 await env.close();

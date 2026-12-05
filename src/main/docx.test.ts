@@ -63,3 +63,17 @@ describe("buildDocx 쪽 설정", () => {
   });
 });
 
+describe("buildDocx 코드 색", () => {
+  it("문법 색이 있는 코드는 조각마다 글자 색이 들어간다", async () => {
+    const model = {
+      title: "t",
+      footnotes: {},
+      blocks: [{ type: "code", text: "const a", lines: [[{ text: "const", color: "d73a49" }, { text: " a" }]] }],
+    };
+    const zip = unzipSync(Uint8Array.from(await buildDocx(model as never, async () => null)));
+    const doc = strFromU8(zip["word/document.xml"]);
+    expect(doc).toContain('w:val="d73a49"');
+    expect(doc).toContain("const");
+  });
+});
+
