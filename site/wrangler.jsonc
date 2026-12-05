@@ -1,0 +1,9 @@
+// 홍보 페이지(handywriter.handykang.com). 배포: site 폴더에서 `npx wrangler deploy`
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "handy-writer-site",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./public" },
+  "routes": [{ "pattern": "handywriter.handykang.com", "custom_domain": true }],
+  "workers_dev": false
+}

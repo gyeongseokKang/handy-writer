@@ -1,6 +1,26 @@
-# Handy Writer
+<p align="center"><img src="build/icon.png" alt="" width="96" /></p>
 
-글쓰기를 도와주는 로컬 우선 데스크톱 앱. 글은 작업 폴더의 마크다운(`.md`) 파일로 저장돼서 Obsidian이나 git과 그대로 같이 쓸 수 있어요.
+<h1 align="center">Handy Writer</h1>
+
+<p align="center">
+  마크다운 파일 그대로 쓰는, 한국어 긴 글을 위한 로컬 우선 데스크톱 에디터<br />
+  <sub>Obsidian 볼트·git 저장소를 그대로 열고, 맞춤법·원고지·A4 페이지·변경 기록까지</sub>
+</p>
+
+<p align="center">
+  <a href="https://handywriter.handykang.com"><b>소개 페이지</b></a> ·
+  <a href="https://github.com/handykang/handy-writer/releases/latest"><b>맥용 내려받기</b></a> ·
+  <a href="#기능">기능</a> ·
+  <a href="#개발">개발</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/handykang/handy-writer/releases/latest"><img alt="최신 릴리스" src="https://img.shields.io/github/v/release/handykang/handy-writer?label=release&color=5B67F0" /></a>
+  <img alt="플랫폼" src="https://img.shields.io/badge/platform-macOS-lightgrey" />
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/github/license/handykang/handy-writer?color=blue" /></a>
+</p>
+
+> 제가 매일 글을 쓰려고 만들고, 직접 쓰면서 고쳐 나가는 앱이에요. 글은 작업 폴더의 마크다운(`.md`) 파일로 저장돼서 Obsidian이나 git과 그대로 같이 쓸 수 있고, 앱을 지워도 글은 그대로 남아요.
 
 <p align="center"><img src="src/renderer/src/shared/assets/help/overview.webp" alt="Handy Writer 화면: 폴더 트리와 즐겨찾기, 탭, 제목 아래 태그와 속성, 본문, 오른쪽 연결 패널" /></p>
 
@@ -289,6 +309,10 @@ pnpm build:linux  # 리눅스 설치 파일
 - `src/main/i18n-keys.test.ts`가 t()로 쓴 문구가 모든 언어에 있는지, `{자리}`가 같은지, 낡은 번역이 남지 않았는지 검사해요.
 - 새 언어는 `locales.ts`에 한 줄을 더하고 번역 파일에 그 언어를 채우면 돼요. e2e와 스크린샷은 `--lang=ko-KR`로 한국어에 고정해서 돌려요.
 
+### 홍보 페이지
+
+`site/public/`의 정적 HTML이 [handywriter.handykang.com](https://handywriter.handykang.com)이에요(Cloudflare Workers 정적 자산). 그림은 `src/renderer/src/shared/assets/help/`에서 골라 `site/public/images/`에 복사해 써요. 배포는 `cd site && npx wrangler deploy`(먼저 `npx wrangler login`).
+
 ### Structure
 
 ```
@@ -306,6 +330,14 @@ src/
 - [x] 링크 색인: 백링크, 태그, 그래프
 - [x] AI 패널 (Claude Code CLI): 글쓰기 룰, 맞춤법 교정, 이어쓰기와 인용
 - [x] git 연동
+
+## 기여하기
+
+혼자 쓰면서 고치는 프로젝트라 큰 계획은 없지만, 버그 제보·기능 제안·PR 모두 반가워요.
+
+- 버그나 불편한 점은 [Issues](https://github.com/handykang/handy-writer/issues)에 남겨 주세요. 앱의 오류 로그(아래 막대 `⚠`)에서 복사한 내용을 붙여 주면 빨리 찾을 수 있어요.
+- PR을 보낼 때는 `pnpm typecheck && pnpm test`가 통과하는지, 화면이 바뀌면 관련 E2E(`pnpm test:e2e:*`)도 확인해 주세요.
+- 화면 문구는 한국어 원문이 키예요. 새 문구를 넣으면 [번역(i18n)](#번역i18n)을 참고해 en·ja·zh 번역도 채워 주세요.
 
 ## 라이선스
 
