@@ -3,6 +3,7 @@ import type { MessageGroup } from "./index";
 /** 리뷰·Git·변경 기록·연결 정보 */
 export const misc: MessageGroup = {
   en: {
+    "맞춤법·문장 다듬기는 한국어 글에만 맞춰져 있어요.": "Spelling and style checks are tuned for Korean text only.",
     "수정::modified": "Modified",
     "추가": "Added",
     "새 파일": "New file",
@@ -131,6 +132,7 @@ export const misc: MessageGroup = {
     "지금 내용은 git에 커밋되어 있지 않으면 사라져요.": "The current content will be lost unless it is committed in git.",
   },
   ja: {
+    "맞춤법·문장 다듬기는 한국어 글에만 맞춰져 있어요.": "スペルチェックと文章の見直しは韓国語の文章専用です。",
     "수정::modified": "変更",
     "추가": "追加",
     "새 파일": "新規ファイル",
@@ -259,6 +261,7 @@ export const misc: MessageGroup = {
     "지금 내용은 git에 커밋되어 있지 않으면 사라져요.": "現在の内容はgitにコミットされていない場合、失われます。",
   },
   zh: {
+    "맞춤법·문장 다듬기는 한국어 글에만 맞춰져 있어요.": "拼写和文句润色仅适用于韩语文章。",
     "수정::modified": "修改",
     "추가": "新增",
     "새 파일": "新文件",
