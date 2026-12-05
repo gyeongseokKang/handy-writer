@@ -9,6 +9,8 @@ import { api } from "@/shared/api/handy-api";
 import { useKoreanTools, useLocaleStore, useT } from "@/shared/i18n/locale-store";
 import { shortcutLabel } from "@/shared/lib/shortcut";
 import { Button } from "@/shared/ui/button";
+import { playEffect, useSoundSettings } from "@/shared/lib/sound-settings";
+import { copySound } from "@/shared/lib/sounds/copy";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -34,6 +36,7 @@ function Check({ label, checked, onChange, hint }: { label: string; checked: boo
 /** 여기저기 흩어진 설정을 한곳에 모은 창 (Cmd/Ctrl+,). 자세한 설정은 각 화면으로 이어 준다. */
 export function SettingsDialog() {
   const ui = useUiStore();
+  const sound = useSoundSettings();
   const close = () => ui.setSettingsOpen(false);
   const go = (run: () => void) => () => {
     close();
@@ -120,6 +123,26 @@ export function SettingsDialog() {
           <Check label={t("목차를 펼친 채로 고정")} checked={ui.outlinePinned} onChange={ui.setOutlinePinned} hint={t("마우스를 올리지 않아도 전체 목차가 보여요. 목차 위의 핀 버튼으로도 바꿔요.")} />
           <Check label={t("글을 누르면 새 탭으로 열기")} checked={ui.tabPerClick} onChange={ui.setTabPerClick} hint={t("끄면 지금 탭을 바꿔서 열어요. 어느 쪽이든 Cmd/Ctrl+클릭은 반대로 열어요.")} />
           <Check label={t("오른쪽 패널 보이기")} checked={ui.rightPanelOpen} onChange={() => ui.toggleRightPanel()} hint={t("창이 좁아지면 저절로 접었다가, 넓어지면 다시 펼쳐요.")} />
+        </Section>
+
+        <Section title={t("소리")}>
+          <Check label={t("효과음")} checked={sound.effects} onChange={sound.setEffects} hint={t("복사, 글 삭제, AI 작업이 끝났을 때 짧은 소리가 나요.")} />
+          <Check label={t("타자 소리")} checked={sound.typing} onChange={sound.setTyping} hint={t("글자를 칠 때마다 작은 키보드 소리가 나요. 한글을 칠 때도 나요.")} />
+          <label className="flex items-center gap-2">
+            <span>{t("소리 크기")}</span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={sound.volume}
+              disabled={!sound.effects && !sound.typing}
+              aria-label={t("소리 크기")}
+              onChange={(e) => sound.setVolume(Number(e.target.value))}
+              onPointerUp={() => playEffect(copySound)}
+              className="w-32"
+            />
+          </label>
         </Section>
 
         <Section title={t("집중 모드")}>

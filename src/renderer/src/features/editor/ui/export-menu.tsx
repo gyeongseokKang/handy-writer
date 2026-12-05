@@ -13,6 +13,8 @@ import { serializeNote } from "@shared/frontmatter";
 import { toExportHtml, withPasteStyles } from "../lib/export-html";
 import { exportContent, exportContext } from "../lib/export-note";
 import { ExportDialog } from "./export-dialog";
+import { playEffect } from "@/shared/lib/sound-settings";
+import { copySound } from "@/shared/lib/sounds/copy";
 
 interface ExportMenuProps {
   editor: Editor;
@@ -84,6 +86,7 @@ export function ExportMenu({ editor, path, name, getFrontmatter, getMarkdown = (
     try {
       const html = toExportHtml(editor.getHTML(), await exportContext(editor, folderOf(path)));
       await api.export.copy(withPasteStyles(html), editor.getText({ blockSeparator: "\n\n" }));
+      playEffect(copySound);
       toast.success(t("서식 있는 글로 복사했어요. 블로그나 메일에 붙여 넣으세요."));
     } catch (error) {
       toast.error(t("복사하지 못했어요: {message}", { message: error instanceof Error ? error.message : String(error) }));

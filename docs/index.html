@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handy Writer: a local-first writing app for long-form text</title>
+<meta name="description" content="Handy Writer keeps your writing as plain Markdown files, with manuscripts, git history, export to PDF and Word, and optional AI.">
+<meta property="og:title" content="Handy Writer">
+<meta property="og:description" content="A local-first writing app for long-form text. Plain Markdown, manuscripts, git history, optional AI.">
+<meta property="og:image" content="https://handywriter.handykang.com/images/overview.webp">
+<style>
+:root {
+  --bg: #fbfaf8; --surface: #ffffff; --text: #1d1c1a; --muted: #6b6760; --line: #e6e2db;
+  --accent: #2f5d50; --accent-text: #ffffff; --shadow: 0 10px 40px rgba(30, 28, 24, .12);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151513; --surface: #1d1d1a; --text: #efede8; --muted: #a09b92; --line: #2d2c28; --accent: #7fb8a4; --accent-text: #10201a; --shadow: 0 10px 40px rgba(0, 0, 0, .5); }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+a { color: inherit; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+header.top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+.brand { font-weight: 700; letter-spacing: -.01em; text-decoration: none; }
+nav.links { display: flex; gap: 18px; align-items: center; font-size: 14px; color: var(--muted); }
+nav.links a { text-decoration: none; }
+nav.links a:hover { color: var(--text); }
+.lang { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.hero { text-align: center; padding: 48px 0 24px; }
+.hero h1 { font-size: clamp(2rem, 5.2vw, 3.4rem); line-height: 1.15; letter-spacing: -.03em; margin: 0 0 16px; }
+.hero p.lead { font-size: clamp(1rem, 2.2vw, 1.2rem); color: var(--muted); max-width: 640px; margin: 0 auto 28px; }
+.cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn { display: inline-block; padding: 12px 22px; border-radius: 10px; text-decoration: none; font-weight: 600; border: 1px solid var(--line); background: var(--surface); }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.note { font-size: 13px; color: var(--muted); margin-top: 12px; }
+.shot { border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); background: var(--surface); display: block; width: 100%; height: auto; }
+.hero .shot { margin-top: 40px; }
+section { padding: 56px 0; }
+section > .wrap > h2 { font-size: clamp(1.5rem, 3.4vw, 2rem); letter-spacing: -.02em; margin: 0 0 8px; }
+section > .wrap > p.sub { color: var(--muted); margin: 0 0 32px; max-width: 640px; }
+.pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.card { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 20px; }
+.card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.feature { display: grid; grid-template-columns: 1fr 1.25fr; gap: 36px; align-items: center; margin: 56px 0; }
+.feature.flip .text { order: 2; }
+.feature h3 { font-size: 1.4rem; letter-spacing: -.02em; margin: 0 0 10px; }
+.feature p { color: var(--muted); margin: 0 0 10px; }
+.feature ul { color: var(--muted); padding-left: 18px; margin: 0; }
+.ai { display: grid; grid-template-columns: 1.4fr 1fr; gap: 36px; align-items: center; }
+.ai .shot { max-width: 300px; margin: 0 auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+tr:last-child td { border-bottom: 0; }
+pre { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; text-align: center; }
+footer a { margin: 0 8px; }
+[data-l] { display: none; }
+html[lang="en"] [data-l="en"], html[lang="ko"] [data-l="ko"] { display: revert; }
+html[lang="en"] .feature[data-l="en"], html[lang="ko"] .feature[data-l="ko"] { display: grid; }
+@media (max-width: 760px) {
+  .feature, .ai { grid-template-columns: 1fr; gap: 20px; margin: 40px 0; }
+  .feature.flip .text { order: 0; }
+  nav.links a.hide-sm { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">Handy Writer</a>
+    <nav class="links" aria-label="Main">
+      <a class="hide-sm" href="#features"><span data-l="en">Features</span><span data-l="ko">기능</span></a>
+      <a class="hide-sm" href="#ai">AI</a>
+      <a class="hide-sm" href="#install"><span data-l="en">Install</span><span data-l="ko">설치</span></a>
+      <a href="https://github.com/gyeongseokKang/handy-writer">GitHub</a>
+      <button class="lang" id="lang" type="button" aria-label="Change language">한국어</button>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1><span data-l="en">Write long. Keep your files.</span><span data-l="ko">길게 써도, 파일은 내 것.</span></h1>
+    <p class="lead">
+      <span data-l="en">A local-first writing app. Your text stays as plain Markdown in a folder you choose, so it works with Obsidian and git. AI is optional.</span>
+      <span data-l="ko">로컬 우선 글쓰기 앱. 글은 내가 고른 폴더의 마크다운 파일로 남아서 Obsidian, git과 그대로 같이 써요. AI는 선택이에요.</span>
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/gyeongseokKang/handy-writer/releases/latest"><span data-l="en">Download for macOS</span><span data-l="ko">macOS용 다운로드</span></a>
+      <a class="btn" href="https://github.com/gyeongseokKang/handy-writer"><span data-l="en">View on GitHub</span><span data-l="ko">GitHub에서 보기</span></a>
+    </div>
+    <p class="note"><span data-l="en">Apple Silicon · free and open source (MIT)</span><span data-l="ko">Apple Silicon · 무료 오픈소스 (MIT)</span></p>
+    <img class="shot" src="images/overview.webp" width="960" height="615" alt="Handy Writer window with folder tree, tabs, editor and links panel">
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="pillars">
+      <div class="card">
+        <h3><span data-l="en">Plain Markdown</span><span data-l="ko">그냥 마크다운</span></h3>
+        <p><span data-l="en">Notes are .md files. Parts you did not touch are saved byte for byte, so git diffs stay clean.</span><span data-l="ko">글은 .md 파일이에요. 손대지 않은 부분은 원문 그대로 저장해서 git 변경 기록이 깔끔해요.</span></p>
+      </div>
+      <div class="card">
+        <h3><span data-l="en">Made for long writing</span><span data-l="ko">긴 글을 위해</span></h3>
+        <p><span data-l="en">Manuscripts, page counts, daily goals and streaks, outline and focus mode.</span><span data-l="ko">원고, 쪽 수, 하루 목표와 연속 기록, 목차, 집중 모드.</span></p>
+      </div>
+      <div class="card">
+        <h3><span data-l="en">Safe by default</span><span data-l="ko">잃어버리지 않게</span></h3>
+        <p><span data-l="en">Every git commit becomes a version you can browse. Failed saves and outside edits never eat your text.</span><span data-l="ko">git 커밋마다 버전을 넘겨 볼 수 있고, 저장 실패나 바깥 변경에도 글이 사라지지 않아요.</span></p>
+      </div>
+      <div class="card">
+        <h3><span data-l="en">AI on your terms</span><span data-l="ko">AI는 내 방식대로</span></h3>
+        <p><span data-l="en">Claude Code, your own API key, or a local model. Nothing runs unless you ask.</span><span data-l="ko">Claude Code, 내 API 키, 로컬 모델 중에서 골라요. 내가 누를 때만 움직여요.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2><span data-l="en">Everything a long draft needs</span><span data-l="ko">긴 초안에 필요한 것들</span></h2>
+    <p class="sub"><span data-l="en">Real screenshots from the app, using a sample travel essay.</span><span data-l="ko">샘플 여행 에세이로 찍은 실제 화면이에요.</span></p>
+
+    <div class="feature">
+      <div class="text">
+        <h3><span data-l="en">Bind a folder into a manuscript</span><span data-l="ko">폴더를 원고로 묶기</span></h3>
+        <p><span data-l="en">Turn a folder of notes into chapters. Reorder them, leave some out, and track length against a goal.</span><span data-l="ko">폴더 안의 글을 장으로 묶어요. 순서를 바꾸고, 뺄 장을 고르고, 목표 분량과 견줘요.</span></p>
+      </div>
+      <img class="shot" loading="lazy" src="images/manuscript.webp" width="960" height="615" alt="Manuscript view with chapters and word goal">
+    </div>
+
+    <div class="feature flip">
+      <div class="text">
+        <h3><span data-l="en">Focus on the paragraph you are in</span><span data-l="ko">지금 쓰는 문단에 집중</span></h3>
+        <p><span data-l="en">Dim everything else, keep the line you type on near the center, and have the app read your text back to you.</span><span data-l="ko">나머지 문단은 옅게, 쓰는 줄은 화면 가운데쯤에. 소리 내어 읽어 주는 기능도 있어요.</span></p>
+      </div>
+      <img class="shot" loading="lazy" src="images/focus.webp" width="960" height="615" alt="Focus mode dimming other paragraphs">
+    </div>
+
+    <div class="feature">
+      <div class="text">
+        <h3><span data-l="en">Link your notes</span><span data-l="ko">글을 서로 잇기</span></h3>
+        <p><span data-l="en">Wiki links, backlinks, tags with suggestions, and a graph. Embed part of another note with <code>![[note#heading]]</code>.</span><span data-l="ko">위키링크, 백링크, 태그와 태그 추천, 그래프. <code>![[글#소제목]]</code>로 다른 글의 일부를 끼워 넣어요.</span></p>
+      </div>
+      <img class="shot" loading="lazy" src="images/graph.webp" width="960" height="615" alt="Link graph of notes">
+    </div>
+
+    <div class="feature flip">
+      <div class="text">
+        <h3><span data-l="en">Go back to any version</span><span data-l="ko">어느 버전으로든 되돌리기</span></h3>
+        <p><span data-l="en">Flip through git commits as cards and see what changed. Uses the git already on your computer.</span><span data-l="ko">git 커밋을 카드로 넘겨 보며 무엇이 바뀌었는지 확인해요. 컴퓨터에 설치된 git을 그대로 써요.</span></p>
+      </div>
+      <img class="shot" loading="lazy" src="images/history.webp" width="960" height="615" alt="Version history browsing git commits">
+    </div>
+
+    <div class="feature">
+      <div class="text">
+        <h3><span data-l="en">Export to PDF and Word</span><span data-l="ko">PDF·Word로 내보내기</span></h3>
+        <p><span data-l="en">Also Markdown, HTML and rich-text copy. Pick paper, font size, margins and page numbers, and preview page by page. Code blocks keep their colors.</span><span data-l="ko">마크다운, HTML, 서식 있는 복사도 돼요. 종이·글자 크기·여백·쪽 번호를 고르고 쪽마다 미리 봐요. 코드블록 색도 그대로예요.</span></p>
+      </div>
+      <img class="shot" loading="lazy" src="images/export.webp" width="690" height="275" alt="Export options dialog">
+    </div>
+
+    <div class="feature flip" data-l="ko">
+      <div class="text">
+        <h3>한국어 글쓰기 도구</h3>
+        <p>맞춤법, 겹말·이중 피동·번역투 같은 문장 다듬기, 내 표기 사전, 원고지 매수. 화면 언어가 한국어일 때만 보여요.</p>
+      </div>
+      <img class="shot" loading="lazy" src="images/spell.webp" width="960" height="615" alt="맞춤법 표시와 제안">
+    </div>
+  </div>
+</section>
+
+<section id="ai">
+  <div class="wrap">
+    <div class="ai">
+      <div>
+        <h2 style="margin-top:0"><span data-l="en">Bring your own AI</span><span data-l="ko">쓰고 싶은 AI를 고르세요</span></h2>
+        <p class="sub"><span data-l="en">Continue a paragraph, revise with your own rules, draft from an outline. You choose where requests go.</span><span data-l="ko">문단 이어쓰기, 내 규칙으로 퇴고, 목차에서 초안까지. 요청이 어디로 가는지는 내가 골라요.</span></p>
+        <table>
+          <thead><tr><th><span data-l="en">Connection</span><span data-l="ko">연결</span></th><th><span data-l="en">You need</span><span data-l="ko">필요한 것</span></th></tr></thead>
+          <tbody>
+            <tr><td><strong>Claude Code</strong></td><td><span data-l="en">The <code>claude</code> CLI, logged in. No key. Web search and project folders work.</span><span data-l="ko">로그인된 <code>claude</code> CLI. 키 불필요. 웹 검색·프로젝트 폴더도 돼요.</span></td></tr>
+            <tr><td><strong>Anthropic API</strong></td><td><span data-l="en">Your API key, billed by usage.</span><span data-l="ko">API 키. 사용한 만큼 과금돼요.</span></td></tr>
+            <tr><td><strong>OpenAI-compatible</strong></td><td><span data-l="en">Ollama, LM Studio or OpenAI. With a local model your text never leaves your machine.</span><span data-l="ko">Ollama, LM Studio, OpenAI. 로컬 모델이면 글이 내 컴퓨터 밖으로 나가지 않아요.</span></td></tr>
+          </tbody>
+        </table>
+        <p class="note"><span data-l="en">Keys are encrypted with your OS keychain and kept outside your notes folder.</span><span data-l="ko">키는 운영체제 키체인으로 암호화해 글 폴더 밖에 저장해요.</span></p>
+      </div>
+      <img class="shot" loading="lazy" src="images/ai.webp" width="320" height="820" alt="AI panel">
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2><span data-l="en">Install</span><span data-l="ko">설치</span></h2>
+    <p class="sub"><span data-l="en">Download the macOS (Apple Silicon) build from Releases. The app updates itself. Windows and Linux can be built from source.</span><span data-l="ko">Releases에서 macOS(Apple Silicon)용을 받으세요. 설치한 뒤에는 앱이 알아서 업데이트해요. Windows·Linux는 소스에서 빌드할 수 있어요.</span></p>
+    <div class="cta" style="justify-content:flex-start;margin-bottom:24px">
+      <a class="btn primary" href="https://github.com/gyeongseokKang/handy-writer/releases/latest"><span data-l="en">Download latest release</span><span data-l="ko">최신 릴리스 받기</span></a>
+    </div>
+    <p class="note" style="margin-bottom:8px"><span data-l="en">The app is not notarized. If macOS says it is damaged, move it to Applications and run:</span><span data-l="ko">공증이 없는 앱이라 '손상되었기 때문에 열 수 없습니다'가 뜨면 응용 프로그램 폴더로 옮긴 뒤 실행하세요.</span></p>
+    <pre><code>xattr -cr "/Applications/Handy Writer.app"</code></pre>
+    <p class="note" style="margin-top:20px"><span data-l="en">From source:</span><span data-l="ko">소스에서 실행:</span></p>
+    <pre><code>pnpm install
+pnpm dev</code></pre>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>
+      <a href="https://github.com/gyeongseokKang/handy-writer">GitHub</a>
+      <a href="https://github.com/gyeongseokKang/handy-writer/releases">Releases</a>
+      <a href="https://github.com/gyeongseokKang/handy-writer/blob/main/docs/reference.md"><span data-l="en">Reference (Korean)</span><span data-l="ko">기능 레퍼런스</span></a>
+      <a href="https://github.com/gyeongseokKang/handy-writer/issues">Issues</a>
+    </p>
+    <p><span data-l="en">MIT License. Made as a tool I use every day.</span><span data-l="ko">MIT 라이선스. 제가 매일 쓰려고 만든 도구예요.</span></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var html = document.documentElement, button = document.getElementById("lang");
+  function apply(lang) {
+    html.lang = lang;
+    button.textContent = lang === "ko" ? "English" : "한국어";
+    try { localStorage.setItem("handy-writer-site-lang", lang); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem("handy-writer-site-lang"); } catch (e) {}
+  apply(saved || ((navigator.language || "").toLowerCase().indexOf("ko") === 0 ? "ko" : "en"));
+  button.addEventListener("click", function () { apply(html.lang === "ko" ? "en" : "ko"); });
+})();
+</script>
+</body>
+</html>

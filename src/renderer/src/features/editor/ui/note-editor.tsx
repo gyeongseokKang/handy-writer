@@ -50,6 +50,7 @@ import { NoteTitle } from "./note-title";
 import { SpellMenu } from "./spell-menu";
 import { sentenceAround, type SentenceRange } from "../lib/ai-polish";
 import { SpellPopover } from "./spell-popover";
+import { playTyping } from "@/shared/lib/sound-settings";
 
 const SPELL_HOVER_CLOSE_MS = 250;
 
@@ -156,7 +157,17 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
   const editor = useEditor({
     extensions,
     content: "",
-    editorProps: { attributes: { class: "note-prose", spellcheck: "false" } },
+    editorProps: {
+      attributes: { class: "note-prose", spellcheck: "false" },
+      handleDOMEvents: {
+        // 글자가 들어갈 때만 소리를 낸다. 한글 조합 중에도 나고, 자동 저장이나 붙여넣기는 조용하다.
+        beforeinput: (_view, event) => {
+          const { inputType } = event as InputEvent;
+          if (inputType === "insertText" || inputType === "insertCompositionText") playTyping();
+          return false;
+        },
+      },
+    },
     onUpdate: () => {
       dirtyRef.current = true;
       window.clearTimeout(timerRef.current);
