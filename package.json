@@ -6,7 +6,7 @@
   "private": true,
   "license": "MIT",
   "author": "gyeongseokKang",
-  "homepage": "https://github.com/gyeongseokKang/handy-writer#readme",
+  "homepage": "https://handywriter.handykang.com/",
   "repository": { "type": "git", "url": "git+https://github.com/gyeongseokKang/handy-writer.git" },
   "bugs": { "url": "https://github.com/gyeongseokKang/handy-writer/issues" },
   "type": "module",
