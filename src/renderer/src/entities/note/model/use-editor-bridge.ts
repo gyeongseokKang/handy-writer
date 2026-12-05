@@ -112,7 +112,7 @@ export interface EditorBridge {
 
 interface EditorBridgeState {
   bridge: EditorBridge | null;
-  /** 가운데 에디터 글의 frontmatter. 리뷰 패널처럼 frontmatter를 보여 주는 곳이 따라 그린다. */
+  /** 가운데 에디터 글의 frontmatter. frontmatter를 보여 주는 패널이 따라 그린다. */
   frontmatter: string;
   setBridge: (bridge: EditorBridge | null) => void;
   setFrontmatter: (frontmatter: string) => void;

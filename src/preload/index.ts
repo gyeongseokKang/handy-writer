@@ -8,22 +8,6 @@ import { IPC, type HandyApi, type NotesChangedEvent } from "../shared/types";
 
 const api: HandyApi = {
   platform: process.platform,
-  review: {
-    getConfig: () => ipcRenderer.invoke(IPC.reviewGetConfig),
-    chooseRepo: () => ipcRenderer.invoke(IPC.reviewChooseRepo),
-    setDeploy: (deploy) => ipcRenderer.invoke(IPC.reviewSetDeploy, deploy),
-    list: () => ipcRenderer.invoke(IPC.reviewList),
-    previewNote: (notePath) => ipcRenderer.invoke(IPC.reviewPreviewNote, notePath),
-    publishNote: (notePath) => ipcRenderer.invoke(IPC.reviewPublishNote, notePath),
-    publishNoteAndRecord: (notePath) => ipcRenderer.invoke(IPC.reviewPublishNoteAndRecord, notePath),
-    dashboard: () => ipcRenderer.invoke(IPC.reviewDashboard),
-    importPost: (postPath) => ipcRenderer.invoke(IPC.reviewImport, postPath),
-    listSeries: () => ipcRenderer.invoke(IPC.reviewListSeries),
-    deployStatus: () => ipcRenderer.invoke(IPC.reviewDeployStatus),
-    repoStatus: () => ipcRenderer.invoke(IPC.reviewRepoStatus),
-    pull: () => ipcRenderer.invoke(IPC.reviewPull),
-    reveal: (path) => ipcRenderer.invoke(IPC.reviewReveal, path),
-  },
   workspace: {
     get: () => ipcRenderer.invoke(IPC.workspaceGet),
     choose: () => ipcRenderer.invoke(IPC.workspaceChoose),

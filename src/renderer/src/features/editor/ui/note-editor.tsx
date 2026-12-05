@@ -368,7 +368,7 @@ export function NoteEditor({ path, name, pane = "main" }: NoteEditorProps) {
   };
   const changeFrontmatterRef = useRef(changeFrontmatter);
   changeFrontmatterRef.current = changeFrontmatter;
-  // 오른쪽 리뷰 패널이 지금 글의 frontmatter를 따라 그리도록 알린다.
+  // 다른 패널이 지금 글의 frontmatter를 따라 그리도록 알린다.
   useEffect(() => {
     if (isMain) useEditorBridge.getState().setFrontmatter(frontmatter);
   }, [frontmatter, isMain]);

@@ -11,7 +11,6 @@ import { SpellPanel } from "@/features/editor/ui/spell-panel";
 import { GitPanel } from "@/features/git/ui/git-panel";
 import { TemplateList } from "@/features/templates/ui/template-list";
 import { LinksPanel } from "@/features/note-links/ui/links-panel";
-import { ReviewSection } from "@/features/review/ui/review-panel";
 import { cn } from "@/shared/lib/utils";
 
 /** 오른쪽 패널 왼쪽 가장자리 손잡이 (Git 화면과 탭 화면이 같은 너비를 쓴다) */
@@ -95,10 +94,7 @@ export function RightPanel() {
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {tab === "links" ? (
-          <>
-            <LinksPanel />
-            <ReviewSection />
-          </>
+          <LinksPanel />
         ) : tab === "files" ? (
           <AttachmentsPanel />
         ) : tab === "ai" ? (
