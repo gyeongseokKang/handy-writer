@@ -15,9 +15,9 @@ const aiLog = () => fs.readFileSync(path.join(env.ud, "fake-claude.log"), "utf8"
 await page.getByRole("tablist", { name: "패널 보기" }).getByRole("tab", { name: "AI" }).click();
 const panel = page.getByRole("region", { name: "AI 도우미" });
 
-// 퇴고 룰: 비어 있으면 기본 기준을 쓴다고 보이고, 적어서 저장하면 파일에 남고 접어도 줄 수와 첫 줄이 보인다
+// 퇴고 룰: 비어 있으면 정한 기준이 없다고 보이고, 적어서 저장하면 파일에 남고 접어도 줄 수와 첫 줄이 보인다
 const reviseSummary = panel.locator("summary").filter({ hasText: "나의 퇴고 룰" });
-assert((await reviseSummary.innerText()).includes("기본 기준 사용"), "퇴고 룰이 비어 있으면 기본 기준을 쓴다고 보인다");
+assert((await reviseSummary.innerText()).includes("정한 기준 없음"), "퇴고 룰이 비어 있으면 정한 기준이 없다고 보인다");
 await reviseSummary.click();
 await panel.getByLabel("퇴고 룰", { exact: true }).fill("- 문장은 40자 안으로 줄인다\n- 같은 말은 한 번만");
 await panel.locator("details").filter({ hasText: "나의 퇴고 룰" }).getByRole("button", { name: "저장" }).click();

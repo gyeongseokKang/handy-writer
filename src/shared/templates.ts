@@ -51,10 +51,6 @@ export interface Template {
   fields: TemplateField[];
   /** 사전 프롬프트. `{{key}}`가 입력값으로 바뀐다. */
   prompt: string;
-  /** 앱에 내장된 템플릿인지 */
-  builtin?: boolean;
-  /** 내장 템플릿을 사용자가 고쳐서 저장했는지 */
-  customized?: boolean;
 }
 
 const STYLE_IDS = new Set<string>(BLOCK_STYLES.map((s) => s.id));
@@ -255,7 +251,11 @@ const baseField = (key: string, label: string, extra: Partial<TemplateField> = {
   ...extra,
 });
 
-export const BUILTIN_TEMPLATES: Template[] = [
+/**
+ * 예전 버전이 기본으로 보여 주던 템플릿. 이제 앱은 템플릿을 내장하지 않는다.
+ * 업데이트 전부터 쓰던 작업 폴더가 그대로 쓸 수 있도록, 처음 한 번 파일로 옮길 때만 쓴다.
+ */
+export const LEGACY_STARTER_TEMPLATES: Template[] = [
   {
     id: "more-info",
     name: "더 알아보기",
@@ -271,7 +271,6 @@ export const BUILTIN_TEMPLATES: Template[] = [
     ],
     prompt:
       "독자가 본문을 읽다가 더 궁금해할 만한 내용을 {{topic}}을(를) 중심으로 설명해 주세요. 분량은 {{depth}} 정도로 쓰세요.\n본문에 이미 있는 내용은 반복하지 말고, 새로 알 수 있는 정보만 쓰세요.\n어려운 용어는 쉬운 말로 풀어 쓰세요.",
-    builtin: true,
   },
   {
     id: "tip",
@@ -284,7 +283,6 @@ export const BUILTIN_TEMPLATES: Template[] = [
     referencesOnly: false,
     fields: [baseField("focus", "초점", { placeholder: "예: 초보자를 위한, 시간을 아끼는" })],
     prompt: "본문과 관련해 독자가 바로 써 볼 수 있는 실용적인 팁을 한두 문장으로 쓰세요. {{focus}}\n일반론이 아니라 구체적인 행동으로 쓰세요.",
-    builtin: true,
   },
   {
     id: "glossary",
@@ -297,7 +295,6 @@ export const BUILTIN_TEMPLATES: Template[] = [
     referencesOnly: false,
     fields: [baseField("term", "용어", { required: true, placeholder: "풀이할 낱말" })],
     prompt: "‘{{term}}’을(를) 처음 보는 독자도 알 수 있게 풀어 쓰세요.\n정의 한 문장, 쉬운 예시 한 가지 순서로 쓰세요.",
-    builtin: true,
   },
   {
     id: "summary",
@@ -310,7 +307,6 @@ export const BUILTIN_TEMPLATES: Template[] = [
     referencesOnly: true,
     fields: [baseField("count", "항목 수", { type: "select", options: ["3개", "5개"], default: "3개" })],
     prompt: "본문의 핵심을 {{count}}의 짧은 글머리 기호 목록으로 요약하세요. 각 항목은 한 문장입니다.",
-    builtin: true,
   },
   {
     id: "questions",
@@ -323,6 +319,5 @@ export const BUILTIN_TEMPLATES: Template[] = [
     referencesOnly: true,
     fields: [baseField("count", "질문 수", { type: "select", options: ["1개", "2개", "3개"], default: "2개" })],
     prompt: "본문을 읽은 독자가 스스로 생각해 볼 수 있는 질문을 {{count}} 쓰세요. 정답이 하나로 정해진 질문은 피하세요.",
-    builtin: true,
   },
 ];

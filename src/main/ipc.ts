@@ -28,7 +28,8 @@ import { listTemplates, removeTemplate, saveTemplate } from "./templates-fs";
 import { hanspellTransport } from "./spell/hanspell-transport";
 import { createOnlineSpeller } from "./spell/online-speller";
 import { createFolder, createNote, duplicateNote, listFolders, listNotes, moveFolder, moveNote, readNote, renameFolder, resolveInside, writeNote } from "./notes-fs";
-import { loadWorkspaceRoot, saveWorkspaceRoot } from "./workspace-config";
+import { seedLegacyDefaults } from "./legacy-defaults";
+import { loadWorkspaceRoot, saveWorkspaceRoot, takeLegacyDefaultsSeed } from "./workspace-config";
 import { watchNotes } from "./watcher";
 
 let root: string | null = null;
@@ -69,6 +70,7 @@ async function setRoot(next: string): Promise<WorkspaceInfo> {
 
 export async function registerIpc() {
   root = await loadWorkspaceRoot();
+  if (root && (await takeLegacyDefaultsSeed())) await seedLegacyDefaults(root).catch(() => {});
   indexer.setRoot(root);
   searcher.setRoot(root);
   gitIpc.onRootChanged(root);

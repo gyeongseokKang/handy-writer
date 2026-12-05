@@ -387,7 +387,7 @@ export const HELP_FEATURES: HelpFeature[] = [
     id: "templates",
     group: "share",
     title: "템플릿 블록",
-    summary: "‘더 알아보기’, ‘Tip’ 같은 블록을 한 번 정의해 두고 슬래시 메뉴(`/더 알…`)나 AI 탭에서 어디서나 불러요. 내장 템플릿 5개(더 알아보기, Tip, 용어 풀이, 요약, 생각해 볼 질문)가 있어요.",
+    summary: "‘더 알아보기’, ‘Tip’ 같은 블록을 한 번 정의해 두고 슬래시 메뉴(`/더 알…`)나 AI 탭에서 어디서나 불러요.",
     steps: ["사용자가 직접 부를 때만 AI가 움직여요.", "파일에는 콜아웃과 숨은 메타데이터로 저장돼서 Obsidian에서는 일반 콜아웃으로 보여요."],
     image: "template-slash",
     keywords: ["블록", "콜아웃", "책"],

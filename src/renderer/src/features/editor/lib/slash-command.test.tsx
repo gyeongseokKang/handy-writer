@@ -1,4 +1,3 @@
-import { BUILTIN_TEMPLATES } from "@shared/templates";
 import { describe, expect, it } from "vitest";
 
 import { filterSlashEntries } from "./slash-command";
@@ -6,7 +5,7 @@ import { filterSlashEntries } from "./slash-command";
 const templateEntry = (name: string, id: string) => ({ title: name, description: "템플릿 블록", keywords: [id, "template", "템플릿"], icon: null, run: () => {} });
 
 describe("filterSlashEntries", () => {
-  const extra = BUILTIN_TEMPLATES.map((t) => templateEntry(t.name, t.id));
+  const extra = [templateEntry("더 알아보기", "more-info"), templateEntry("용어 풀이", "glossary"), templateEntry("생각해 볼 질문", "questions")];
 
   it("검색어가 없으면 기본 블록 뒤에 템플릿을 모두 보여준다", () => {
     const all = filterSlashEntries("", extra);

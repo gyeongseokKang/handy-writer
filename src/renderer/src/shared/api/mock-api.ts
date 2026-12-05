@@ -7,7 +7,6 @@ import { DEFAULT_GIT_SETTINGS, type GitEvent, type GitSettings, type GitStatus }
 import { parseNote } from "@shared/note-parser";
 import { searchNotes } from "@shared/search";
 import { suggestTags } from "@shared/tag-suggest";
-import { BUILTIN_TEMPLATES } from "@shared/templates";
 import { decideDeployState } from "@shared/review";
 import { splitFrontmatter } from "@shared/frontmatter";
 import type { HandyApi, NoteMeta, NotesChangedEvent } from "@shared/types";
@@ -239,7 +238,7 @@ export function createMockApi(): HandyApi {
         })),
     },
     templates: {
-      list: async () => BUILTIN_TEMPLATES,
+      list: async () => [],
       save: async (template) => template,
       remove: async () => {},
     },

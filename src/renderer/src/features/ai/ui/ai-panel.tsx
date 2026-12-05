@@ -12,7 +12,6 @@ import { rich } from "@/shared/i18n/rich";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
-import { DEFAULT_REVISE_RULES } from "@shared/ai-prompt";
 
 import { TASK_LABEL, useAiStore } from "../model/use-ai-store";
 import { ReviseButton } from "./revise-button";
@@ -267,7 +266,7 @@ function Rules() {
   );
 }
 
-/** 퇴고 기준. 비어 있으면 기본 퇴고 기준을 쓴다. */
+/** 퇴고 기준. 비어 있으면 퇴고 요청에 기준을 넣지 않는다. */
 function ReviseRules() {
   const t = useT();
   const rules = useAiStore((s) => s.reviseRules);
@@ -275,7 +274,7 @@ function ReviseRules() {
   const { setReviseRules, saveReviseRules } = useAiStore.getState();
   return (
     <RulesEditor icon={<ListChecks className="size-3.5" />} title="나의 퇴고 룰" label="퇴고 룰" value={rules} saved={saved} onChange={setReviseRules} onSave={() => void saveReviseRules()}
-      placeholder={`${t("비워 두면 이 기본 기준으로 퇴고해요")}\n${DEFAULT_REVISE_RULES}`} file=".handy-writer/revise-rules.md" emptyHint="기본 기준 사용" />
+      placeholder={t("예: 한 문장에는 생각 하나만 담는다\n문장은 50자 안으로 쓴다")} file=".handy-writer/revise-rules.md" emptyHint="정한 기준 없음" />
   );
 }
 
