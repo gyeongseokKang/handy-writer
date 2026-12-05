@@ -431,6 +431,7 @@ export function createMockApi(): HandyApi {
         const text = await navigator.clipboard.readText().catch(() => "");
         if (text) document.execCommand("insertText", false, text);
       },
+      setTheme: async () => {},
     },
     onNotesChanged: (listener) => {
       listeners.add(listener);

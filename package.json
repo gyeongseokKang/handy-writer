@@ -38,6 +38,7 @@
     "test:e2e:focus": "node e2e/focus.e2e.mjs",
     "test:e2e:git-sync": "node e2e/git-sync.e2e.mjs",
     "test:e2e:title": "node e2e/title.e2e.mjs",
+    "test:e2e:settings": "node e2e/settings.e2e.mjs",
     "test:e2e:blocks": "node e2e/blocks.e2e.mjs",
     "test:e2e:help": "node e2e/help.e2e.mjs",
     "docs:screenshots": "node scripts/screenshots.mjs",

@@ -4,14 +4,18 @@ import { create } from "zustand";
 
 const KEY = "handy-writer:locale";
 
-function initialLocale(): Locale {
+/** 운영체제 언어 목록에서 고른 언어 (설정창에서 '시스템 언어 따르기 (English)'처럼 보여 줄 때도 쓴다) */
+export const systemLocale = () => detectLocale(typeof navigator === "undefined" ? [] : navigator.languages?.length ? navigator.languages : [navigator.language]);
+
+/** 저장해 둔 언어. 없으면(처음이거나 '시스템 언어 따르기'를 골랐으면) null */
+function savedLocale(): Locale | null {
   try {
     const saved = localStorage.getItem(KEY);
     if (isLocale(saved)) return saved;
   } catch {
     // 저장소를 못 읽어도 시스템 언어로 시작한다.
   }
-  return detectLocale(typeof navigator === "undefined" ? [] : navigator.languages?.length ? navigator.languages : [navigator.language]);
+  return null;
 }
 
 function applyHtmlLang(locale: Locale) {
@@ -20,22 +24,29 @@ function applyHtmlLang(locale: Locale) {
 
 interface LocaleState {
   locale: Locale;
-  setLocale: (locale: Locale) => void;
+  /** 운영체제 언어를 따르는지 (직접 고른 언어가 없을 때) */
+  followSystem: boolean;
+  /** 언어를 고른다. "system"이면 고른 언어를 지우고 운영체제 언어를 따른다. */
+  setLocale: (locale: Locale | "system") => void;
 }
 
 export const useLocaleStore = create<LocaleState>((set) => {
-  const locale = initialLocale();
+  const saved = savedLocale();
+  const locale = saved ?? systemLocale();
   applyHtmlLang(locale);
   return {
     locale,
+    followSystem: saved === null,
     setLocale: (next) => {
+      const locale = next === "system" ? systemLocale() : next;
       try {
-        localStorage.setItem(KEY, next);
+        if (next === "system") localStorage.removeItem(KEY);
+        else localStorage.setItem(KEY, next);
       } catch {
         // 기억하지 못해도 이번 실행에는 바뀐 언어로 보여 준다.
       }
-      applyHtmlLang(next);
-      set({ locale: next });
+      applyHtmlLang(locale);
+      set({ locale, followSystem: next === "system" });
     },
   };
 });

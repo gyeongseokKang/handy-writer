@@ -229,6 +229,8 @@ export interface HandyApi {
     closeReady: (unsavedPaths: string[]) => void;
     /** 클립보드의 글을 서식 없이(글자만) 지금 포커스에 붙여넣는다 (Ctrl/Cmd+Shift+V). */
     pasteAsPlainText: () => Promise<void>;
+    /** 창 테두리·스크롤바·기본 메뉴 같은 운영체제 쪽 색을 화면 설정(시스템·밝게·어둡게)에 맞춘다. */
+    setTheme: (theme: "system" | "light" | "dark") => Promise<void>;
   };
 }
 
@@ -320,4 +322,5 @@ export const IPC = {
   appBeforeClose: "app:before-close",
   appCloseReady: "app:close-ready",
   appPasteAsPlainText: "app:paste-as-plain-text",
+  appSetTheme: "app:set-theme",
 } as const;
