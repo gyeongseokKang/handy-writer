@@ -12,6 +12,8 @@ import { api } from "@/shared/api/handy-api";
 import { t } from "@/shared/i18n/locale-store";
 
 import { addHistory, loadHistory, saveHistory, type AiHistoryItem } from "./ai-history";
+import { playEffect } from "@/shared/lib/sound-settings";
+import { successSound } from "@/shared/lib/sounds/success";
 
 export const TASK_LABEL: Record<AiTask, string> = {
   proofread: "맞춤법 교정",
@@ -315,6 +317,7 @@ function handleEvent(event: AiEvent) {
     const notes = revision?.notes ?? [];
     const suggestions = revision?.suggestions ?? [];
     useAiStore.setState({ run: { ...run, phase: "done", output, notes, suggestions } });
+    playEffect(successSound);
     // 적용하거나 닫으면 결과가 사라지므로, 끝나는 대로 기록에 남긴다.
     const { history, historyRoot } = useAiStore.getState();
     const next = addHistory(history, {

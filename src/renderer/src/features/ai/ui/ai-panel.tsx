@@ -16,6 +16,8 @@ import { Button } from "@/shared/ui/button";
 import { TASK_LABEL, useAiStore } from "../model/use-ai-store";
 import { AiConnection } from "./ai-connection";
 import { ReviseButton } from "./revise-button";
+import { playEffect } from "@/shared/lib/sound-settings";
+import { copySound } from "@/shared/lib/sounds/copy";
 
 const RULES_PLACEHOLDER = `예)
 - 존댓말(합니다체)로 쓴다
@@ -307,7 +309,10 @@ function Result() {
   }
 
   const canReplace = run.task !== "continue";
-  const copy = () => void navigator.clipboard.writeText(run.output).then(() => toast.success(t("결과를 복사했어요.")));
+  const copy = () => void navigator.clipboard.writeText(run.output).then(() => {
+    playEffect(copySound);
+    toast.success(t("결과를 복사했어요."));
+  });
 
   return (
     <section aria-label={t("AI 결과")} className="space-y-3 px-4 py-3">

@@ -3,6 +3,12 @@ import type { MessageGroup } from "./index";
 /** 앱 틀: 사이드바·탭·명령 팔레트·검색·목차·그래프·기록·읽어 주기 등 */
 export const shell: MessageGroup = {
   en: {
+    "소리": "Sound",
+    "효과음": "Sound effects",
+    "복사, 글 삭제, AI 작업이 끝났을 때 짧은 소리가 나요.": "A short sound plays when you copy, delete a note, or an AI task finishes.",
+    "타자 소리": "Typing sound",
+    "글자를 칠 때마다 작은 키보드 소리가 나요. 한글을 칠 때도 나요.": "A soft keyboard click plays with each character you type, including Korean input.",
+    "소리 크기": "Volume",
     "지금 써 보기": "Try it now",
     "{title} 화면": "{title} screenshot",
     "도움말": "Help",
@@ -337,6 +343,12 @@ export const shell: MessageGroup = {
     "원격 저장소를 연결했어요.": "Connected the remote repository.",
   },
   ja: {
+    "소리": "サウンド",
+    "효과음": "効果音",
+    "복사, 글 삭제, AI 작업이 끝났을 때 짧은 소리가 나요.": "コピー、ノートの削除、AI作業の完了時に短い音が鳴ります。",
+    "타자 소리": "タイピング音",
+    "글자를 칠 때마다 작은 키보드 소리가 나요. 한글을 칠 때도 나요.": "文字を入力するたびに小さなキーボード音が鳴ります。ハングル入力でも鳴ります。",
+    "소리 크기": "音量",
     "지금 써 보기": "今すぐ試す",
     "{title} 화면": "{title}の画面",
     "도움말": "ヘルプ",
@@ -671,6 +683,12 @@ export const shell: MessageGroup = {
     "원격 저장소를 연결했어요.": "リモートリポジトリを接続しました。",
   },
   zh: {
+    "소리": "声音",
+    "효과음": "音效",
+    "복사, 글 삭제, AI 작업이 끝났을 때 짧은 소리가 나요.": "复制、删除笔记或 AI 任务完成时会播放简短的提示音。",
+    "타자 소리": "打字声",
+    "글자를 칠 때마다 작은 키보드 소리가 나요. 한글을 칠 때도 나요.": "每输入一个字符都会发出轻柔的键盘声，输入韩文时也会响。",
+    "소리 크기": "音量",
     "지금 써 보기": "立即试用",
     "{title} 화면": "{title}界面",
     "도움말": "帮助",

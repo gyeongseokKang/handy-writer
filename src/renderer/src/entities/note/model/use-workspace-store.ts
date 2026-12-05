@@ -11,6 +11,8 @@ import { flushPath } from "@/shared/lib/pending-saves";
 import { useFavoritesStore } from "./use-favorites-store";
 import { useUiStore } from "./use-ui-store";
 import { placeSplit } from "../lib/split";
+import { playEffect } from "@/shared/lib/sound-settings";
+import { deleteSound } from "@/shared/lib/sounds/delete";
 
 const LAST_NOTE_KEY = "handy-writer:last-note";
 const TABS_KEY = "handy-writer:tabs";
@@ -357,6 +359,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
       try {
         await flushPath(path);
         await api.notes.remove(path);
+        playEffect(deleteSound);
         remap((p) => (p === path ? null : p));
         await get().refresh();
       } catch (error) {

@@ -11,6 +11,8 @@ import { startLogSync } from "@/entities/log/model/use-log-store";
 import { startAiSync } from "@/features/ai/model/use-ai-store";
 import { startIndexSync } from "@/entities/note-index/model/use-note-index-store";
 import { useWorkspaceStore } from "@/entities/note/model/use-workspace-store";
+import { SoundProvider } from "@/shared/lib/sound";
+import { useSoundSettings } from "@/shared/lib/sound-settings";
 import { AppShell } from "@/widgets/app-shell/ui/app-shell";
 
 // Pretendard(가변 굵기, 쓰는 글자만 받아 오는 나눈 파일)를 앱에 함께 묶는다. 인터넷 없이도 같은 글꼴이다.
@@ -42,11 +44,15 @@ function App() {
     };
   }, []);
 
+  const effects = useSoundSettings((state) => state.effects);
+  const typing = useSoundSettings((state) => state.typing);
+  const volume = useSoundSettings((state) => state.volume);
+
   return (
-    <>
+    <SoundProvider enabled={effects || typing} volume={volume}>
       <AppShell />
       <Toaster position="bottom-right" />
-    </>
+    </SoundProvider>
   );
 }
 
