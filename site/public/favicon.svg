@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d7cff"/>
+      <stop offset="1" stop-color="#3b3fd6"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e4e7ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="184" fill="url(#bg)"/>
+  <!-- H의 왼쪽 기둥 -->
+  <rect x="300" y="280" width="110" height="470" rx="55" fill="url(#ink)"/>
+  <!-- H의 오른쪽 기둥 = 펜 (위는 노란 캡, 아래는 펜촉) -->
+  <path d="M614 335a55 55 0 0 1 110 0V610L669 760L614 610Z" fill="url(#ink)"/>
+  <path d="M614 335a55 55 0 0 1 110 0V370H614Z" fill="#ffd166"/>
+  <circle cx="669" cy="662" r="13" fill="#3b3fd6"/>
+  <path d="M669 668V720" stroke="#3b3fd6" stroke-width="10" stroke-linecap="round"/>
+  <!-- 가로획 = 손글씨 한 줄 -->
+  <path d="M372 528C440 476 540 576 652 500" stroke="#ffffff" stroke-width="64" stroke-linecap="round" fill="none"/>
+</svg>
