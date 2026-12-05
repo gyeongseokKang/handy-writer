@@ -386,6 +386,8 @@ export function createMockApi(): HandyApi {
       cancelLogin: async () => {},
       onLoginEvent: () => () => {},
       status: async () => ({ available: true, version: "mock", path: "mock" }),
+      getSettings: async () => ({ provider: "claude-cli", anthropicModel: "claude-sonnet-5-5", openaiBaseUrl: "http://localhost:11434/v1", openaiModel: "", hasAnthropicKey: false, hasOpenaiKey: false, canStoreKeys: true }),
+      setSettings: async (input) => ({ ...input, hasAnthropicKey: Boolean(input.anthropicKey), hasOpenaiKey: Boolean(input.openaiKey), canStoreKeys: true }),
       run: async (request) => {
         const { runId } = request;
         const result =

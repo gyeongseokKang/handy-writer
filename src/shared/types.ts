@@ -1,4 +1,4 @@
-import type { AiEvent, AiLoginEvent, AiLoginKind, AiRequest, AiStatus } from "./ai";
+import type { AiEvent, AiLoginEvent, AiLoginKind, AiRequest, AiSettings, AiSettingsInput, AiStatus } from "./ai";
 import type { AttachmentMeta } from "./attachments";
 import type { CropRect } from "./crop";
 import type { ProjectSource, YoutubeSource } from "./draft-sources";
@@ -190,6 +190,9 @@ export interface HandyApi {
   };
   ai: {
     status: () => Promise<AiStatus>;
+    getSettings: () => Promise<AiSettings>;
+    /** 연결 설정을 저장하고 저장된 모습을 돌려준다. */
+    setSettings: (input: AiSettingsInput) => Promise<AiSettings>;
     /** 실행을 시작하고 runId를 돌려준다. 결과는 onEvent로 흘러온다. */
     run: (request: AiRequest) => Promise<string>;
     cancel: (runId: string) => Promise<void>;
@@ -302,6 +305,8 @@ export const IPC = {
   gitHistory: "git:history",
   gitReadVersion: "git:read-version",
   aiStatus: "ai:status",
+  aiSettingsGet: "ai:settings-get",
+  aiSettingsSet: "ai:settings-set",
   aiRun: "ai:run",
   aiCancel: "ai:cancel",
   aiEvent: "ai:event",
